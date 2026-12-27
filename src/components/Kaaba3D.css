@@ -1,0 +1,540 @@
+/* ===== 3D KAABA AND COURTYARD =====
+   Every measurement is in em, so the whole scene scales with one font-size.
+   Proportions follow the real building: roughly 12.9 m x 11 m, 13.1 m tall.
+   The geometry constants here are mirrored in Kaaba3D.jsx. */
+.kaaba-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.kaaba-scene {
+  --kw: 11.6em;   /* door wall width */
+  --kd: 10em;     /* side wall width */
+  --kh: 12em;     /* height */
+  --kb: 0.7em;    /* base height */
+  --gold-1: #f6e59c;
+  --gold-2: #d4af37;
+  --gold-3: #8f6a12;
+  --marble-1: #f4efe2;
+  --marble-2: #bdb49e;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-size: clamp(11px, min(4.4vw, 2.7vh), 24px);
+  perspective: 50em;
+  perspective-origin: 50% 42%;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.kaaba-scene.is-dragging { cursor: grabbing; }
+.kaaba-scene:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -4px; }
+
+/* The rig tilts (camera height); the spin group inside it turns. */
+.kaaba-rig,
+.kaaba-spin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.kaaba-rig { left: 50%; top: 63%; transform: rotateX(-9deg); }
+.kaaba-spin { left: 0; top: 0; transform: rotateY(-38deg); }
+
+/* ---- Kiswah walls ---- */
+.kf {
+  position: absolute;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.kf-wall {
+  top: calc(var(--kh) / -2);
+  height: var(--kh);
+  /* Black silk. From the top layer down: corners that turn away; a falloff
+     toward the ground; broad and narrow folds of different widths, so the
+     cloth hangs unevenly like real fabric; the woven chevrons and words;
+     and the silk's own deep black. */
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 6%, rgba(0, 0, 0, 0) 94%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 22%, rgba(0, 0, 0, 0.1) 70%, rgba(0, 0, 0, 0.5) 100%),
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0) 0,
+      rgba(255, 255, 255, 0.045) 0.9em,
+      rgba(0, 0, 0, 0.3) 1.9em,
+      rgba(0, 0, 0, 0.06) 2.6em,
+      rgba(0, 0, 0, 0) 3.3em),
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0) 0,
+      rgba(255, 255, 255, 0.03) 0.35em,
+      rgba(0, 0, 0, 0.16) 0.8em,
+      rgba(0, 0, 0, 0) 1.37em),
+    var(--tx-weave) 50% 0 / 6.4em auto,
+    linear-gradient(180deg, #111112 0%, #0b0b0c 100%);
+}
+/* Shade that follows the lamp (set per wall from JS as --lit, 0..1). */
+.kf-wall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: calc(0.66 - var(--lit, 0.6) * 0.66);
+  pointer-events: none;
+}
+/* Silk sheen: a soft band of light that slides across as the wall turns. */
+.kf-wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.13) 50%, rgba(255, 255, 255, 0) 62%);
+  background-size: 300% 100%;
+  background-position: calc(100% - var(--lit, 0.5) * 100%) 0;
+  opacity: var(--lit, 0.5);
+}
+
+.kf-front,
+.kf-back { left: calc(var(--kw) / -2); width: var(--kw); }
+.kf-right,
+.kf-left { left: calc(var(--kd) / -2); width: var(--kd); }
+
+.kf-front { transform: translateZ(calc(var(--kd) / 2)); }
+.kf-back  { transform: rotateY(180deg) translateZ(calc(var(--kd) / 2)); }
+.kf-right { transform: rotateY(90deg) translateZ(calc(var(--kw) / 2)); }
+.kf-left  { transform: rotateY(-90deg) translateZ(calc(var(--kw) / 2)); }
+
+/* Roof: pale marble inside a low parapet, with the small roof hatch */
+.kf-top {
+  left: calc(var(--kw) / -2);
+  top: calc(var(--kd) / -2);
+  width: var(--kw);
+  height: var(--kd);
+  transform: rotateX(90deg) translateZ(calc(var(--kh) / 2));
+  background:
+    linear-gradient(#8f8876, #8f8876) 72% 30% / 1.5em 1.1em no-repeat,
+    linear-gradient(135deg, #e4ddcb, #b3ab96);
+  box-shadow: inset 0 0 0 0.3em #0c0c0d, inset 0 0 0 0.42em rgba(212, 175, 55, 0.5), inset 0 0 1.4em rgba(0, 0, 0, 0.35);
+}
+
+/* Hizam — the gold band carrying the embroidered verse */
+.k-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23%;
+  height: 10%;
+  background: linear-gradient(180deg, #050505, #0d0b06);
+  border-top: 0.1em solid var(--gold-2);
+  border-bottom: 0.1em solid var(--gold-2);
+  box-shadow: inset 0 0.16em 0 -0.09em rgba(246, 229, 156, 0.7), inset 0 -0.16em 0 -0.09em rgba(246, 229, 156, 0.7);
+}
+.k-band svg { display: block; width: 100%; height: 100%; }
+.k-verse {
+  font-family: 'Amiri', 'Scheherazade New', serif;
+  font-size: 21px;
+  font-weight: 700;
+  fill: #e6c65e;
+  stroke: #8f6a12;
+  stroke-width: 0.25px;
+  paint-order: stroke;
+}
+
+/* The row of gold lamp motifs beneath the band */
+.k-motifs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36.5%;
+  height: 6%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 16' fill='none' stroke='%23c9a53c' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M23 1l5.500 7-5.500 7-5.500-7z'/%3E%3Cpath d='M23 4.500l2.500 3.500-2.500 3.500L20.500 8z' fill='%23c9a53c'/%3E%3Cpath d='M3 8h9M34 8h9' stroke-width='.8'/%3E%3C/svg%3E");
+  background-size: auto 100%;
+  background-position: center;
+  background-repeat: repeat-x;
+  opacity: 0.85;
+}
+
+.k-hem {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5.8%;
+  height: 0.5em;
+  border-top: 0.07em solid rgba(212, 175, 55, 0.55);
+  /* brass rings that tie the cloth down to the base */
+  background: radial-gradient(circle, rgba(232, 201, 90, 0.9) 0 0.09em, rgba(232, 201, 90, 0) 0.11em) 0 60% / 1.45em 0.4em repeat-x;
+}
+
+/* The door and its heavily embroidered curtain, set toward the Black Stone */
+.k-sitara {
+  position: absolute;
+  left: 15%;
+  bottom: 13%;
+  width: 27%;
+  height: 40%;
+  border: 0.13em solid var(--gold-2);
+  border-radius: 0.5em 0.5em 0 0;
+  background:
+    linear-gradient(180deg, rgba(212, 175, 55, 0.3), rgba(212, 175, 55, 0.06) 45%, rgba(212, 175, 55, 0.2)),
+    var(--tx-lattice) 50% 0 / 0.78em 0.78em,
+    #0b0a07;
+  box-shadow: inset 0 0 0 0.2em rgba(11, 11, 12, 0.92), inset 0 0 0 0.29em rgba(232, 201, 90, 0.8), 0 0 0.6em rgba(0, 0, 0, 0.5);
+}
+.k-door {
+  position: absolute;
+  left: 20%;
+  bottom: 13%;
+  width: 17%;
+  height: 27%;
+  border-radius: 0.2em 0.2em 0 0;
+  background:
+    linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.5) 46%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(120deg, var(--gold-1) 0%, var(--gold-2) 40%, var(--gold-3) 100%);
+  box-shadow:
+    inset 0 0 0 0.1em rgba(110, 78, 10, 0.9),
+    inset 0 0 0 0.24em rgba(255, 244, 196, 0.6),
+    inset 0 0 0 0.34em rgba(110, 78, 10, 0.7),
+    0 0 0.9em rgba(232, 201, 90, 0.35);
+}
+.k-door::before {
+  /* the join between the two leaves */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  bottom: 0;
+  width: 0.07em;
+  margin-left: -0.035em;
+  background: rgba(96, 66, 6, 0.9);
+}
+.k-door::after {
+  /* panel framing on each leaf */
+  content: '';
+  position: absolute;
+  inset: 14% 12% 9%;
+  border: 0.06em solid rgba(96, 66, 6, 0.75);
+  background:
+    linear-gradient(90deg, transparent 46%, rgba(96, 66, 6, 0.75) 46% 54%, transparent 54%),
+    linear-gradient(180deg, transparent 31%, rgba(96, 66, 6, 0.6) 31% 34%, transparent 34% 64%, rgba(96, 66, 6, 0.6) 64% 67%, transparent 67%);
+  opacity: 0.6;
+}
+
+/* Hajar al-Aswad — set in its silver frame on the eastern corner. Half sits
+   on each of the two walls that meet there. */
+.k-stone {
+  position: absolute;
+  bottom: 9.5%;
+  width: 1.1em;
+  height: 1.25em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #140c0a 0 38%, #e9e9e9 42%, #b9b9b9 62%, #6f6f6f 100%);
+  box-shadow: 0 0 0.3em rgba(0, 0, 0, 0.6);
+}
+.k-stone-a { left: -0.55em; }
+.k-stone-b { right: -0.55em; }
+
+/* Mizab — the gold water spout that reaches out above the Hijr */
+.k-mizab {
+  position: absolute;
+  left: calc(var(--kw) / 2 - 0.1em);
+  top: -0.27em;
+  width: 1.5em;
+  height: 0.54em;
+  border-radius: 0 0.1em 0.1em 0;
+  transform: translateY(calc(var(--kh) / -2 + 0.85em)) rotateX(90deg);
+  background: linear-gradient(90deg, var(--gold-3), var(--gold-1) 40%, var(--gold-2));
+  box-shadow: inset 0 0 0 0.07em rgba(110, 78, 10, 0.8);
+}
+
+/* ---- Marble base ---- */
+.kb { position: absolute; }
+.kb-side {
+  top: calc(var(--kh) / 2 - var(--kb));
+  height: var(--kb);
+  background: linear-gradient(180deg, var(--marble-1), var(--marble-2));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.kb-front,
+.kb-back { left: calc((var(--kw) + 0.9em) / -2); width: calc(var(--kw) + 0.9em); }
+.kb-right,
+.kb-left { left: calc((var(--kd) + 0.9em) / -2); width: calc(var(--kd) + 0.9em); }
+.kb-front { transform: translateZ(calc(var(--kd) / 2 + 0.45em)); }
+.kb-back  { transform: rotateY(180deg) translateZ(calc(var(--kd) / 2 + 0.45em)); }
+.kb-right { transform: rotateY(90deg) translateZ(calc(var(--kw) / 2 + 0.45em)); }
+.kb-left  { transform: rotateY(-90deg) translateZ(calc(var(--kw) / 2 + 0.45em)); }
+.kb-top {
+  left: calc((var(--kw) + 0.9em) / -2);
+  top: calc((var(--kd) + 0.9em) / -2);
+  width: calc(var(--kw) + 0.9em);
+  height: calc(var(--kd) + 0.9em);
+  transform: translateY(calc(var(--kh) / 2 - var(--kb))) rotateX(90deg);
+  background: var(--marble-1);
+}
+
+/* ---- Mataf: the white marble floor ---- */
+.k-floor {
+  position: absolute;
+  left: -35em;
+  top: -35em;
+  width: 70em;
+  height: 70em;
+  border-radius: 50%;
+  transform: translateY(calc(var(--kh) / 2 + 0.03em)) rotateX(90deg);
+  background:
+    /* the shadow the lamp throws behind the Kaaba */
+    radial-gradient(ellipse 14.1% 11.8% at 57.5% 43.4%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0) 100%),
+    /* paving: rings and radial joints */
+    repeating-radial-gradient(circle, rgba(128, 116, 92, 0.3) 0 0.05em, rgba(128, 116, 92, 0) 0.05em 1.7em),
+    repeating-conic-gradient(rgba(128, 116, 92, 0.22) 0 0.3deg, rgba(128, 116, 92, 0) 0.3deg 7.5deg),
+    /* polished stone, brightest near the centre */
+    radial-gradient(circle, #fbf9f2 0%, #efeadc 36%, #d9d2bf 58%, #c4bca6 70.5%);
+}
+/* Soft dark footprint where the building meets the ground */
+.k-contact {
+  position: absolute;
+  left: calc((var(--kw) + 5em) / -2);
+  top: calc((var(--kd) + 5em) / -2);
+  width: calc(var(--kw) + 5em);
+  height: calc(var(--kd) + 5em);
+  transform: translateY(calc(var(--kh) / 2 - 0.02em)) rotateX(90deg);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55) 62%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* ---- Hijr Ismail ---- */
+.k-hijr-seg {
+  position: absolute;
+  background: linear-gradient(180deg, #fbf8ef, #cfc7b2);
+}
+.k-hijr-cap {
+  position: absolute;
+  border-style: solid;
+  border-color: #fdfbf4;
+  border-left: 0 !important;
+}
+
+/* ---- Maqam Ibrahim ---- */
+.k-maqam {
+  position: absolute;
+  left: 1.6em;
+  top: calc(var(--kh) / 2 - 2.5em);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--kd) / 2 + 7.5em));
+}
+.k-maqam span {
+  position: absolute;
+  left: -0.66em;
+  top: 0;
+  width: 1.32em;
+  height: 2.5em;
+  background: var(--tx-maqam) center / 100% 100% no-repeat;
+}
+.k-maqam span + span { transform: rotateY(90deg); }
+
+/* ---- The mosque around the courtyard ----
+   Built in layers so it has real depth as the scene turns: an open arcade,
+   the lamp-lit gallery seen through its arches, a roof terrace, and a
+   set-back upper storey. Each bay carries --lit (0..1) from JS. */
+.k-bay {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.k-arc {
+  position: absolute;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.k-arc-front { background-image: var(--tx-arcade); }
+.k-arc-in { background-image: var(--tx-arcade-in); }
+.k-arc-up { background-image: var(--tx-arcade-up); }
+/* Night shade on the stonework; the mask keeps it off the open arches so the
+   lit gallery still glows through. */
+.k-arc-front::after,
+.k-arc-up::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #06231c;
+  opacity: calc(0.5 - var(--lit, 0.6) * 0.46);
+  pointer-events: none;
+}
+.k-arc-front::after {
+  -webkit-mask: var(--tx-arcade) center / 100% 100% no-repeat;
+  mask: var(--tx-arcade) center / 100% 100% no-repeat;
+}
+.k-roof {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side,
+    rgba(0, 0, 0, 0) 0 90%,
+    #8f8873 90.1%,
+    #d9d2bf 91.2%,
+    #c2baa4 98%,
+    #a39b86 100%);
+  pointer-events: none;
+}
+
+.k-minaret {
+  position: absolute;
+  left: 0;
+  width: 0;
+  transform-style: preserve-3d;
+  transition: opacity 0.2s linear;
+}
+.k-minaret span {
+  position: absolute;
+  left: -1.7em;
+  top: 0;
+  width: 3.4em;
+  height: 100%;
+  background: var(--tx-minaret) center / 100% 100% no-repeat;
+}
+
+.k-tower {
+  position: absolute;
+  background: var(--tx-tower) center / 100% 100% no-repeat;
+  transition: opacity 0.2s linear;
+}
+
+/* ---- View chips and hint ---- */
+.kaaba-views {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 92px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.kaaba-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  font: 500 0.78rem/1.2 var(--font-ui);
+  white-space: nowrap;
+  color: #fdf9ee;
+  background: rgba(6, 18, 30, 0.5);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+}
+.kaaba-view {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease, border-color 0.25s ease;
+}
+.kaaba-view:hover { background: rgba(212, 175, 55, 0.28); border-color: rgba(236, 213, 141, 0.7); transform: translateY(-2px); }
+.kaaba-view:active { transform: scale(0.95); }
+.kaaba-view:focus-visible { outline: 2px solid #ecd58d; outline-offset: 2px; }
+
+/* ===== Redesign: a night sky, closer camera, polished floor ===== */
+.kaaba-scene {
+  font-size: clamp(12px, min(4.6vw, 2.85vh), 26px);
+  perspective: 46em;
+  perspective-origin: 50% 40%;
+}
+.kaaba-rig { top: 58%; }
+
+/* A soft vignette only: nothing hazy in front of the buildings */
+.kaaba-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(130% 95% at 50% 55%, rgba(0, 0, 0, 0) 62%, rgba(2, 8, 18, 0.42) 100%);
+}
+/* Polished marble: the Kaaba's dark reflection running toward the viewer,
+   and a pale sheen from the floodlights. The floor does not turn, so these
+   stay put while the building rotates above them. */
+.k-floor::before,
+.k-floor::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.k-floor::before {
+  left: 50%;
+  top: 50%;
+  width: 15em;
+  height: 17em;
+  margin-left: -7.5em;
+  background: linear-gradient(180deg, rgba(8, 8, 9, 0.5) 0%, rgba(8, 8, 9, 0.28) 34%, rgba(8, 8, 9, 0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  filter: blur(0.5em);
+}
+.k-floor::after {
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(38% 30% at 30% 74%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%);
+}
+
+/* ===== Polish: leave sky above the roof for the title, calmer chips ===== */
+.kaaba-scene { font-size: clamp(12px, min(4.6vw, 2.6vh), 24px); }
+.kaaba-view {
+  padding: 8px 16px;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kaaba-view:hover { transform: none; }
+.kaaba-view:active { transform: scale(0.97); }
+
+/* Says once that the scene can be turned; goes away after the first touch */
+.kaaba-hint {
+  position: absolute;
+  left: 20px;
+  bottom: 150px;
+  z-index: 3;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(240, 205, 110, 0.4);
+  background: rgba(3, 22, 22, 0.55);
+  color: rgba(246, 251, 250, 0.92);
+  font-size: 0.75rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+/* ===== Proportions corrected against the real Kaaba (about 13.1 m high,
+   12.9 m along the door wall) =====
+   - Hizam (gold belt): about 0.95 m deep, two-thirds of the way up.
+   - Door: about 1.7 m wide and 3.1 m high, its sill about 2.1 m above the
+     ground, close to the Black Stone corner.
+   - Sitara (door curtain): about 3.5 m wide and 5.75 m high, hanging from
+     just under the belt down to the sill.
+   - Black Stone: its silver frame sits about 1.5 m above the ground. */
+.k-band { top: 29%; height: 7.6%; }
+.k-motifs { top: 38%; height: 5%; }
+.k-sitara { left: 9.5%; bottom: 16%; width: 27%; height: 45%; }
+.k-door { left: 15.5%; bottom: 16%; width: 15%; height: 24%; }
+.k-stone { bottom: 11%; width: 0.86em; height: 1em; }
+.k-stone-a { left: -0.43em; }
+.k-stone-b { right: -0.43em; }
+
+/* Plain black silk: no fold lines and no woven lines on the walls. Only the
+   soft shading stays — darker corners and a falloff toward the ground. */
+.kf-wall {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 6%, rgba(0, 0, 0, 0) 94%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 22%, rgba(0, 0, 0, 0.1) 70%, rgba(0, 0, 0, 0.5) 100%),
+    linear-gradient(180deg, #111112 0%, #0b0b0c 100%);
+}
