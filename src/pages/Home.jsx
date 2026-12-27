@@ -490,6 +490,7 @@ const HERO_PHOTO_PHONE = `${import.meta.env.BASE_URL}hero-kaaba-phone.jpg`
 // Several widths, so the browser picks the file closest to the screen's own
 // pixels and does not have to shrink a detailed picture (which shimmers)
 const HERO_SET = `${import.meta.env.BASE_URL}hero-kaaba-1280.jpg 1280w, ${import.meta.env.BASE_URL}hero-kaaba-1440.jpg 1440w, ${HERO_PHOTO} 1920w, ${import.meta.env.BASE_URL}hero-kaaba-2268.jpg 2268w`
+const PHONE_MEDIA = '(max-width: 899px)'
 const HERO_PHONE_MEDIA ='(max-width: 720px), (orientation: portrait)'
 
 const Home = React.memo(function Home() {
@@ -514,6 +515,15 @@ const Home = React.memo(function Home() {
   const [playing, setPlaying] = useState(null)
 
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  // Phones and tablets: the menu is part of the page, after the last section
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE_MEDIA).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_MEDIA)
+    const onChange = () => setIsPhone(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   // Rail <-> menu: content blurs out, the panel morphs, new content rises in
   const toggleMenu = useCallback((next) => {
@@ -613,6 +623,38 @@ const Home = React.memo(function Home() {
   const learn = groups[2]
   const closeLabel = te ? 'మూసివేయి' : 'Close'
 
+  // The gear menu: one element, placed beside the page on wide screens and
+  // after the last section on phones
+  const menuLane = (
+    <div className="hm-lane" data-place={isPhone ? 'page' : 'side'}>
+      <aside
+        ref={sideRef}
+        className="hm-side glass"
+        data-state={menuOpen ? 'open' : 'closed'}
+        data-phase={menuPhase}
+        aria-label={te ? 'మెనూ' : 'Menu'}
+      >
+        <div className="hm-side-top">
+          <button
+            type="button"
+            className="hm-handle"
+            onClick={() => toggleMenu()}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? (te ? 'మెనూ మూసివేయి' : 'Close menu') : (te ? 'మెనూ తెరువు' : 'Open menu')}
+          >
+            <Icon name={menuOpen ? 'close' : 'menu'} size={22} />
+          </button>
+          {(menuOpen || isPhone) && <span className="hm-brand">{te ? 'మెనూ' : 'Menu'}</span>}
+        </div>
+        {menuOpen && (
+          <div className="hm-side-body">
+            <MenuBody favCount={favorites.length} te={te} onGo={go} onSupport={openSupport} view={menuView} setView={setSideView} />
+          </div>
+        )}
+      </aside>
+    </div>
+  )
+
   return (
     <div className="home">
       {/* Water lens: bends what is behind the small floating panes (Chromium only) */}
@@ -677,35 +719,8 @@ const Home = React.memo(function Home() {
       </header>
 
       <div className="hm-body">
-        {/* A glass gear that opens into a small menu: beside the page on wide
-            screens, at the bottom-left corner on phones */}
-        <div className="hm-lane">
-          <aside
-            ref={sideRef}
-            className="hm-side glass"
-            data-state={menuOpen ? 'open' : 'closed'}
-            data-phase={menuPhase}
-            aria-label={te ? 'మెనూ' : 'Menu'}
-          >
-            <div className="hm-side-top">
-              <button
-                type="button"
-                className="hm-handle"
-                onClick={() => toggleMenu()}
-                aria-expanded={menuOpen}
-                aria-label={menuOpen ? (te ? 'మెనూ మూసివేయి' : 'Close menu') : (te ? 'మెనూ తెరువు' : 'Open menu')}
-              >
-                <Icon name="gear" size={22} />
-              </button>
-              {menuOpen && <span className="hm-brand">{te ? 'మెనూ' : 'Menu'}</span>}
-            </div>
-            {menuOpen && (
-              <div className="hm-side-body">
-                <MenuBody favCount={favorites.length} te={te} onGo={go} onSupport={openSupport} view={menuView} setView={setSideView} />
-              </div>
-            )}
-          </aside>
-        </div>
+        {/* The gear menu sits beside the page on wide screens */}
+        {!isPhone && menuLane}
 
       <main className="hm-main">
         {/* Search sits on the hero's lower edge */}
@@ -764,6 +779,8 @@ const Home = React.memo(function Home() {
             </section>
           ))}
         </div>
+
+        {isPhone && menuLane}
 
         <footer className="hm-footer">
           <blockquote className="hm-quote">

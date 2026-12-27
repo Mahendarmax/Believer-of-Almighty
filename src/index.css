@@ -1245,7 +1245,9 @@ html .app .tasbih-preset-btn.active { color: var(--accent-light) !important; bor
   padding: 16px;
   border-radius: 24px;
   border: 1px solid rgba(255, 255, 255, 0.5);
-  background: linear-gradient(180deg, rgba(226, 237, 234, 0.84) 0%, rgba(210, 225, 222, 0.78) 100%);
+  /* solid, not see-through: a tall panel on a phone must not pick up the
+     darker page behind it and end up a different colour than on a PC */
+  background: linear-gradient(180deg, #cfdedb 0%, #c8d9d6 100%);
   box-shadow: 0 1px 2px rgba(3, 22, 22, 0.18), 0 12px 28px rgba(3, 22, 22, 0.24);
   /* anything written straight on the panel is deep teal, never white on white */
   --ink-rgb: 15, 51, 49;

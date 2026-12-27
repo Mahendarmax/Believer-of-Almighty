@@ -1352,7 +1352,9 @@
 :root:not([data-theme="dark"]) .home .hm-read.glass,
 :root:not([data-theme="dark"]) .home .hm-ledger.glass {
   --text-muted: #2d524f;
-  background: linear-gradient(180deg, rgba(226, 237, 234, 0.84) 0%, rgba(210, 225, 222, 0.78) 100%);
+  /* solid, not see-through: a tall panel on a phone must not pick up the
+     darker page behind it and end up a different colour than on a PC */
+  background: linear-gradient(180deg, #cfdedb 0%, #c8d9d6 100%);
   border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow: 0 1px 2px rgba(3, 22, 22, 0.18), 0 12px 28px rgba(3, 22, 22, 0.24);
 }
@@ -1669,25 +1671,26 @@
     linear-gradient(0deg, rgba(2, 20, 19, 0.96) 0%, rgba(2, 20, 19, 0.8) 22%, rgba(2, 20, 19, 0) 48%);
 }
 
-/* ===== Phones and tablets: the same gear menu as on a PC =====
-   The bottom bar is gone. The gear sits at the bottom-left corner, within
-   thumb reach, and opens upward into the same panel with the same options. */
+/* ===== Phones and tablets: the menu is part of the page =====
+   No bottom bar and nothing floating. The menu is a full-width row placed
+   after the last section; tapping it opens the same options as on a PC, in
+   place, and the page simply grows. */
 @media (max-width: 899px) {
   .hm-dock { display: none; }
-  .hm-lane {
-    position: fixed;
-    top: auto;
-    left: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    display: flex;
-    align-items: flex-end;
-    width: 56px;
-  }
-  .hm-side {
+  .hm-lane[data-place="page"] {
     position: static;
-    flex: none;
-    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom, 0px));
+    display: block;
+    width: auto;
+    margin-top: 24px;
+    pointer-events: auto;
   }
-  .hm-side[data-state="open"] { width: min(272px, calc(100vw - 24px)); }
-  .hm-main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .hm-lane[data-place="page"] .hm-side {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border-radius: 24px;
+  }
+  .hm-lane[data-place="page"] .hm-side[data-state="open"] { width: 100%; }
+  .home:has(.hm-hero[data-hero="photo"]) .hm-lane[data-place="page"] .hm-side.glass.glass { background-color: #0c2e2c; }
+  .hm-main { padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
 }
