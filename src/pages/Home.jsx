@@ -6,109 +6,280 @@ import { RECITERS, surahs, getSurahVerses, getVerseAudioUrl } from '../data/qura
 import { romanToTelugu, romanToTeluguRecited } from '../utils/teluguTransliteration'
 import { romanToRecited } from '../utils/recitation'
 import AudioPlayer from '../components/AudioPlayer'
+import { openPage } from '../utils/openPage'
 import './Home.css'
+
+/* ------------------------------------------------------------------
+   Home — a glass console over the courtyard of the Kaaba.
+   One search bar, one floating menu (a rail that opens into the full
+   menu on desktop, a dock and a sheet on phones), and a quiet index of
+   the app on the stage below. This file is interface only: it reads the
+   same data and settings as before and changes none of them.
+   ------------------------------------------------------------------ */
+
+// Timings mirrored in Home.css
+const SHEET_CLOSE_MS = 220
+const MENU_OUT_MS = 120
+const MENU_MORPH_MS = 440
 
 // Static counts — avoid importing large data modules on the home page
 const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 14, isa: 60, seerah: 48 }
 
-// Theme image URLs — JPG for all themes for universal compatibility
-// (iPhone iOS < 16 can't decode AVIF). Version query strings bust cached
-// copies on devices where a previous file at the same URL is still stored.
-const THEME_URL = {
-  'first-theme':  '/first-theme.jpg',
-  'fourth-theme': '/fourth-theme.jpg?v=kaba2',
+// One icon set: 24px grid, one stroke weight, no fills
+const ICONS = {
+  read: <><path d="M12 6.5c-1.8-1.3-4.2-2-7-2v13c2.8 0 5.2.7 7 2 1.8-1.3 4.2-2 7-2v-13c-2.8 0-5.2.7-7 2z"/><path d="M12 6.5v13"/></>,
+  parah: <><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/></>,
+  namaz: <><path d="M3.5 20.5h17"/><path d="M6 20.5V13c0-3.2 2.6-4.8 6-8 3.4 3.2 6 4.8 6 8v7.5"/><path d="M12 2.5V5"/><path d="M10 20.5V17a2 2 0 0 1 4 0v3.5"/></>,
+  duas: <path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/>,
+  dosdonts: <><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 4.9"/><path d="M4 10.8l2.4 2.4M6.4 10.8L4 13.2"/><path d="M3.5 18l1.2 1.2L7 16.9"/></>,
+  asma: <><rect x="6" y="6" width="12" height="12" rx="0.5"/><rect x="6" y="6" width="12" height="12" rx="0.5" transform="rotate(45 12 12)"/></>,
+  tasbih: <><circle cx="12" cy="10.5" r="6.5" strokeDasharray="0.01 3.4" strokeWidth="2.6"/><path d="M12 17v4.5M10.5 21.5h3"/></>,
+  adhkar: <><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></>,
+  isa: <><path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A2 2 0 0 1 5 18.5v-13a2 2 0 0 1 2-2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></>,
+  seerah: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></>,
+  fav: <path d="M12 20s-7.2-4.5-7.2-10.2A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.2 2.6C19.2 15.5 12 20 12 20z"/>,
+  search: <><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></>,
+  gear: <><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></>,
+  settings: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></>,
+  support: <path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>,
+  reciter: <><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
+  chevron: <path d="M9 6l6 6-6 6"/>,
+  back: <path d="M15 6l-6 6 6 6"/>,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6"/>,
+  close: <path d="M18 6L6 18M6 6l12 12"/>,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5"/>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></>,
 }
 
-// Memoized reciter picker for Home page
-const ReciterPicker = memo(({ reciter, onSelect, transliteration }) => {
-  const [open, setOpen] = useState(false)
+const Icon = ({ name, size = 20 }) => (
+  <svg className="hm-icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICONS[name]}
+  </svg>
+)
+
+// Every destination in the app, grouped the way the menu shows them
+function useDestinations(te, favCount) {
+  return useMemo(() => [
+    {
+      id: 'read', label: te ? 'చదవండి' : 'Read',
+      items: [
+        { id: 'surahs', to: '/surahs', icon: 'read', label: te ? 'సూరా వారీగా ఖురాన్' : 'Quran by surah', alt: te ? null : 'సూరా వారీగా', meta: te ? '114 సూరాలు' : '114 surahs' },
+        { id: 'parah', to: '/parah', icon: 'parah', label: te ? 'పారా వారీగా ఖురాన్' : 'Quran by parah', alt: te ? null : 'పారా వారీగా', meta: te ? '30 పారాలు' : '30 parahs' },
+        { id: 'fav', to: '/favorites', icon: 'fav', label: te ? 'ఇష్టమైనవి' : 'Favorites', alt: te ? null : 'ఇష్టమైనవి', meta: `${favCount} ${te ? 'సేవ్ చేసినవి' : 'saved'}` },
+      ],
+    },
+    {
+      id: 'worship', label: te ? 'ఆరాధన' : 'Worship',
+      items: [
+        { id: 'namaz', to: '/namaz', icon: 'namaz', label: te ? 'నమాజ్ సూరాలు' : 'Namaz surahs', alt: te ? null : 'నమాజ్ సూరాలు', meta: `${COUNTS.namaz} ${te ? 'సూరాలు' : 'surahs'}` },
+        { id: 'duas', to: '/duas', icon: 'duas', label: te ? 'దుఆలు' : 'Duas', alt: te ? null : 'దుఆలు', meta: `${COUNTS.duas} ${te ? 'దుఆలు' : 'duas'}` },
+        { id: 'adhkar', to: '/adhkar', icon: 'adhkar', label: te ? 'ఉదయ సాయంత్ర అధ్కార్' : 'Morning and evening adhkar', alt: te ? null : 'ఉదయ సాయంత్ర అధ్కార్', meta: `${COUNTS.adhkar} ${te ? 'అధ్కార్' : 'adhkar'}` },
+        { id: 'tasbih', to: '/tasbih', icon: 'tasbih', label: te ? 'తస్బీహ్ కౌంటర్' : 'Tasbih counter', alt: te ? null : 'తస్బీహ్ కౌంటర్', meta: te ? 'డిజిటల్ ధిక్ర్' : 'Digital dhikr' },
+      ],
+    },
+    {
+      id: 'learn', label: te ? 'నేర్చుకోండి' : 'Learn',
+      items: [
+        { id: 'asma', to: '/names-of-allah', icon: 'asma', label: te ? 'అల్లాహ్ 99 నామాలు' : '99 Names of Allah', alt: te ? null : 'అల్లాహ్ 99 నామాలు', meta: `${COUNTS.asma} ${te ? 'నామాలు' : 'names'}` },
+        { id: 'dosdonts', to: '/dos-and-donts', icon: 'dosdonts', label: te ? 'ఆదేశాలు & నిషేధాలు' : "Dos and don'ts in Islam", alt: te ? null : 'ఆదేశాలు & నిషేధాలు', meta: `${COUNTS.dosdonts} ${te ? 'అంశాలు' : 'items'}` },
+        { id: 'isa', to: '/prophet-isa', icon: 'isa', label: te ? 'ప్రవక్త ఈసా (అ)' : 'Prophet Isa (Jesus)', alt: te ? null : 'ప్రవక్త ఈసా (అ)', meta: `${COUNTS.isa} ${te ? 'వచనాలు' : 'verses'}` },
+        { id: 'seerah', to: '/prophet-muhammad', icon: 'seerah', label: te ? 'ప్రవక్త ﷺ జీవిత చరిత్ర' : 'Seerah of the Prophet ﷺ', alt: te ? null : 'ప్రవక్త ﷺ జీవిత చరిత్ర', meta: `${COUNTS.seerah} ${te ? 'సంఘటనలు' : 'events'}` },
+      ],
+    },
+  ], [te, favCount])
+}
+
+/* ------------------------------------------------------------------
+   Sheet — one dialog for the verse, the phone menu and support.
+   Rises out of a blur, leaves faster than it arrives, closes on Escape
+   or a tap outside, and holds the page still behind it.
+   ------------------------------------------------------------------ */
+function Sheet({ open, onClose, label, variant = 'center', children }) {
+  const [mounted, setMounted] = useState(open)
+  const [closing, setClosing] = useState(false)
+  const panelRef = useRef(null)
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true)
+      setClosing(false)
+      return
+    }
+    if (!mounted) return
+    setClosing(true)
+    const t = setTimeout(() => { setMounted(false); setClosing(false) }, SHEET_CLOSE_MS)
+    return () => clearTimeout(t)
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const previous = document.activeElement
+    panelRef.current?.focus({ preventScroll: true })
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+      previous?.focus?.({ preventScroll: true })
+    }
+  }, [open, onClose])
+
+  if (!mounted) return null
+  return createPortal(
+    <div className={`hm-scrim${closing ? ' is-closing' : ''}`} data-variant={variant} onClick={onClose}>
+      <div
+        ref={panelRef}
+        className="hm-sheet glass"
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+        onClick={e => e.stopPropagation()}
+      >
+        {children}
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+/* ------------------------------------------------------------------
+   Menu body — shared by the desktop sidebar and the phone sheet.
+   Three views that drill into each other: menu, settings, reciter.
+   ------------------------------------------------------------------ */
+const MenuBody = memo(function MenuBody({ favCount, te, onGo, onSupport, view, setView }) {
+  const { transliteration, setTransliteration, reciter, setReciter, theme, setTheme } = useSettings()
+  const [leaving, setLeaving] = useState(false)
   const [filter, setFilter] = useState('')
-  const barRef = useRef(null)
-  const activeRef = useRef(null)
+  const pillRef = useRef(null)
 
-  const currentName = useMemo(() => RECITERS.find(r => r.id === reciter)?.name || 'Yasser Ad-Dussary', [reciter])
-
-  const filtered = useMemo(() => {
+  const reciterName = useMemo(() => RECITERS.find(r => r.id === reciter)?.name || '', [reciter])
+  const reciters = useMemo(() => {
     if (!filter) return RECITERS
     const q = filter.toLowerCase()
     return RECITERS.filter(r => r.name.toLowerCase().includes(q) || r.nameAr.includes(filter))
   }, [filter])
 
-  useEffect(() => {
-    if (!open) return
-    const handler = (e) => { if (barRef.current && !barRef.current.contains(e.target)) setOpen(false) }
-    document.addEventListener('mousedown', handler)
-    // Passive: true tells the browser this touch handler will NEVER call
-    // preventDefault, so scroll gestures inside the dropdown list don't get
-    // held up waiting to see if we might cancel them.
-    document.addEventListener('touchstart', handler, { passive: true })
-    return () => { document.removeEventListener('mousedown', handler); document.removeEventListener('touchstart', handler) }
-  }, [open])
+  // Drill in or back: the current view blurs out, then the next one rises in
+  const swap = useCallback((next) => {
+    setLeaving(true)
+    setTimeout(() => { setView(next); setFilter(''); setLeaving(false) }, MENU_OUT_MS)
+  }, [setView])
 
-  useEffect(() => {
-    if (!open) return
-    const handler = (e) => { if (e.key === 'Escape') { setOpen(false); setFilter('') } }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [open])
+  // One pill slides between rows instead of each row lighting up
+  const movePill = useCallback((e) => {
+    if (e.type === 'pointerenter' && e.pointerType !== 'mouse') return
+    if (e.type === 'focus' && !e.currentTarget.matches(':focus-visible')) return
+    const row = e.currentTarget
+    const pill = pillRef.current
+    if (!pill) return
+    pill.style.transform = `translateY(${row.offsetTop}px)`
+    pill.style.height = `${row.offsetHeight}px`
+    pill.style.opacity = '1'
+  }, [])
+  const hidePill = useCallback(() => {
+    if (pillRef.current) pillRef.current.style.opacity = '0'
+  }, [])
+  const rowProps = { onPointerEnter: movePill, onFocus: movePill }
 
-  useEffect(() => {
-    if (open && activeRef.current) {
-      activeRef.current.scrollIntoView({ block: 'center', behavior: 'instant' })
-    }
-  }, [open])
-
-  const handleSelect = useCallback((id) => {
-    onSelect(id)
-    setOpen(false)
-    setFilter('')
-  }, [onSelect])
+  let i = 0
+  const next = () => ({ '--i': i++ })
 
   return (
-    <div className="home-reciter-bar" ref={barRef}>
-      <button className="home-reciter-toggle" onClick={() => { setOpen(p => !p); setFilter('') }} aria-label="Select reciter" aria-expanded={open}>
-        <span className="home-reciter-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
-            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-          </svg>
-        </span>
-        <span className="home-reciter-info">
-          <span className="home-reciter-label">{transliteration === 'telugu' ? 'ఖురాన్ రీసైటర్' : 'Quran Reciter'}</span>
-          <span className="home-reciter-name">{currentName}</span>
-        </span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16" className={`home-reciter-chevron ${open ? 'rotated' : ''}`}>
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </button>
-      {open && (
-        <div className="home-reciter-dropdown" role="listbox" aria-label="Reciters">
-          <div className="home-reciter-search">
+    <div className={`hm-menu${leaving ? ' is-leaving' : ''}`} data-view={view}>
+      {view === 'menu' && (
+        <div className="hm-menu-view" onPointerLeave={hidePill} onBlur={hidePill}>
+          <span className="hm-pill" ref={pillRef} aria-hidden="true" />
+          <button type="button" className="hm-row rise" style={next()} onClick={(e) => onGo('/favorites', e)} {...rowProps}>
+            <Icon name="fav" />
+            <span className="hm-row-text">{te ? 'ఇష్టమైనవి' : 'Favorites'}</span>
+            <span className="hm-row-meta">{favCount}</span>
+          </button>
+          <button type="button" className="hm-row rise" style={next()} onClick={() => swap('settings')} {...rowProps}>
+            <Icon name="settings" />
+            <span className="hm-row-text">{te ? 'సెట్టింగ్‌లు' : 'Settings'}</span>
+            <span className="hm-row-chev"><Icon name="chevron" size={16} /></span>
+          </button>
+          <button type="button" className="hm-row rise" style={next()} onClick={onSupport} {...rowProps}>
+            <Icon name="support" />
+            <span className="hm-row-text">{te ? 'సపోర్ట్' : 'Support'}</span>
+          </button>
+        </div>
+      )}
+
+      {view === 'settings' && (
+        <div className="hm-menu-view">
+          <div className="hm-sub-head rise" style={next()}>
+            <button type="button" className="hm-icon-btn" onClick={() => swap('menu')} aria-label={te ? 'వెనుకకు' : 'Back'}><Icon name="back" size={18} /></button>
+            <h2 className="hm-sub-title">{te ? 'సెట్టింగ్‌లు' : 'Settings'}</h2>
+          </div>
+
+          <p className="hm-menu-label rise" style={next()}>{te ? 'లిప్యంతరీకరణ శైలి' : 'Transliteration'}</p>
+          <div className="hm-seg rise" style={next()} role="radiogroup" aria-label={te ? 'లిప్యంతరీకరణ శైలి' : 'Transliteration'} data-value={transliteration}>
+            <span className="hm-seg-thumb" aria-hidden="true" />
+            {[
+              ['english', 'English'],
+              ['telugu', 'తెలుగు'],
+              ['both', te ? 'రెండూ' : 'Both'],
+            ].map(([value, text]) => (
+              <button key={value} type="button" role="radio" aria-checked={transliteration === value} className="hm-seg-btn" onClick={() => setTransliteration(value)}>{text}</button>
+            ))}
+          </div>
+          <p className="hm-help rise" style={next()}>
+            {transliteration === 'english' && 'Bismillaahir Rahmaanir Raheem'}
+            {transliteration === 'telugu' && 'బిస్మిల్లాహిర్ రహ్మానిర్ రహీమ్'}
+            {transliteration === 'both' && (te ? 'ఇంగ్లీష్ + తెలుగు పక్కపక్కన' : 'English and Telugu side by side')}
+          </p>
+
+          <p className="hm-menu-label rise" style={next()}>{te ? 'ఖురాన్ రీసైటర్' : 'Reciter'}</p>
+          <button type="button" className="hm-row hm-row-plain rise" style={next()} onClick={() => swap('reciter')}>
+            <Icon name="reciter" />
+            <span className="hm-row-text">{reciterName}</span>
+            <span className="hm-row-chev"><Icon name="chevron" size={16} /></span>
+          </button>
+
+          <p className="hm-menu-label rise" style={next()}>{te ? 'రూపం' : 'Appearance'}</p>
+          <button
+            type="button"
+            className="hm-row hm-row-plain rise"
+            style={next()}
+            role="switch"
+            aria-checked={theme === 'dark'}
+            onClick={() => setTheme(theme === 'dark' ? 'normal' : 'dark')}
+          >
+            <Icon name="duas" />
+            <span className="hm-row-text">{te ? 'డార్క్ మోడ్' : 'Dark mode'}</span>
+            <span className="hm-switch" aria-hidden="true"><span className="hm-switch-knob" /></span>
+          </button>
+        </div>
+      )}
+
+      {view === 'reciter' && (
+        <div className="hm-menu-view">
+          <div className="hm-sub-head rise" style={next()}>
+            <button type="button" className="hm-icon-btn" onClick={() => swap('settings')} aria-label={te ? 'వెనుకకు' : 'Back'}><Icon name="back" size={18} /></button>
+            <h2 className="hm-sub-title">{te ? 'ఖురాన్ రీసైటర్' : 'Reciter'}</h2>
+          </div>
+          <label className="hm-field rise" style={next()}>
+            <Icon name="search" size={16} />
             <input
               type="text"
-              placeholder={transliteration === 'telugu' ? 'రీసైటర్ వెతకండి...' : 'Search reciter...'}
               value={filter}
               onChange={e => setFilter(e.target.value)}
-              aria-label="Search reciters"
+              placeholder={te ? 'రీసైటర్ వెతకండి' : 'Search reciters'}
+              aria-label={te ? 'రీసైటర్ వెతకండి' : 'Search reciters'}
             />
-          </div>
-          <div className="home-reciter-list">
-            {filtered.length === 0 && <div className="home-reciter-empty">{transliteration === 'telugu' ? 'రీసైటర్లు కనుగొనలేదు' : 'No reciters found'}</div>}
-            {filtered.map(r => (
-              <button
-                key={r.id}
-                ref={reciter === r.id ? activeRef : null}
-                className={`home-reciter-option ${reciter === r.id ? 'active' : ''}`}
-                onClick={() => handleSelect(r.id)}
-                role="option"
-                aria-selected={reciter === r.id}
-              >
-                <span className="home-reciter-option-name">{r.name}</span>
-                <span className="home-reciter-option-ar" dir="rtl">{r.nameAr}</span>
-                {reciter === r.id && (
-                  <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" className="home-reciter-check">
-                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                  </svg>
-                )}
+          </label>
+          <div className="hm-reciters rise" style={next()} role="listbox" aria-label={te ? 'రీసైటర్లు' : 'Reciters'}>
+            {reciters.length === 0 && <p className="hm-help">{te ? 'రీసైటర్లు కనుగొనలేదు' : 'No reciters found'}</p>}
+            {reciters.map(r => (
+              <button key={r.id} type="button" role="option" aria-selected={reciter === r.id} className="hm-reciter" onClick={() => setReciter(r.id)}>
+                <span className="hm-reciter-name">{r.name}</span>
+                <span className="hm-reciter-ar" dir="rtl" lang="ar">{r.nameAr}</span>
+                <span className="hm-reciter-check">{reciter === r.id && <Icon name="check" size={16} />}</span>
               </button>
             ))}
           </div>
@@ -117,691 +288,617 @@ const ReciterPicker = memo(({ reciter, onSelect, transliteration }) => {
     </div>
   )
 })
-ReciterPicker.displayName = 'ReciterPicker'
+
+/* ------------------------------------------------------------------
+   Search — one bar for the whole Quran.
+   "yasin" lists surahs; "2:255" or "kahf 10" opens that verse.
+   ------------------------------------------------------------------ */
+function parseQuery(raw) {
+  const q = raw.trim()
+  if (!q) return { text: '', verse: null, surahNum: null }
+  const ref = q.match(/^(\d{1,3})\s*[:.\s]\s*(\d{1,3})$/)
+  if (ref) return { text: '', surahNum: parseInt(ref[1]), verse: parseInt(ref[2]) }
+  const named = q.match(/^(.*\D)\s+(\d{1,3})$/)
+  if (named) return { text: named[1].trim(), verse: parseInt(named[2]), surahNum: null }
+  if (/^\d{1,3}$/.test(q)) return { text: '', surahNum: parseInt(q), verse: null }
+  return { text: q, verse: null, surahNum: null }
+}
+
+const loose = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+const HomeSearch = memo(function HomeSearch({ te, onOpenSurah, onOpenVerse, busy }) {
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const [picked, setPicked] = useState(null) // the surah whose verses are shown
+  const wrapRef = useRef(null)
+
+  const parsed = useMemo(() => parseQuery(query), [query])
+  const results = useMemo(() => {
+    let list
+    if (parsed.surahNum) {
+      list = surahs.filter(s => s.number === parsed.surahNum)
+    } else {
+      const q = parsed.text.toLowerCase()
+      const lq = loose(parsed.text)
+      list = surahs.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.nameEnglish.toLowerCase().includes(q) ||
+        (s.nameTelugu && s.nameTelugu.includes(parsed.text)) ||
+        (lq.length > 1 && loose(s.name).includes(lq))
+      )
+    }
+    return list.map(s => {
+      const verse = parsed.verse
+      const valid = verse ? verse >= 1 && verse <= s.ayahs : true
+      return { surah: s, verse, valid }
+    })
+  }, [query, parsed])
+
+  useEffect(() => { setActive(0); setPicked(null) }, [query])
+
+  // Keep the highlighted row in view when moving with the arrow keys
+  const reveal = () => requestAnimationFrame(() => {
+    wrapRef.current?.querySelector('.hm-result.is-active')?.scrollIntoView({ block: 'nearest' })
+  })
+
+  useEffect(() => {
+    if (!open) return
+    const outside = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false) }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+
+  // Step 1: pick a surah (or open "2:255" straight away). Step 2: pick a verse.
+  const choose = useCallback((r) => {
+    if (!r || !r.valid) return
+    if (r.verse) { setOpen(false); onOpenVerse(r.surah, r.verse) }
+    else setPicked(r.surah)
+  }, [onOpenVerse])
+
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive(a => Math.min(a + 1, Math.max(results.length - 1, 0))); reveal() }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(a => Math.max(a - 1, 0)); reveal() }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(results[active]) }
+    else if (e.key === 'Escape') { setOpen(false) }
+  }
+
+  const showList = open
+  const sName = (s) => (te ? (s.nameTelugu || s.name) : s.name)
+
+  return (
+    <div className="hm-search" ref={wrapRef}>
+      <div className="hm-search-bar glass">
+        <Icon name="search" />
+        <input
+          className="hm-search-input"
+          type="text"
+          role="combobox"
+          aria-expanded={showList}
+          aria-controls="hm-search-results"
+          aria-autocomplete="list"
+          aria-label={te ? 'సూరా లేదా ఆయత్ వెతకండి' : 'Search a surah or a verse'}
+          placeholder={te ? 'సూరా పేరు లేదా 2:255' : 'Surah name or 2:255'}
+          value={query}
+          onChange={e => { setQuery(e.target.value); setOpen(true) }}
+          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onKeyDown={onKeyDown}
+          autoComplete="off"
+          spellCheck="false"
+        />
+        {busy && <span className="hm-spinner" aria-hidden="true" />}
+        {query && !busy && (
+          <button type="button" className="hm-icon-btn" onClick={() => { setQuery(''); setOpen(false) }} aria-label={te ? 'తొలగించు' : 'Clear search'}>
+            <Icon name="close" size={16} />
+          </button>
+        )}
+      </div>
+
+      {showList && (
+        <div className="hm-results glass">
+          {picked ? (
+            <div className="hm-pick">
+              <div className="hm-pick-head">
+                <button type="button" className="hm-icon-btn" onClick={() => setPicked(null)} aria-label={te ? 'సూరాల జాబితాకు వెనుకకు' : 'Back to surahs'}>
+                  <Icon name="back" size={18} />
+                </button>
+                <div className="hm-pick-title">
+                  <span className="hm-result-name">{picked.number}. {sName(picked)}</span>
+                  <span className="hm-result-sub">{te ? `${picked.ayahs} ఆయతులు · ఆయత్ ఎంచుకోండి` : `${picked.ayahs} verses · choose a verse`}</span>
+                </div>
+                <button type="button" className="hm-pick-open" onClick={(e) => { setOpen(false); onOpenSurah(picked, e) }}>
+                  {te ? 'పూర్తి సూరా' : 'Full surah'}
+                  <Icon name="arrow" size={16} />
+                </button>
+              </div>
+              <div className="hm-verse-grid" role="group" aria-label={te ? 'ఆయతులు' : 'Verses'}>
+                {Array.from({ length: picked.ayahs }, (_, n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className="hm-verse-num"
+                    aria-label={`${te ? 'ఆయత్' : 'Verse'} ${n + 1}`}
+                    onClick={() => { setOpen(false); onOpenVerse(picked, n + 1) }}
+                  >
+                    {n + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+          <div className="hm-results-list" id="hm-search-results" role="listbox" aria-label={te ? 'సూరాలు' : 'Surahs'}>
+          {results.length === 0 && (
+            <p className="hm-results-empty">{te ? `"${query.trim()}" కి సూరా కనుగొనబడలేదు` : `No surah matches "${query.trim()}"`}</p>
+          )}
+          {results.map((r, idx) => (
+            <button
+              key={r.surah.number}
+              type="button"
+              role="option"
+              aria-selected={idx === active}
+              aria-disabled={!r.valid}
+              className={`hm-result${idx === active ? ' is-active' : ''}`}
+              style={{ '--i': idx }}
+              onPointerEnter={() => setActive(idx)}
+              onClick={() => choose(r)}
+            >
+              <span className="hm-result-num">{r.surah.number}</span>
+              <span className="hm-result-text">
+                <span className="hm-result-name">{sName(r.surah)}</span>
+                <span className="hm-result-sub">
+                  {r.verse
+                    ? (r.valid
+                        ? `${te ? 'ఆయత్' : 'Verse'} ${r.verse}`
+                        : (te ? `ఈ సూరాలో ${r.surah.ayahs} ఆయతులు మాత్రమే ఉన్నాయి` : `This surah has only ${r.surah.ayahs} verses`))
+                    : `${te ? r.surah.name : r.surah.nameEnglish} · ${r.surah.ayahs} ${te ? 'ఆయతులు' : 'verses'}`}
+                </span>
+              </span>
+              {r.valid && <span className="hm-result-go"><Icon name="arrow" size={16} /></span>}
+            </button>
+          ))}
+          </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+})
+
+// Short, self-contained verses for the hero; one per day, in order.
+const DAILY_VERSES = [
+  [94, 5], [13, 28], [2, 152], [2, 153], [3, 139], [93, 5], [94, 6], [55, 13],
+  [40, 60], [2, 45], [29, 69], [14, 7], [16, 128], [33, 41], [87, 14], [91, 9],
+  [93, 3], [96, 1], [112, 1], [108, 1], [64, 11], [3, 200],
+]
+const dayIndex = () => {
+  const d = new Date()
+  return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000)
+}
+// The sky over the courtyard follows the visitor's clock.
+const skyNow = () => {
+  const h = new Date().getHours() + new Date().getMinutes() / 60
+  if (h >= 4.5 && h < 6.5) return 'dawn'
+  if (h >= 6.5 && h < 16.5) return 'day'
+  if (h >= 16.5 && h < 19) return 'dusk'
+  return 'night'
+}
+
+const HERO_PHOTO = `${import.meta.env.BASE_URL}hero-kaaba.jpg`
+// Upright version sized for phones, so the browser never stretches a small file
+const HERO_PHOTO_PHONE = `${import.meta.env.BASE_URL}hero-kaaba-phone.jpg`
+// Several widths, so the browser picks the file closest to the screen's own
+// pixels and does not have to shrink a detailed picture (which shimmers)
+const HERO_SET = `${import.meta.env.BASE_URL}hero-kaaba-1280.jpg 1280w, ${import.meta.env.BASE_URL}hero-kaaba-1440.jpg 1440w, ${HERO_PHOTO} 1920w, ${import.meta.env.BASE_URL}hero-kaaba-2268.jpg 2268w`
+const HERO_PHONE_MEDIA ='(max-width: 720px), (orientation: portrait)'
+
+const DOCK = [
+  { id: 'surahs', to: '/surahs', icon: 'read', en: 'Quran', te: 'ఖురాన్' },
+  { id: 'namaz', to: '/namaz', icon: 'namaz', en: 'Namaz', te: 'నమాజ్' },
+  { id: 'duas', to: '/duas', icon: 'duas', en: 'Duas', te: 'దుఆలు' },
+  { id: 'tasbih', to: '/tasbih', icon: 'tasbih', en: 'Tasbih', te: 'తస్బీహ్' },
+]
 
 const Home = React.memo(function Home() {
   const navigate = useNavigate()
-  const { lastRead, favorites, transliteration, setTransliteration, reciter, setReciter, showArabic, fontSize, bgImage, setBgImage, theme, setTheme } = useSettings()
+  const { lastRead, favorites, transliteration, reciter, showArabic } = useSettings()
+  const te = transliteration === 'telugu'
+  const groups = useDestinations(te, favorites.length)
 
-  // Quick Verse Lookup state
-  const [qvSurah, setQvSurah] = useState('')
-  const [qvVerse, setQvVerse] = useState('')
-  const [qvData, setQvData] = useState(null)
-  const [qvLoading, setQvLoading] = useState(false)
-  const [qvError, setQvError] = useState('')
-  const [qvClosing, setQvClosing] = useState(false)
-  const [qvPlaying, setQvPlaying] = useState(null)
-  const [qvDropOpen, setQvDropOpen] = useState(false)
-  const [qvFilter, setQvFilter] = useState('')
-  const qvDropRef = useRef(null)
+  // Gear menu: a glass button that opens into a small panel
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuPhase, setMenuPhase] = useState('idle') // idle | out | in
+  const [menuView, setMenuView] = useState('menu')
+  const sideRef = useRef(null)
+  const timers = useRef([])
 
-  // Read Quran choice modal (Surah wise vs Parah wise)
-  const [readChoiceOpen, setReadChoiceOpen] = useState(false)
-  const [readChoiceClosing, setReadChoiceClosing] = useState(false)
+  // Phone menu sheet, support sheet and verse sheet
+  const [sheetMenu, setSheetMenu] = useState(false)
+  const [sheetView, setSheetView] = useState('menu')
+  const [supportOpen, setSupportOpen] = useState(false)
+  const [verse, setVerse] = useState(null)
+  const [verseOpen, setVerseOpen] = useState(false)
+  const [verseBusy, setVerseBusy] = useState(false)
+  const [verseError, setVerseError] = useState('')
+  const [playing, setPlaying] = useState(null)
 
-  // Contact / info modal — separate open + closing states so exit animation runs
-  const [infoOpen, setInfoOpen] = useState(false)
-  const [infoClosing, setInfoClosing] = useState(false)
-  const closeInfoModal = useCallback(() => {
-    setInfoClosing(true)
-    // Match the reverse-stagger exit (~360ms) + modal 3D-tilt out (320ms)
-    setTimeout(() => { setInfoOpen(false); setInfoClosing(false) }, 380)
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  // Rail <-> menu: content blurs out, the panel morphs, new content rises in
+  const toggleMenu = useCallback((next) => {
+    timers.current.forEach(clearTimeout)
+    setMenuPhase('out')
+    timers.current = [
+      setTimeout(() => {
+        setMenuOpen(prev => (typeof next === 'boolean' ? next : !prev))
+        setMenuView('menu')
+        setMenuPhase('in')
+      }, MENU_OUT_MS),
+      setTimeout(() => setMenuPhase('idle'), MENU_OUT_MS + MENU_MORPH_MS + 400),
+    ]
   }, [])
 
-  // Close dropdown on outside click
+  // The open menu floats over the page: Escape or a click outside closes it
   useEffect(() => {
-    if (!qvDropOpen) return
-    const handler = (e) => { if (qvDropRef.current && !qvDropRef.current.contains(e.target)) setQvDropOpen(false) }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [qvDropOpen])
+    if (!menuOpen) return
+    const outside = (e) => { if (sideRef.current && !sideRef.current.contains(e.target)) toggleMenu(false) }
+    const onKey = (e) => { if (e.key === 'Escape') toggleMenu(false) }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen, toggleMenu])
 
-  const qvFilteredSurahs = useMemo(() => {
-    if (!qvFilter) return surahs
-    const q = qvFilter.toLowerCase()
-    return surahs.filter(s => s.name.toLowerCase().includes(q) || s.nameEnglish.toLowerCase().includes(q) || (s.nameTelugu && s.nameTelugu.includes(qvFilter)) || String(s.number).includes(q))
-  }, [qvFilter])
-
-  const handleQvPlay = useCallback((verseNum) => {
-    setQvPlaying(verseNum)
+  // The lens only renders behind an element in Chromium
+  useEffect(() => {
+    if (!window.chrome || !CSS.supports('backdrop-filter', 'blur(1px)')) return
+    document.documentElement.classList.add('hm-lens')
+    return () => document.documentElement.classList.remove('hm-lens')
   }, [])
 
-  const qvSelectedSurah = useMemo(() => {
-    if (!qvSurah) return null
-    return surahs.find(s => s.number === parseInt(qvSurah))
-  }, [qvSurah])
+  const go = useCallback((to, e) => {
+    setSheetMenu(false)
+    openPage(navigate, to, e)
+  }, [navigate])
 
-  const handleQvSearch = useCallback(async () => {
-    const s = parseInt(qvSurah)
-    const v = parseInt(qvVerse)
-    if (!s || s < 1 || s > 114) { setQvError('Select a valid Surah'); return }
-    if (!v || v < 1) { setQvError('Enter a valid verse number'); return }
-    const surahInfo = surahs.find(su => su.number === s)
-    if (v > surahInfo.ayahs) { setQvError(`Surah ${surahInfo.name} has only ${surahInfo.ayahs} verses`); return }
-    setQvError('')
-    setQvLoading(true)
+  const openSurah = useCallback((s, e) => openPage(navigate, `/surah/${s.number}`, e), [navigate])
+
+  const openVerse = useCallback(async (s, verseNumber) => {
+    setVerseError('')
+    setVerseBusy(true)
     try {
-      const verses = await getSurahVerses(s)
-      const verse = verses.find(vr => vr.number === v)
-      if (verse) {
-        setQvData({ verse, surahName: surahInfo.name, surahNameTelugu: surahInfo.nameTelugu, surahNumber: s })
+      const verses = await getSurahVerses(s.number)
+      const found = verses.find(v => v.number === verseNumber)
+      if (found) {
+        setVerse({ verse: found, surah: s })
+        setVerseOpen(true)
       } else {
-        setQvError('Verse not found')
+        setVerseError(te ? 'ఆయత్ కనుగొనబడలేదు' : 'Verse not found')
       }
     } catch {
-      setQvError('Failed to load verse. Try again.')
+      setVerseError(te ? 'ఆయత్ లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.' : 'The verse could not be loaded. Try again.')
     } finally {
-      setQvLoading(false)
+      setVerseBusy(false)
     }
-  }, [qvSurah, qvVerse])
+  }, [te])
 
-  const closeQvModal = useCallback(() => {
-    setQvClosing(true)
-    setQvPlaying(null)
-    // Wait for the reverse-stagger children (~120ms) + modal 3D-tilt out (320ms)
-    setTimeout(() => {
-      setQvData(null)
-      setQvClosing(false)
-    }, 380)
+  // Hero picture: a still photo. If the file cannot load, the hero keeps its
+  // plain dark background instead of showing a broken image.
+  const [photoMissing, setPhotoMissing] = useState(false)
+
+  // Time-of-day sky, re-checked every few minutes
+  const [sky, setSky] = useState(skyNow)
+  useEffect(() => {
+    const id = setInterval(() => setSky(skyNow()), 5 * 60 * 1000)
+    return () => clearInterval(id)
   }, [])
 
+  // Verse of the day: loaded from the same local data the reader uses
+  const [daily, setDaily] = useState(null)
   useEffect(() => {
-    const themes = ['first-theme', 'fourth-theme']
-    themes.forEach(t => {
-      const img = new Image()
-      img.src = THEME_URL[t]
-    })
-    // Migration: if a previously-selected theme is no longer valid, fall back
-    if (bgImage && !themes.includes(bgImage)) setBgImage('first-theme')
-  }, [bgImage, setBgImage, THEME_URL])
-
-  // High-priority preload for the ACTIVE theme — tells the browser to fetch
-  // it as part of the critical rendering path, so route-return re-mounts
-  // paint the hero image without a visible gap.
-  useEffect(() => {
-    const url = THEME_URL[bgImage] || THEME_URL['first-theme']
-    const link = document.createElement('link')
-    link.rel = 'preload'
-    link.as = 'image'
-    link.href = url
-    if (url.endsWith('.avif')) link.type = 'image/avif'
-    link.fetchPriority = 'high'
-    document.head.appendChild(link)
-    return () => { document.head.removeChild(link) }
-  }, [bgImage, THEME_URL])
-
-  // Gyroscope / parallax effect for hero
-  const heroRef = useRef(null)
-  const bgRef = useRef(null)
-  const contentRef = useRef(null)
-  const tilt = useRef({ x: 0, y: 0 })
-  const rafId = useRef(null)
-
-  const applyTilt = useCallback(() => {
-    if (bgRef.current) {
-      // Lightly zoom out — scale reduced from 1.04 → 1.0 so the image sits at
-      // its natural cover size (more of the photo visible, less cropped).
-      // Parallax translate also halved so edges never expose during tilt.
-      bgRef.current.style.transform = `translate(${tilt.current.x * 5}px, ${tilt.current.y * 4}px) scale(1.0)`
-    }
-    if (contentRef.current) {
-      contentRef.current.style.transform = `translate(${tilt.current.x * -6}px, ${tilt.current.y * -4}px)`
-    }
+    let alive = true
+    const [sn, vn] = DAILY_VERSES[dayIndex() % DAILY_VERSES.length]
+    const s = surahs.find(x => x.number === sn)
+    if (!s) return
+    getSurahVerses(sn).then(vs => {
+      const v = vs.find(x => x.number === vn)
+      if (alive && v && (v.telugu || v.translation)) setDaily({ surah: s, verse: v })
+    }).catch(() => {})
+    return () => { alive = false }
   }, [])
+  const dailyText = daily ? ((te ? daily.verse.telugu : daily.verse.translation) || daily.verse.telugu || daily.verse.translation) : ''
 
-  useEffect(() => {
-    // Mouse parallax (desktop)
-    const handleMouse = (e) => {
-      if (!heroRef.current) return
-      const rect = heroRef.current.getBoundingClientRect()
-      if (e.clientY > rect.bottom) return
-      const cx = (e.clientX / window.innerWidth - 0.5) * 2
-      const cy = (e.clientY / rect.height - 0.5) * 2
-      tilt.current = { x: cx, y: cy }
-      if (!rafId.current) {
-        rafId.current = requestAnimationFrame(() => {
-          applyTilt()
-          rafId.current = null
-        })
-      }
-    }
+  const closeVerse = useCallback(() => { setVerseOpen(false); setPlaying(null) }, [])
+  const closeSupport = useCallback(() => setSupportOpen(false), [])
+  const closeSheetMenu = useCallback(() => setSheetMenu(false), [])
+  const openSupport = useCallback(() => { setSheetMenu(false); setSupportOpen(true) }, [])
+  const setSideView = useCallback((v) => setMenuView(v), [])
 
-    // Gyroscope (mobile)
-    const handleOrientation = (e) => {
-      const x = Math.max(-1, Math.min(1, (e.gamma || 0) / 30))
-      const y = Math.max(-1, Math.min(1, (e.beta || 0 - 45) / 30))
-      tilt.current = { x, y }
-      if (!rafId.current) {
-        rafId.current = requestAnimationFrame(() => {
-          applyTilt()
-          rafId.current = null
-        })
-      }
-    }
-
-    window.addEventListener('mousemove', handleMouse, { passive: true })
-    window.addEventListener('deviceorientation', handleOrientation, { passive: true })
-    return () => {
-      window.removeEventListener('mousemove', handleMouse)
-      window.removeEventListener('deviceorientation', handleOrientation)
-      if (rafId.current) cancelAnimationFrame(rafId.current)
-    }
-  }, [applyTilt])
-
-  const handleReadQuran = useCallback(() => { setReadChoiceOpen(true); setReadChoiceClosing(false) }, [])
-  const closeReadChoice = useCallback(() => {
-    setReadChoiceClosing(true)
-    setTimeout(() => { setReadChoiceOpen(false); setReadChoiceClosing(false) }, 380)
-  }, [])
-  const handleChooseSurah = useCallback(() => { closeReadChoice(); navigate('/surahs') }, [closeReadChoice, navigate])
-  const handleChooseParah = useCallback(() => { closeReadChoice(); navigate('/parah') }, [closeReadChoice, navigate])
-  const handleFavorites = useCallback(() => navigate('/favorites'), [navigate])
   const handleContinue = useCallback(() => {
-    if (lastRead) {
-      navigate(`/surah/${lastRead.surahNumber}?verse=${lastRead.verseNumber || 1}&t=${Date.now()}`)
-    }
+    if (lastRead) navigate(`/surah/${lastRead.surahNumber}?verse=${lastRead.verseNumber || 1}&t=${Date.now()}`)
   }, [navigate, lastRead])
 
-  return (
-    <div className="home" data-bg={bgImage}>
+  const worship = groups[1]
+  const learn = groups[2]
+  const closeLabel = te ? 'మూసివేయి' : 'Close'
 
-      {/* Hero Section */}
-      <header className="home-hero hero-no-blur" ref={heroRef}>
-        <div className="hero-bg-img" ref={bgRef} style={{ backgroundImage: `url(${THEME_URL[bgImage] || THEME_URL['first-theme']})` }} />
-        <div className="hero-pattern" />
-        <div className="hero-content" ref={contentRef}>
-          <div className="hero-icon">﷽</div>
-          <h1 className="hero-title">The Holy Quran</h1>
-          <h2 className="hero-subtitle">القرآن الكريم</h2>
-          <p className="hero-telugu">పవిత్ర ఖురాన్</p>
-          <div className="hero-divider">
-            <span className="divider-ornament">✦</span>
-          </div>
-          <p className="hero-desc">
-            {transliteration === 'telugu' ? 'అల్లాహ్ మాటలను చదవండి, వినండి & అర్థం చేసుకోండి' : 'Read, Listen & Understand the words of Allah'}
+  return (
+    <div className="home">
+      {/* Water lens: bends what is behind the small floating panes (Chromium only) */}
+      <svg className="hm-defs" aria-hidden="true" focusable="false">
+        <filter id="hm-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="1" seed="4" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="3" result="soft" />
+          <feDisplacementMap in="SourceGraphic" in2="soft" scale="34" xChannelSelector="R" yChannelSelector="G" result="bent" />
+          <feGaussianBlur in="bent" stdDeviation="5" />
+        </filter>
+      </svg>
+
+
+      {/* Hero: the courtyard at night, the title in the sky */}
+      <header className="hm-hero" data-sky={sky} data-hero="photo">
+        {!photoMissing && (
+          <picture>
+            <source media={HERO_PHONE_MEDIA} srcSet={HERO_PHOTO_PHONE} />
+            <img
+              className="hm-hero-photo"
+              src={HERO_PHOTO}
+              srcSet={HERO_SET}
+              sizes="100vw"
+              alt={te ? 'మస్జిద్ అల్-హరామ్‌లో కాబా' : 'The Kaaba in Masjid al-Haram'}
+              decoding="sync"
+              fetchpriority="high"
+              draggable={false}
+              onError={() => setPhotoMissing(true)}
+            />
+          </picture>
+        )}
+        <div className="hm-hero-title">
+          <p className="hm-bismillah" lang="ar" dir="rtl">﷽</p>
+          <h1 className={`hm-title${te ? ' is-te' : ''}`}>{te ? 'పవిత్ర ఖురాన్' : 'The Holy Quran'}</h1>
+          <p className="hm-title-sub">
+            <span lang="ar" dir="rtl" className="hm-title-ar">القرآن الكريم</span>
+            <span className="hm-title-te">{te ? 'The Holy Quran' : 'పవిత్ర ఖురాన్'}</span>
           </p>
+        </div>
+        <div className="hm-hero-foot">
+          {daily && dailyText ? (
+            <button type="button" className="hm-daily" onClick={() => openVerse(daily.surah, daily.verse.number)}>
+              <span className="hm-daily-label">{te ? 'నేటి ఆయత్' : 'Verse of the day'}</span>
+              <span className="hm-daily-text">{dailyText}</span>
+              <span className="hm-daily-ref">
+                {te ? (daily.surah.nameTelugu || daily.surah.name) : daily.surah.name} {daily.surah.number}:{daily.verse.number}
+                <Icon name="arrow" size={14} />
+              </span>
+            </button>
+          ) : (
+            <p className="hm-tagline">
+              {te ? 'అల్లాహ్ మాటలను చదవండి, వినండి, అర్థం చేసుకోండి' : 'Read, listen to and understand the words of Allah'}
+            </p>
+          )}
+          {lastRead && (
+            <button type="button" className="hm-hero-continue" onClick={handleContinue}>
+              {te ? 'కొనసాగించు' : 'Continue'} · {lastRead.surahName} {lastRead.verseNumber || 1}
+              <Icon name="arrow" size={14} />
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Stats */}
-      <section className="stats-row">
-        <div className="stat-card">
-          <span className="stat-num">114</span>
-          <span className="stat-label">{transliteration === 'telugu' ? 'సూరాలు' : 'Surahs'}</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-num">6236</span>
-          <span className="stat-label">{transliteration === 'telugu' ? 'ఆయతులు' : 'Verses'}</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-num">30</span>
-          <span className="stat-label">{transliteration === 'telugu' ? 'పారాలు' : 'Juz'}</span>
-        </div>
-      </section>
-
-      {/* Continue Reading */}
-      {lastRead && (
-        <section className="continue-section">
-          <button className="continue-card" onClick={handleContinue}>
-            <div className="continue-icon"></div>
-            <div className="continue-info">
-              <span className="continue-label">{transliteration === 'telugu' ? 'చదవడం కొనసాగించు' : 'Continue Reading'}</span>
-              <span className="continue-surah">{lastRead.surahName}</span>
-              <span className="continue-verse">{transliteration === 'telugu' ? 'ఆయత్' : 'Verse'} {lastRead.verseNumber || 1}</span>
-            </div>
-            <svg className="continue-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="24" height="24">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
-          </button>
-        </section>
-      )}
-
-      {/* Quick Verse Lookup */}
-      <section className="qv-section">
-        <div className="qv-box">
-        <h3 className="qv-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-          </svg>
-          {transliteration === 'telugu' ? 'ఆయత్ వెతుకు' : 'Quick Verse Lookup'}
-        </h3>
-        <div className="qv-controls">
-          <div className="qv-select-wrap" ref={qvDropRef}>
-            <div className="qv-select" onClick={() => setQvDropOpen(p => !p)}>
-              <span className="qv-select-label">
-                {qvSurah ? `${qvSurah}. ${(() => { const found = surahs.find(s => s.number === parseInt(qvSurah)); return transliteration === 'telugu' ? (found?.nameTelugu || found?.name || '') : (found?.name || ''); })()}` : (transliteration === 'telugu' ? 'సూరా ఎంచుకోండి' : 'Select Surah')}
-              </span>
-              <svg className="qv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14" style={{transform: qvDropOpen ? 'rotate(180deg)' : 'none', transition: '0.2s'}}>
-                <path d="M6 9l6 6 6-6"/>
-              </svg>
-            </div>
-            {qvDropOpen && (
-              <div className="qv-dropdown">
-                <input
-                  className="qv-drop-search"
-                  placeholder={transliteration === 'telugu' ? 'సూరా వెతుకు...' : 'Search surah...'}
-                  value={qvFilter}
-                  onChange={e => setQvFilter(e.target.value)}
-                  onClick={e => e.stopPropagation()}
-                />
-                <ul className="qv-drop-list">
-                  {qvFilteredSurahs.map(s => (
-                    <li
-                      key={s.number}
-                      className={`qv-drop-item${String(s.number) === qvSurah ? ' active' : ''}`}
-                      onClick={() => { setQvSurah(String(s.number)); setQvVerse(''); setQvError(''); setQvDropOpen(false); setQvFilter('') }}
-                    >
-                      {s.number}. {transliteration === 'telugu' ? (s.nameTelugu || s.name) : s.name} ({transliteration === 'telugu' ? s.name : s.nameEnglish})
-                    </li>
-                  ))}
-                  {qvFilteredSurahs.length === 0 && <li className="qv-drop-empty">No results</li>}
-                </ul>
-              </div>
-            )}
-          </div>
-          <input
-            type="number"
-            className="qv-verse-input"
-            placeholder={qvSelectedSurah ? `${transliteration === 'telugu' ? 'ఆయత్' : 'Verse'} (1-${qvSelectedSurah.ayahs})` : (transliteration === 'telugu' ? 'ఆయత్' : 'Verse')}
-            value={qvVerse}
-            onChange={e => { setQvVerse(e.target.value); setQvError('') }}
-            onKeyDown={e => e.key === 'Enter' && handleQvSearch()}
-            min="1"
-            max={qvSelectedSurah?.ayahs || 286}
-          />
-          <button className="qv-go-btn" onClick={handleQvSearch} disabled={qvLoading}>
-            {qvLoading ? (
-              <span className="qv-spinner" />
-            ) : (
-              <>{transliteration === 'telugu' ? 'చూడు' : 'View'} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="12" height="12"><path d="M5 12h14M12 5l7 7-7 7"/></svg></>
-            )}
-          </button>
-        </div>
-        {qvError && <p className="qv-error">{qvError}</p>}
-        </div>
-      </section>
-
-      {/* Action Cards — 2x2 Grid */}
-      <section className="action-cards">
-        <button className="action-card read-card" onClick={handleReadQuran}>
-          <h3>{transliteration === 'telugu' ? 'ఖురాన్ చదవండి' : 'Read Quran'}</h3>
-          {transliteration !== 'telugu' && <p>ఖురాన్ చదవండి</p>}
-          <span className="action-meta">{transliteration === 'telugu' ? 'మొత్తం 114 సూరాలు' : 'All 114 Surahs'}</span>
-        </button>
-
-        <button className="action-card namaz-action-card" onClick={() => navigate('/namaz')}>
-          <h3>{transliteration === 'telugu' ? 'నమాజ్ సూరాలు' : 'Namaz Surahs'}</h3>
-          {transliteration !== 'telugu' && <p>నమాజ్ సూరాలు</p>}
-          <span className="action-meta">{COUNTS.namaz} {transliteration === 'telugu' ? 'సూరాలు' : 'Surahs'}</span>
-        </button>
-
-        <button className="action-card duas-action-card" onClick={() => navigate('/duas')}>
-          <h3>{transliteration === 'telugu' ? 'దుఆలు' : 'Duas'}</h3>
-          {transliteration !== 'telugu' && <p>దుఆలు</p>}
-          <span className="action-meta">{COUNTS.duas} {transliteration === 'telugu' ? 'దుఆలు' : 'Duas'}</span>
-        </button>
-
-        <button className="action-card dosdonts-action-card" onClick={() => navigate('/dos-and-donts')}>
-          <h3>{transliteration === 'telugu' ? 'ఆదేశాలు & నిషేధాలు' : "Dos and Don'ts in Islam"}</h3>
-          {transliteration !== 'telugu' && <p>ఆదేశాలు & నిషేధాలు</p>}
-          <span className="action-meta">{COUNTS.dosdonts} {transliteration === 'telugu' ? 'అంశాలు' : 'Items'}</span>
-        </button>
-
-        <button className="action-card asma-action-card" onClick={() => navigate('/names-of-allah')}>
-          <h3>{transliteration === 'telugu' ? 'అల్లాహ్ 99 నామాలు' : '99 Names of Allah'}</h3>
-          {transliteration !== 'telugu' && <p>అల్లాహ్ 99 నామాలు</p>}
-          <span className="action-meta">{COUNTS.asma} {transliteration === 'telugu' ? 'నామాలు' : 'Names'}</span>
-        </button>
-
-        <button className="action-card tasbih-action-card" onClick={() => navigate('/tasbih')}>
-          <h3>{transliteration === 'telugu' ? 'తస్బీహ్ కౌంటర్' : 'Tasbih Counter'}</h3>
-          {transliteration !== 'telugu' && <p>తస్బీహ్ కౌంటర్</p>}
-          <span className="action-meta">{transliteration === 'telugu' ? 'డిజిటల్ ధిక్ర్' : 'Digital Dhikr'}</span>
-        </button>
-
-        <button className="action-card adhkar-action-card" onClick={() => navigate('/adhkar')}>
-          <h3>{transliteration === 'telugu' ? 'ఉదయ సాయంత్ర అధ్కార్' : 'Morning & Evening Adhkar'}</h3>
-          {transliteration !== 'telugu' && <p>ఉదయ సాయంత్ర అధ్కార్</p>}
-          <span className="action-meta">{COUNTS.adhkar} {transliteration === 'telugu' ? 'అధ్కార్' : 'Adhkar'}</span>
-        </button>
-
-        <button className="action-card isa-action-card" onClick={() => navigate('/prophet-isa')}>
-          <h3>{transliteration === 'telugu' ? 'ప్రవక్త ఈసా (అ)' : 'Prophet Isa (Jesus)'}</h3>
-          {transliteration !== 'telugu' && <p>ప్రవక్త ఈసా (అ)</p>}
-          <span className="action-meta">{COUNTS.isa} {transliteration === 'telugu' ? 'వచనాలు' : 'Verses'}</span>
-        </button>
-
-        <button className="action-card seerah-action-card" onClick={() => navigate('/prophet-muhammad')}>
-          <h3>{transliteration === 'telugu' ? 'ప్రవక్త ﷺ జీవిత చరిత్ర' : 'Seerah — Prophet ﷺ Life'}</h3>
-          {transliteration !== 'telugu' && <p>ప్రవక్త ﷺ జీవిత చరిత్ర</p>}
-          <span className="action-meta">{COUNTS.seerah} {transliteration === 'telugu' ? 'సంఘటనలు' : 'Events'}</span>
-        </button>
-
-        <button className="action-card fav-card" onClick={handleFavorites}>
-          <h3>{transliteration === 'telugu' ? 'ఇష్టమైనవి' : 'Favorites'}</h3>
-          {transliteration !== 'telugu' && <p>ఇష్టమైనవి</p>}
-          <span className="action-meta">{favorites.length} {transliteration === 'telugu' ? 'సేవ్ చేసినవి' : 'Saved'}</span>
-        </button>
-      </section>
-
-      {/* Reciter Selection */}
-      <section className="home-reciter-section">
-        <h3 className="home-reciter-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="18" height="18">
-            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-          </svg>
-          {transliteration === 'telugu' ? 'ఖురాన్ రీసైటర్' : 'Quran Reciter'}
-        </h3>
-        <p className="home-reciter-desc">{transliteration === 'telugu' ? 'ఆడియో ప్లేబ్యాక్ కోసం మీ ఇష్టమైన ఖురాన్ రీసైటర్‌ని ఎంచుకోండి' : 'Choose your preferred Quran reciter for audio playback'}</p>
-        <ReciterPicker reciter={reciter} onSelect={setReciter} transliteration={transliteration} />
-      </section>
-
-      {/* Transliteration Preference */}
-      <section className="translit-section">
-        <h3 className="translit-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="18" height="18">
-            <path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
-          </svg>
-          {transliteration === 'telugu' ? 'లిప్యంతరీకరణ శైలి' : 'Transliteration Style'}
-        </h3>
-        <p className="translit-desc">{transliteration === 'telugu' ? 'ఖురాన్ ఉచ్ఛారణను ఎలా చూపించాలో ఎంచుకోండి' : 'Choose how to display Quranic pronunciation'}</p>
-        <div className="translit-options">
-          <button
-            className={`translit-btn ${transliteration === 'english' ? 'active' : ''}`}
-            onClick={() => setTransliteration('english')}
+      <div className="hm-body">
+        {/* A glass gear below the hero that opens into a small menu (desktop) */}
+        <div className="hm-lane">
+          <aside
+            ref={sideRef}
+            className="hm-side glass"
+            data-state={menuOpen ? 'open' : 'closed'}
+            data-phase={menuPhase}
+            aria-label={te ? 'మెనూ' : 'Menu'}
           >
-            <span className="translit-btn-label">Roman English</span>
-            <span className="translit-btn-example">Bismillaahir Rahmaanir Raheem</span>
-          </button>
-          <button
-            className={`translit-btn ${transliteration === 'telugu' ? 'active' : ''}`}
-            onClick={() => setTransliteration('telugu')}
-          >
-            <span className="translit-btn-label">{transliteration === 'telugu' ? 'రోమన్ తెలుగు' : 'Roman Telugu'}</span>
-            <span className="translit-btn-example">బిస్మిల్లాహిర్ రహ్మానిర్ రహీమ్</span>
-          </button>
-          <button
-            className={`translit-btn ${transliteration === 'both' ? 'active' : ''}`}
-            onClick={() => setTransliteration('both')}
-          >
-            <span className="translit-btn-label">{transliteration === 'telugu' ? 'రెండూ (Both)' : 'Both'}</span>
-            <span className="translit-btn-example">{transliteration === 'telugu' ? 'ఇంగ్లీష్ + తెలుగు పక్కపక్కన' : 'English + Telugu side by side'}</span>
-          </button>
-        </div>
-      </section>
-
-
-
-      {/* Background Image Picker */}
-        <section className="bg-picker-section">
-          <h3 className="bg-picker-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="18" height="18">
-              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
-            </svg>
-            {transliteration === 'telugu' ? 'నేపథ్య చిత్రం' : 'Background Image'}
-          </h3>
-          <p className="bg-picker-desc">{transliteration === 'telugu' ? 'హోమ్ పేజీ నేపథ్య చిత్రాన్ని ఎంచుకోండి' : 'Choose the home page background image'}</p>
-          <div className="bg-picker-options">
-            <button
-              className={`bg-picker-card ${bgImage === 'first-theme' ? 'active' : ''}`}
-              onClick={() => setBgImage('first-theme')}
-            >
-              <img src="/first-theme.jpg" alt="Green Arch" className="bg-picker-thumb" />
-              <span className="bg-picker-label">{transliteration === 'telugu' ? 'ఆర్చ్ థీమ్' : 'Arch Theme'}</span>
-            </button>
-            <button
-              className={`bg-picker-card ${bgImage === 'fourth-theme' ? 'active' : ''}`}
-              onClick={() => setBgImage('fourth-theme')}
-            >
-              <img src="/fourth-theme.jpg?v=kaba2" alt="Makkah - Kaaba" className="bg-picker-thumb" />
-              <span className="bg-picker-label">{transliteration === 'telugu' ? 'మక్కా - కాబా' : 'Makkah — Kaaba'}</span>
-            </button>
-          </div>
-        </section>
-
-      {/* Dark Theme Toggle */}
-      <section className="dark-theme-section">
-        <button
-          className={`dark-theme-toggle ${theme === 'dark' ? 'active' : ''}`}
-          onClick={() => setTheme(theme === 'dark' ? 'normal' : 'dark')}
-        >
-          <span className="dark-theme-track">
-            <span className="dark-theme-knob">
-              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-              </svg>
-            </span>
-          </span>
-        </button>
-        <span className="dark-theme-label">
-          {theme === 'dark'
-            ? (transliteration === 'telugu' ? 'డార్క్ మోడ్' : 'DARK MODE')
-            : (transliteration === 'telugu' ? 'లైట్ మోడ్' : 'LIGHT MODE')}
-        </span>
-      </section>
-
-      {/* Contact / Info */}
-      <section className="info-section">
-        <button
-          className="info-btn"
-          onClick={() => { setInfoOpen(true); setInfoClosing(false) }}
-          aria-label={transliteration === 'telugu' ? 'సపోర్ట్' : 'Support'}
-        >
-          <span className="info-btn-icon" aria-hidden="true">
-            {/* Proper filled 'i' letter — round dot + rounded vertical bar */}
-            <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
-              <circle cx="12" cy="6" r="1.8"/>
-              <rect x="10.4" y="9.6" width="3.2" height="9.4" rx="1.6"/>
-            </svg>
-          </span>
-          <span className="info-btn-text">
-            {transliteration === 'telugu' ? 'సపోర్ట్' : 'SUPPORT'}
-          </span>
-          <span className="info-btn-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" width="14" height="14">
-              <path d="M9 6l6 6-6 6"/>
-            </svg>
-          </span>
-        </button>
-      </section>
-
-      {/* Quote */}
-      <footer className="home-footer">
-        <blockquote className="footer-quote">
-          {transliteration === 'telugu'
-            ? '"మరియు నిశ్చయంగా మేము ఖురాన్‌ను స్మరణ కొరకు సులభం చేశాము, కావున స్మరించేవారు ఎవరైనా ఉన్నారా?"'
-            : '"And We have certainly made the Quran easy for remembrance, so is there any who will remember?"'
-          }
-        </blockquote>
-        <cite className="footer-ref">{transliteration === 'telugu' ? '— సూరహ్ అల్-ఖమర్ 54:17' : '— Surah Al-Qamar 54:17'}</cite>
-      </footer>
-
-      {/* Quick Verse Modal */}
-      {qvData && createPortal(
-        <div className={`qv-overlay${qvClosing ? ' closing' : ''}`} onClick={closeQvModal}>
-          <div className={`qv-modal${qvClosing ? ' closing' : ''}`} onClick={e => e.stopPropagation()}>
-            {/* Top bar: audio + close */}
-            <div className="qv-modal-topbar">
-              <div className="qv-modal-audio">
-                <AudioPlayer
-                  audioUrl={getVerseAudioUrl(qvData.surahNumber, qvData.verse.number, reciter)}
-                  verseNumber={qvData.verse.number}
-                  isGlobalPlaying={qvPlaying}
-                  onPlay={handleQvPlay}
-                />
-              </div>
-              <button className="qv-modal-close" onClick={closeQvModal} aria-label="Close">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
-                  <path d="M18 6L6 18M6 6l12 12"/>
-                </svg>
+            <div className="hm-side-top">
+              <button
+                type="button"
+                className="hm-handle"
+                onClick={() => toggleMenu()}
+                aria-expanded={menuOpen}
+                aria-label={menuOpen ? (te ? 'మెనూ మూసివేయి' : 'Close menu') : (te ? 'మెనూ తెరువు' : 'Open menu')}
+              >
+                <Icon name="gear" size={22} />
               </button>
+              {menuOpen && <span className="hm-brand">{te ? 'మెనూ' : 'Menu'}</span>}
             </div>
+            {menuOpen && (
+              <div className="hm-side-body">
+                <MenuBody favCount={favorites.length} te={te} onGo={go} onSupport={openSupport} view={menuView} setView={setSideView} />
+              </div>
+            )}
+          </aside>
+        </div>
 
-            {/* Header */}
-            <div className="qv-modal-header">
-              <span className="qv-modal-surah">{transliteration === 'telugu' ? (qvData.surahNameTelugu || qvData.surahName) : qvData.surahName}</span>
-              <span className="qv-modal-ayah">{transliteration === 'telugu' ? 'ఆయత్' : 'Verse'} {qvData.verse.number}</span>
+      <main className="hm-main">
+        {/* Search sits on the hero's lower edge */}
+        <HomeSearch te={te} onOpenSurah={openSurah} onOpenVerse={openVerse} busy={verseBusy} />
+        {verseError && <p className="hm-error" role="alert">{verseError}</p>}
+
+        {/* Read: the one primary action on this screen */}
+        <section className="hm-read glass" aria-labelledby="hm-read-title">
+          <div className="hm-read-text">
+            <h2 className="hm-h2" id="hm-read-title">{te ? 'ఖురాన్ చదవండి' : 'Read the Quran'}</h2>
+            <p className="hm-facts">
+              <span>{te ? '114 సూరాలు' : '114 surahs'}</span>
+              <span>{te ? '6,236 ఆయతులు' : '6,236 verses'}</span>
+              <span>{te ? '30 పారాలు' : '30 parahs'}</span>
+            </p>
+          </div>
+          <div className="hm-read-actions">
+            <button type="button" className="hm-btn hm-btn-primary" onClick={(e) => go('/surahs', e)}>
+              <Icon name="read" size={18} />
+              {te ? 'సూరా వారీగా' : 'By surah'}
+            </button>
+            <button type="button" className="hm-btn hm-btn-primary" onClick={(e) => go('/parah', e)}>
+              <Icon name="parah" size={18} />
+              {te ? 'పారా వారీగా' : 'By parah'}
+            </button>
+          </div>
+          {lastRead && (
+            <button type="button" className="hm-continue" onClick={handleContinue}>
+              <span className="hm-continue-dot" aria-hidden="true" />
+              <span className="hm-continue-text">
+                <span className="hm-continue-label">{te ? 'చదవడం కొనసాగించు' : 'Continue reading'}</span>
+                <span className="hm-continue-where">{lastRead.surahName} · {te ? 'ఆయత్' : 'Verse'} {lastRead.verseNumber || 1}</span>
+              </span>
+              <Icon name="arrow" size={18} />
+            </button>
+          )}
+        </section>
+
+        {/* The rest of the app, as two quiet lists on the stage */}
+        <div className="hm-index">
+          {[worship, learn].map(group => (
+            <section key={group.id} className="hm-ledger glass" aria-labelledby={`hm-${group.id}`}>
+              <h2 className="hm-ledger-title" id={`hm-${group.id}`}>{group.label}</h2>
+              <div className="hm-cards">
+                {group.items.map(it => (
+                  <button key={it.id} type="button" className="hm-line glass" onClick={(e) => go(it.to, e)}>
+                    <span className="hm-line-icon"><Icon name={it.icon} size={26} /></span>
+                    <span className="hm-line-text">
+                      <span className="hm-line-name">{it.label}</span>
+                      <span className="hm-line-sub">{it.meta}</span>
+                    </span>
+                    <span className="hm-line-go"><Icon name="arrow" size={14} /></span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <footer className="hm-footer">
+          <blockquote className="hm-quote">
+            {te
+              ? 'మరియు నిశ్చయంగా మేము ఖురాన్‌ను స్మరణ కొరకు సులభం చేశాము, కావున స్మరించేవారు ఎవరైనా ఉన్నారా?'
+              : 'And We have certainly made the Quran easy for remembrance, so is there any who will remember?'}
+          </blockquote>
+          <cite className="hm-quote-ref">{te ? 'సూరహ్ అల్-ఖమర్ 54:17' : 'Surah Al-Qamar 54:17'}</cite>
+        </footer>
+      </main>
+      </div>
+
+      {/* Phone: a glass dock with the four most used places and the menu */}
+      <nav className="hm-dock glass" aria-label={te ? 'ప్రధాన మెనూ' : 'Main'}>
+        {DOCK.map(d => (
+          <button key={d.id} type="button" className="hm-dock-btn" onClick={(e) => go(d.to, e)}>
+            <Icon name={d.icon} size={22} />
+            <span>{te ? d.te : d.en}</span>
+          </button>
+        ))}
+        <button type="button" className="hm-dock-btn" onClick={() => { setSheetView('menu'); setSheetMenu(true) }} aria-haspopup="dialog">
+          <Icon name="gear" size={22} />
+          <span>{te ? 'మెనూ' : 'Menu'}</span>
+        </button>
+      </nav>
+
+      {/* Phone menu sheet */}
+      <Sheet open={sheetMenu} onClose={closeSheetMenu} label={te ? 'మెనూ' : 'Menu'} variant="bottom">
+        <div className="hm-sheet-head">
+          <span className="hm-sheet-grip" aria-hidden="true" />
+          <button type="button" className="hm-icon-btn hm-sheet-close" onClick={closeSheetMenu} aria-label={closeLabel}><Icon name="close" size={18} /></button>
+        </div>
+        <div className="hm-sheet-scroll">
+          <MenuBody favCount={favorites.length} te={te} onGo={go} onSupport={openSupport} view={sheetView} setView={setSheetView} />
+        </div>
+      </Sheet>
+
+      {/* Verse sheet */}
+      <Sheet open={verseOpen} onClose={closeVerse} label={verse ? `${verse.surah.name} ${verse.verse.number}` : ''}>
+        {verse && (
+          <>
+            <div className="hm-sheet-head">
+              <div className="hm-verse-title">
+                <h2 className="hm-sheet-title">{te ? (verse.surah.nameTelugu || verse.surah.name) : verse.surah.name}</h2>
+                <p className="hm-sheet-sub">{te ? 'ఆయత్' : 'Verse'} {verse.verse.number} · {verse.surah.number}:{verse.verse.number}</p>
+              </div>
+              <div className="hm-verse-audio">
+                <AudioPlayer
+                  audioUrl={getVerseAudioUrl(verse.surah.number, verse.verse.number, reciter)}
+                  verseNumber={verse.verse.number}
+                  isGlobalPlaying={playing}
+                  onPlay={setPlaying}
+                />
+              </div>
+              <button type="button" className="hm-icon-btn hm-sheet-close" onClick={closeVerse} aria-label={closeLabel}><Icon name="close" size={18} /></button>
             </div>
-
-            {/* Scrollable content */}
-            <div className="qv-modal-scroll">
-              {showArabic && qvData.verse.arabic && (
-                <div className="qv-modal-arabic" dir="rtl">
-                  <p>{qvData.verse.arabic}</p>
+            <div className="hm-sheet-scroll">
+              {showArabic && verse.verse.arabic && (
+                <p className="hm-verse-arabic" dir="rtl" lang="ar">{verse.verse.arabic}</p>
+              )}
+              {(transliteration === 'english' || transliteration === 'both') && verse.verse.roman && (
+                <div className="hm-verse-block">
+                  <span className="hm-verse-label">Transliteration</span>
+                  <p>{romanToRecited(verse.verse.roman)}</p>
                 </div>
               )}
-              <div className="qv-modal-body">
-                {(transliteration === 'english' || transliteration === 'both') && qvData.verse.roman && (
-                  <div className="qv-modal-block">
-                    <span className="qv-modal-label">Transliteration</span>
-                    <p className="qv-modal-roman">{romanToRecited(qvData.verse.roman)}</p>
-                  </div>
-                )}
-                {(transliteration === 'telugu' || transliteration === 'both') && qvData.verse.roman && (
-                  <div className="qv-modal-block">
-                    <span className="qv-modal-label">{transliteration === 'both' ? 'తెలుగు లిప్యంతరీకరణ' : 'తెలుగు'}</span>
-                    <p className="qv-modal-telugu">{romanToTeluguRecited(qvData.verse.roman)}</p>
-                  </div>
-                )}
-                {(transliteration === 'telugu' || transliteration === 'both') && qvData.verse.telugu && (
-                  <div className="qv-modal-block">
-                    <span className="qv-modal-label">అర్థం</span>
-                    <p className="qv-modal-telugu">{qvData.verse.telugu}</p>
-                  </div>
-                )}
-                {(transliteration === 'english' || transliteration === 'both') && qvData.verse.translation && (
-                  <div className="qv-modal-block">
-                    <span className="qv-modal-label">Translation</span>
-                    <p className="qv-modal-english">{qvData.verse.translation}</p>
-                  </div>
-                )}
-              </div>
+              {(transliteration === 'telugu' || transliteration === 'both') && verse.verse.roman && (
+                <div className="hm-verse-block">
+                  <span className="hm-verse-label">{transliteration === 'both' ? 'తెలుగు లిప్యంతరీకరణ' : 'తెలుగు'}</span>
+                  <p>{romanToTeluguRecited(verse.verse.roman)}</p>
+                </div>
+              )}
+              {(transliteration === 'telugu' || transliteration === 'both') && verse.verse.telugu && (
+                <div className="hm-verse-block">
+                  <span className="hm-verse-label">అర్థం</span>
+                  <p>{verse.verse.telugu}</p>
+                </div>
+              )}
+              {(transliteration === 'english' || transliteration === 'both') && verse.verse.translation && (
+                <div className="hm-verse-block">
+                  <span className="hm-verse-label">Translation</span>
+                  <p>{verse.verse.translation}</p>
+                </div>
+              )}
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* Info / Contact Modal */}
-      {infoOpen && createPortal(
-        <div
-          className={`info-overlay${infoClosing ? ' closing' : ''}`}
-          onClick={closeInfoModal}
-        >
-          <div
-            className={`info-modal${infoClosing ? ' closing' : ''}`}
-            onClick={e => e.stopPropagation()}
-          >
-            {/* Corner ornaments */}
-            <span className="info-corner info-corner-tl" aria-hidden="true"></span>
-            <span className="info-corner info-corner-tr" aria-hidden="true"></span>
-            <span className="info-corner info-corner-bl" aria-hidden="true"></span>
-            <span className="info-corner info-corner-br" aria-hidden="true"></span>
-
-            <button
-              className="info-modal-close"
-              onClick={closeInfoModal}
-              aria-label="Close"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="16" height="16">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
-
-            <div className="info-modal-body">
-              {/* Medallion icon at the top */}
-              <div className="info-medallion" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="26" height="26">
-                  <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                </svg>
-              </div>
-
-              <p className="info-salam" dir="rtl">
-                السلام عليكم ورحمة الله وبركاته
-              </p>
-              {(transliteration === 'english' || transliteration === 'both') && (
-                <p className="info-salam-roman">
-                  Asalam alaikum wa rahamatullahi wa barakatuhu
-                </p>
-              )}
-              {(transliteration === 'telugu' || transliteration === 'both') && (
-                <p className="info-salam-telugu">
-                  {romanToTelugu('Assalaamu alaikum wa rahmatullaahi wa barakaatuhu')}
-                </p>
-              )}
-
-              <span className="info-divider" aria-hidden="true">
-                <span className="info-divider-dot"></span>
-              </span>
-
-              <p className="info-message">
-                {transliteration === 'telugu'
-                  ? 'యాప్‌లో ఏవైనా టెక్స్ట్ లోపాలు లేదా తప్పులు కనిపించినా, లేదా ఈ వెబ్‌సైట్‌లో మీకు ఏదైనా ఇస్లామిక్ కంటెంట్ కావాలనుకుంటే, దయచేసి ఈ ఇమెయిల్ ద్వారా మమ్మల్ని సంప్రదించండి:'
-                  : 'If you notice any text errors or mistakes in the app, or if you would like any Islamic content added to this website, please contact us via this email:'}
-              </p>
-
-              <a
-                href="mailto:quranintelugu.support@gmail.com"
-                className="info-email"
+            <div className="hm-sheet-foot">
+              <button
+                type="button"
+                className="hm-btn hm-btn-primary"
+                onClick={() => { closeVerse(); navigate(`/surah/${verse.surah.number}?verse=${verse.verse.number}&t=${Date.now()}`) }}
               >
-                <span className="info-email-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                    <polyline points="22,6 12,13 2,6"/>
-                  </svg>
-                </span>
-                <span className="info-email-text">quranintelugu.support@gmail.com</span>
-              </a>
-
-              <p className="info-jazak">
-                {transliteration === 'telugu' ? '— జజాకల్లాహు ఖైరన్ —' : '— JazakAllahu Khairan —'}
-              </p>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* Read Quran — Surah wise vs Parah wise choice */}
-      {readChoiceOpen && createPortal(
-        <div className={`rc-overlay${readChoiceClosing ? ' closing' : ''}`} onClick={closeReadChoice}>
-          <div className={`rc-modal${readChoiceClosing ? ' closing' : ''}`} onClick={e => e.stopPropagation()}>
-            <button className="rc-close" onClick={closeReadChoice} aria-label="Close">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="18" height="18">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
-
-            <div className="rc-header">
-              <span className="rc-title">{transliteration === 'telugu' ? 'ఖురాన్ చదవండి' : 'Read Quran'}</span>
-              <span className="rc-subtitle">{transliteration === 'telugu' ? 'ఎలా చదవాలో ఎంచుకోండి' : 'Choose how you want to read'}</span>
-            </div>
-
-            <div className="rc-options">
-              <button className="rc-option rc-option-surah" onClick={handleChooseSurah}>
-                <span className="rc-option-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="26" height="26">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                  </svg>
-                </span>
-                <span className="rc-option-title">{transliteration === 'telugu' ? 'సూరా వారీగా' : 'Surah Wise'}</span>
-                <span className="rc-option-desc">{transliteration === 'telugu' ? 'అనువాదం & లిప్యంతరీకరణతో 114 సూరాలు' : '114 Surahs with translation & transliteration'}</span>
-              </button>
-
-              <button className="rc-option rc-option-parah" onClick={handleChooseParah}>
-                <span className="rc-option-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="26" height="26">
-                    <path d="M12 3v18"/><path d="M3 6h6a3 3 0 0 1 3 3M21 6h-6a3 3 0 0 0-3 3"/><rect x="3" y="6" width="18" height="14" rx="1"/>
-                  </svg>
-                </span>
-                <span className="rc-option-title">{transliteration === 'telugu' ? 'పారా వారీగా' : 'Parah Wise'}</span>
-                <span className="rc-option-desc">{transliteration === 'telugu' ? 'హఫీజ్ ఖురాన్ · 30 పారాలు (అరబిక్ మాత్రమే)' : 'Hafiz Quran · 30 Parts (Arabic only)'}</span>
+                {te ? 'సూరాలో తెరువు' : 'Open in the surah'}
+                <Icon name="arrow" size={16} />
               </button>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </>
+        )}
+      </Sheet>
+
+      {/* Support sheet */}
+      <Sheet open={supportOpen} onClose={closeSupport} label={te ? 'సపోర్ట్' : 'Support'}>
+        <div className="hm-sheet-head">
+          <h2 className="hm-sheet-title">{te ? 'సపోర్ట్' : 'Support'}</h2>
+          <button type="button" className="hm-icon-btn hm-sheet-close" onClick={closeSupport} aria-label={closeLabel}><Icon name="close" size={18} /></button>
+        </div>
+        <div className="hm-sheet-scroll hm-support">
+          <p className="hm-salam" dir="rtl" lang="ar">السلام عليكم ورحمة الله وبركاته</p>
+          {(transliteration === 'english' || transliteration === 'both') && (
+            <p className="hm-salam-sub">Assalaamu alaikum wa rahmatullaahi wa barakaatuhu</p>
+          )}
+          {(transliteration === 'telugu' || transliteration === 'both') && (
+            <p className="hm-salam-sub">{romanToTelugu('Assalaamu alaikum wa rahmatullaahi wa barakaatuhu')}</p>
+          )}
+          <p className="hm-support-text">
+            {te
+              ? 'యాప్‌లో ఏవైనా టెక్స్ట్ లోపాలు లేదా తప్పులు కనిపించినా, లేదా ఈ వెబ్‌సైట్‌లో మీకు ఏదైనా ఇస్లామిక్ కంటెంట్ కావాలనుకుంటే, దయచేసి ఈ ఇమెయిల్ ద్వారా మమ్మల్ని సంప్రదించండి:'
+              : 'If you notice any text errors or mistakes in the app, or if you would like any Islamic content added to this website, please contact us via this email:'}
+          </p>
+          <a href="mailto:quranintelugu.support@gmail.com" className="hm-btn hm-btn-ghost hm-mail">
+            <Icon name="mail" size={18} />
+            <span>quranintelugu.support@gmail.com</span>
+          </a>
+          <p className="hm-jazak">{te ? 'జజాకల్లాహు ఖైరన్' : 'JazakAllahu Khairan'}</p>
+        </div>
+      </Sheet>
     </div>
   )
 })

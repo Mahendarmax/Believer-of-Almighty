@@ -1,8 +1,10 @@
 import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { prophetDuas } from '../data/namazAndDuas'
 import { romanToTelugu } from '../utils/teluguTransliteration'
 import { useSettings } from '../context/SettingsContext'
+import './RecitationCards.css'
 import './Duas.css'
 
 function Duas() {
@@ -10,7 +12,7 @@ function Duas() {
   const [expandedDua, setExpandedDua] = useState(null)
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   return (
     <div className="duas-page">
@@ -34,6 +36,7 @@ function Duas() {
           >
             <button
               className="dua-card-header"
+              aria-expanded={expandedDua === idx}
               onClick={() => setExpandedDua(expandedDua === idx ? null : idx)}
             >
               <div className="dua-card-info">

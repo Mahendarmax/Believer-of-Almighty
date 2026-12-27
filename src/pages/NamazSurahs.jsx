@@ -1,8 +1,10 @@
 import React, { useState, useCallback, useRef, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { namazSurahs } from '../data/namazAndDuas'
 import { romanToTelugu } from '../utils/teluguTransliteration'
 import { useSettings } from '../context/SettingsContext'
+import './RecitationCards.css'
 import './NamazSurahs.css'
 
 const NamazVerse = memo(({ v, transliteration }) => (
@@ -30,7 +32,7 @@ function NamazSurahs() {
   const cardRefs = useRef({})
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   const handleToggle = useCallback((num) => {
     setExpandedNamaz(prev => {
@@ -71,6 +73,7 @@ function NamazSurahs() {
           >
             <button
               className="namaz-card-header"
+              aria-expanded={expandedNamaz === s.number}
               onClick={() => handleToggle(s.number)}
             >
               <div className="namaz-card-info">

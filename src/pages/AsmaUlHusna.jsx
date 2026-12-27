@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useMemo, memo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { asmaUlHusna } from '../data/asmaUlHusna'
 import { useSettings } from '../context/SettingsContext'
 import { romanToTelugu } from '../utils/teluguTransliteration'
@@ -33,7 +34,7 @@ function AsmaUlHusna() {
   const [closing, setClosing] = useState(false)
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   const openDetail = useCallback((name) => {
     setSelectedName(name)
@@ -57,9 +58,14 @@ function AsmaUlHusna() {
 
   const filtered = useMemo(() => {
     if (!search) return asmaUlHusna
-    const q = search.toLowerCase()
+    const q = search.trim().toLowerCase()
+    // Loose match for Roman spellings: ignore hyphens, apostrophes and spaces,
+    // and treat doubled letters as one, so "rahman" finds "Ar-Rahmaan".
+    const loose = (t) => t.toLowerCase().replace(/[^a-z]/g, '').replace(/(.)\1+/g, '$1')
+    const lq = loose(q)
     return asmaUlHusna.filter(n =>
       n.roman.toLowerCase().includes(q) ||
+      (lq.length > 0 && loose(n.roman).includes(lq)) ||
       n.english.toLowerCase().includes(q) ||
       n.telugu.includes(search) ||
       n.arabic.includes(search) ||

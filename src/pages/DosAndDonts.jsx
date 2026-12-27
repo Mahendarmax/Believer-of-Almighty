@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { islamicDosAndDonts } from '../data/namazAndDuas'
 import { useSettings } from '../context/SettingsContext'
 import './DosAndDonts.css'
@@ -10,7 +11,7 @@ function DosAndDonts() {
   const cardRefs = useRef({})
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   const handleToggle = useCallback((idx) => {
     setExpandedCat(prev => {
@@ -51,6 +52,7 @@ function DosAndDonts() {
           >
             <button
               className="dd-card-header"
+              aria-expanded={expandedCat === idx}
               onClick={() => handleToggle(idx)}
             >
               <div className="dd-card-info">

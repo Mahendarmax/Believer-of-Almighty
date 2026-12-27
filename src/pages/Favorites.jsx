@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { useSettings } from '../context/SettingsContext'
 import './Favorites.css'
 
@@ -32,7 +33,7 @@ function Favorites() {
     return () => { cancelled = true }
   }, [favorites])
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
   const handleGoToVerse = useCallback((surahNumber, verseNumber) => {
     navigate(`/surah/${surahNumber}?verse=${verseNumber}&t=${Date.now()}`)
   }, [navigate])
@@ -79,6 +80,7 @@ function Favorites() {
                     className="fav-card-go"
                     onClick={() => handleGoToVerse(fav.surahNumber, fav.verseNumber)}
                     title="Go to verse"
+                    aria-label="Go to verse"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
                       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
@@ -88,6 +90,7 @@ function Favorites() {
                     className="fav-card-remove"
                     onClick={() => toggleFavorite(fav.surahNumber, fav.surahName, fav.verseNumber, fav.arabic, fav.translation, fav.telugu)}
                     title="Remove from favorites"
+                    aria-label="Remove from favorites"
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" width="16" height="16">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>

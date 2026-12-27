@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react'
 import { createPortal } from 'react-dom'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { getSurahVerses, surahs, getSurahByNumber, fetchBismillah, getVerseAudioUrl } from '../data/quranData'
 import { useSettings } from '../context/SettingsContext'
 import { romanToTeluguRecited } from '../utils/teluguTransliteration'
@@ -65,10 +66,10 @@ async function renderVerseImage({ surahNumber, surahName, verseNumber, arabic, r
   const BG_TOP = '#e8f5e9'
   const BG_BOTTOM = '#dcedc8'
   const CARD_BG = '#fffdf7'
-  const BORDER = 'rgba(26,16,5,0.35)'
-  const ACCENT = '#8b6508'
-  const TEXT = '#1a1005'
-  const LABEL_CLR = '#b8860b'
+  const BORDER = 'rgba(184, 134, 11, 0.35)'
+  const ACCENT = '#b8860b'
+  const TEXT = '#000000'
+  const LABEL_CLR = '#8b6508'
 
   // Font stacks
   const ARABIC_FONT = "'Amiri', 'Scheherazade New', 'Traditional Arabic', serif"
@@ -824,12 +825,12 @@ function VerseView() {
     }
   }, [])
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/surahs'), [navigate])
   const handlePrev = useCallback(() => {
-    if (surahNumber > 1) navigate(`/surah/${surahNumber - 1}`)
+    if (surahNumber > 1) navigate(`/surah/${surahNumber - 1}`, { replace: true })
   }, [surahNumber, navigate])
   const handleNext = useCallback(() => {
-    if (surahNumber < 114) navigate(`/surah/${surahNumber + 1}`)
+    if (surahNumber < 114) navigate(`/surah/${surahNumber + 1}`, { replace: true })
   }, [surahNumber, navigate])
 
   const handleVersePlay = useCallback((verseNum) => {
@@ -951,11 +952,11 @@ function VerseView() {
     startSurahPlayback(1)
   }, [isSurahPlaying, handleStopSurah, startSurahPlayback])
 
-  if (loading) {
+  if (loading && surah) {
     return (
       <div className="vv-loading">
         <div className="vv-spinner" />
-        <p>Loading verses...</p>
+        <p>{transliteration === 'telugu' ? 'ఆయతులు లోడ్ అవుతున్నాయి...' : 'Loading verses...'}</p>
       </div>
     )
   }
@@ -963,8 +964,16 @@ function VerseView() {
   if (error || !surah) {
     return (
       <div className="vv-error">
-        <p>Failed to load surah. Please check your connection.</p>
-        <button onClick={() => window.location.reload()}>Retry</button>
+        {/* A surah number that does not exist is not a connection problem */}
+        <p>
+          {!surah
+            ? (transliteration === 'telugu' ? 'ఈ సూరా కనుగొనబడలేదు. సూరాలు 1 నుండి 114 వరకు ఉన్నాయి.' : 'This surah does not exist. Surahs are numbered 1 to 114.')
+            : (transliteration === 'telugu' ? 'సూరా లోడ్ చేయడంలో విఫలమైంది. మీ కనెక్షన్‌ను తనిఖీ చేయండి.' : 'Failed to load surah. Please check your connection.')}
+        </p>
+        <div className="page-error-actions">
+          {surah && <button onClick={() => window.location.reload()}>{transliteration === 'telugu' ? 'మళ్ళీ ప్రయత్నించు' : 'Retry'}</button>}
+          <button onClick={() => navigate('/surahs', { replace: true })}>{transliteration === 'telugu' ? 'సూరాల జాబితా' : 'All surahs'}</button>
+        </div>
       </div>
     )
   }

@@ -1211,6 +1211,14 @@ export const getSurahVerses = async (surahNumber, signal) => {
     delete pendingRequests[surahNumber]
   })
   pendingRequests[surahNumber] = promise
+  // A cancelled request must not be handed to the next caller — otherwise a
+  // quick remount (or leaving and re-entering a surah) reuses the aborted
+  // promise and the page stays on "Loading verses..." forever.
+  if (signal) {
+    signal.addEventListener('abort', () => {
+      if (pendingRequests[surahNumber] === promise) delete pendingRequests[surahNumber]
+    }, { once: true })
+  }
   return promise
 }
 

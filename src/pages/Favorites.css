@@ -15,10 +15,10 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: linear-gradient(180deg, var(--bg-primary) 85%, transparent 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid #000000;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .fav-back {
@@ -87,16 +87,14 @@
 }
 
 .fav-card {
-  background: rgba(255, 253, 247, 0.88);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  border: 2px solid #000000;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 20px;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   animation: favCardIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
   contain: layout style paint;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow: var(--shadow-card);
 }
 
 .fav-card:nth-child(1) { animation-delay: 0s; }
@@ -110,8 +108,8 @@
 }
 
 .fav-card:hover {
-  border-color: #000000;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+  border-color: var(--accent-line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), inset 0 1px 0 var(--glass-hi);
   transform: translateY(-2px);
 }
 
@@ -137,7 +135,7 @@
 .fav-card-verse {
   font-size: 0.75rem;
   color: var(--accent);
-  background: rgba(184, 134, 11, 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
   padding: 3px 12px;
   border-radius: 12px;
   font-weight: 600;
@@ -161,21 +159,21 @@
 
 .fav-card-go {
   color: var(--accent);
-  background: rgba(184, 134, 11, 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
 }
 
 .fav-card-go:hover {
-  background: rgba(184, 134, 11, 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
   transform: scale(1.1);
 }
 
 .fav-card-remove {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+  background: rgba(var(--danger-rgb), 0.1);
 }
 
 .fav-card-remove:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(var(--danger-rgb), 0.2);
   transform: scale(1.1);
 }
 
@@ -185,7 +183,7 @@
   color: var(--text-arabic);
   line-height: 2;
   margin-bottom: 8px;
-  text-shadow: 0 1px 10px rgba(254,243,199,0.06);
+  text-shadow: 0 1px 10px rgba(var(--accent-rgb), 0.06);
 }
 
 .fav-card-telugu {

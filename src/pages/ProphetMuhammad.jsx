@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { prophetMuhammadData } from '../data/prophetMuhammad'
 import { useSettings } from '../context/SettingsContext'
 import './ProphetMuhammad.css'
@@ -11,7 +12,7 @@ function ProphetMuhammad() {
   const [seerahLanguage, setSeerahLanguage] = useState('transliteration')
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   const totalEvents = prophetMuhammadData.reduce((t, c) => t + c.events.length, 0)
   const effectiveTransliteration = ['telugu', 'english', 'both'].includes(transliteration) ? transliteration : 'telugu'

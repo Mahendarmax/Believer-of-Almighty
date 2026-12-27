@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useCallback, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { surahs } from '../data/quranData'
 import { useSettings } from '../context/SettingsContext'
 import './SurahList.css'
@@ -38,7 +39,7 @@ function SurahList() {
   const [navSurah, setNavSurah] = useState('')
   const [navVerse, setNavVerse] = useState('')
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
   const handleSurahClick = useCallback((num) => navigate(`/surah/${num}`), [navigate])
 
   const selectedSurahData = useMemo(() => {

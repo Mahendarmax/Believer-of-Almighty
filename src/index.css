@@ -1,51 +1,141 @@
-/* ===== GLOBAL STYLES ===== */
+/* ===== GLOBAL STYLES =====
+   Design language: three materials only.
+   1. Stage   — soft green-white (light) or deep emerald night (dark)
+   2. Glass   — frosted surfaces for things that float (headers, sheets, bars)
+   3. Gold    — one accent, used the way illumination is used in a mushaf:
+                for ornaments, numbers and whatever is selected or switched on
+   Emerald is the ink of filled primary buttons. Nothing else carries colour. */
 :root {
-  /* Light Green Palette */
-  --bg-primary: #e8f5e9;
-  --bg-secondary: #dcedc8;
-  --bg-card: #fffdf7;
-  --bg-card-hover: #fdfbf5;
-  --bg-surface: #dcedc8;
-  
-  /* Luxurious Gold Accents */
-  --accent: #b8860b;
-  --accent-light: #d4a44a;
-  --accent-dim: #8b6508;
-  --gold: #b8860b;
-  --gold-light: #d4a44a;
-  --gold-dim: #8b6508;
-  
-  /* Warm Desert Accents */
-  --emerald: #b8860b;
-  --emerald-dim: #8b6508;
-  
-  /* Text */
-  --text-primary: #000000;
-  --text-secondary: #1a1005;
-  --text-muted: #2a1c0e;
-  --text-arabic: #000000;
-  
-  /* Borders */
-  --border: rgba(184, 134, 11, 0.18);
-  --border-strong: rgba(184, 134, 11, 0.35);
-  
-  /* Effects */
+  /* Stage */
+  --bg-primary: #eef4f0;
+  --bg-secondary: #e1ebe5;
+  --bg-surface: #e7efea;
+  --bg-card: #e4f2ea;
+  --bg-card-hover: #edf8f2;
+
+  /* Ink */
+  --ink-rgb: 13, 43, 34;
+  --text-primary: #0d2b22;
+  --text-secondary: #33524a;
+  --text-muted: #47605a;
+  --text-arabic: #08201a;
+  --text: var(--text-primary);
+
+  /* Gold — the single accent */
+  --accent-rgb: 176, 137, 34;
+  --accent: #765a0c;
+  --accent-light: #d4af37;
+  --accent-dim: #6b510c;
+  --accent-line: rgba(176, 137, 34, 0.65);
+  --on-accent: #ffffff;
+  --gold: var(--accent);
+  --gold-light: var(--accent-light);
+  --gold-dim: var(--accent-dim);
+
+  /* Emerald — primary filled actions */
+  --emerald-rgb: 0, 103, 79;
+  --emerald: #00674f;
+  --emerald-dim: #004d3b;
+  --primary-grad: linear-gradient(135deg, #0a8062 0%, #00513e 100%);
+  --on-primary: #fdf9ee;
+
+  /* Status */
+  --danger-rgb: 178, 58, 48;
+  --danger: #b23a30;
+
+  /* Follow-along word highlight */
+  --word-hi: #f0cd5e;
+  --word-hi-strong: #e8bd3c;
+  --word-ink: #1a1408;
+
+  /* Hairlines */
+  --border: rgba(0, 103, 79, 0.17);
+  --border-strong: rgba(0, 103, 79, 0.32);
+
+  /* Glass */
+  --surface: linear-gradient(140deg, #e4f3eb 0%, #f1f0dd 52%, #e2eef3 100%);
+  --shadow-card: 0 1px 2px rgba(13, 43, 34, 0.04), 0 6px 20px rgba(13, 43, 34, 0.05), inset 0 1px 0 var(--glass-hi);
+  --glass-bg: rgba(221, 239, 229, 0.74);
+  --glass-bg-strong: rgba(229, 243, 235, 0.96);
+  --glass-hi: rgba(255, 255, 255, 0.7);
+  --glass-border: var(--border);
+  --glass-blur: 22px;
+  --glass-filter: blur(22px) saturate(150%);
+  --scrim: rgba(4, 30, 23, 0.55);
+
+  /* Geometry — radius steps down with size */
   --radius-sm: 10px;
   --radius-md: 14px;
+  --radius: 14px;
   --radius-lg: 18px;
   --radius-xl: 26px;
-  --shadow: 0 4px 20px rgba(139, 101, 8, 0.1);
-  --shadow-lg: 0 12px 40px rgba(139, 101, 8, 0.15);
-  --shadow-glow: 0 0 30px rgba(184, 134, 11, 0.1);
-  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Glassmorphism tokens */
-  --glass-bg: rgba(255, 253, 247, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.35);
-  --glass-blur: 16px;
-  --glass-shine: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.15) 100%);
+  /* Depth */
+  --shadow: 0 1px 2px rgba(13, 43, 34, 0.05), 0 8px 24px rgba(13, 43, 34, 0.06);
+  --shadow-lg: 0 2px 4px rgba(13, 43, 34, 0.05), 0 18px 48px rgba(13, 43, 34, 0.12);
+  --shadow-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.18);
+
+  /* Motion */
+  --ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+  --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-spring: 0.4s cubic-bezier(0.34, 1.42, 0.64, 1);
+
+  /* Type */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Telugu', sans-serif;
+  --font-display: 'Cormorant Garamond', 'Amiri', 'Noto Sans Telugu', Georgia, serif;
+  --font-arabic: 'Amiri', 'Scheherazade New', serif;
+
+  --stage-pattern-opacity: 0.045;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #06100d;
+  --bg-secondary: #0a1713;
+  --bg-surface: #0e1d18;
+  --bg-card: #0d1a16;
+  --bg-card-hover: #12231d;
+
+  --ink-rgb: 242, 237, 225;
+  --text-primary: #f2ede1;
+  --text-secondary: #c3cac3;
+  --text-muted: #8c9790;
+  --text-arabic: #f7f2e6;
+
+  --accent-rgb: 220, 188, 90;
+  --accent: #dcbc5a;
+  --accent-light: #ecd58d;
+  --accent-dim: #b89a3f;
+  --accent-line: rgba(220, 188, 90, 0.5);
+  --on-accent: #17130a;
+
+  --emerald-rgb: 63, 176, 141;
+  --emerald: #3fb08d;
+  --emerald-dim: #2b8a6d;
+  --primary-grad: linear-gradient(135deg, #1e8767 0%, #12604a 100%);
+  --on-primary: #f6f2e6;
+
+  --danger-rgb: 240, 149, 140;
+  --danger: #f0958c;
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+
+  --surface: rgba(17, 32, 27, 0.78);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--glass-hi);
+  --glass-bg: rgba(22, 42, 35, 0.6);
+  --glass-bg-strong: rgba(13, 26, 22, 0.94);
+  --glass-hi: rgba(255, 255, 255, 0.07);
+  --scrim: rgba(0, 0, 0, 0.62);
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 20px 56px rgba(0, 0, 0, 0.5);
+
+  --stage-pattern-opacity: 0.04;
+  color-scheme: dark;
 }
 
 *, *::before, *::after {
@@ -60,24 +150,45 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  background: var(--bg-primary);
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: var(--bg-primary);
+  font-family: var(--font-ui);
+  /* The stage: paper lit by two soft lamps, one emerald, one gold. */
+  background:
+    radial-gradient(58rem 38rem at 92% -8%, rgba(var(--emerald-rgb), 0.13), transparent 62%),
+    radial-gradient(46rem 34rem at -8% 22%, rgba(var(--accent-rgb), 0.09), transparent 62%),
+    var(--bg-primary);
+  background-attachment: fixed;
   color: var(--text-primary);
   line-height: 1.65;
   min-height: 100vh;
   overflow-x: hidden;
   text-rendering: optimizeSpeed;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* A whisper of eight-pointed-star geometry behind everything. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--stage-pattern-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none' stroke='%23a07a25' stroke-width='1'%3E%3Crect x='30' y='30' width='36' height='36'/%3E%3Crect x='30' y='30' width='36' height='36' transform='rotate(45 48 48)'/%3E%3Cpath d='M0 48h22.5M73.5 48H96M48 0v22.5M48 73.5V96'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
 }
 
 #root {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
-  /* Locked background prevents any body-color flash between route unmount/mount. */
-  background: var(--bg-primary);
 }
 
 button {
@@ -93,12 +204,168 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* One focus treatment everywhere: a gold ring, only for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.28);
+  color: var(--text-primary);
+}
+
+/* ==================================================================
+   Shared page chrome. Every inner page has the same floating glass bar:
+   back button, title, optional action. Scoped under .app so it wins over
+   the per-page stylesheets that load later.
+   =================================================================== */
+.app .sl-header,
+.app .pl-header,
+.app .pv-header,
+.app .vv-header,
+.app .fav-header,
+.app .seerah-header,
+.app .adhkar-page-header,
+.app .asma-page-header,
+.app .dosdonts-page-header,
+.app .duas-page-header,
+.app .namaz-page-header,
+.app .isa-page-header,
+.app .tasbih-page-header {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+  margin: 10px 0 18px;
+  padding: 10px 14px 10px 10px;
+  gap: 12px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--glass-hi);
+}
+
+.app .sl-back,
+.app .pl-back,
+.app .pv-back,
+.app .vv-back,
+.app .fav-back,
+.app .seerah-back,
+.app .adhkar-page-back,
+.app .asma-page-back,
+.app .dosdonts-page-back,
+.app .duas-page-back,
+.app .namaz-page-back,
+.app .isa-page-back,
+.app .tasbih-page-back {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--text-primary);
+  background: rgba(var(--ink-rgb), 0.05);
+  border: 1px solid var(--border);
+  transition: background var(--transition-fast), transform var(--transition-spring);
+}
+
+.app .sl-back:hover,
+.app .pl-back:hover,
+.app .pv-back:hover,
+.app .vv-back:hover,
+.app .fav-back:hover,
+.app .seerah-back:hover,
+.app .adhkar-page-back:hover,
+.app .asma-page-back:hover,
+.app .dosdonts-page-back:hover,
+.app .duas-page-back:hover,
+.app .namaz-page-back:hover,
+.app .isa-page-back:hover,
+.app .tasbih-page-back:hover {
+  background: rgba(var(--accent-rgb), 0.14);
+  transform: translateX(-2px);
+}
+
+.app .sl-title,
+.app .pl-title,
+.app .fav-title,
+.app .seerah-title,
+.app .vv-surah-name,
+.app .adhkar-page-title,
+.app .asma-page-title,
+.app .dosdonts-page-title,
+.app .duas-page-title,
+.app .namaz-page-title,
+.app .isa-page-title,
+.app .tasbih-page-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: var(--text-primary);
+}
+
+.app .sl-subtitle,
+.app .pl-subtitle,
+.app .fav-subtitle,
+.app .seerah-subtitle,
+.app .vv-surah-sub,
+.app .adhkar-page-subtitle,
+.app .asma-page-subtitle,
+.app .dosdonts-page-subtitle,
+.app .duas-page-subtitle,
+.app .namaz-page-subtitle,
+.app .isa-page-subtitle,
+.app .tasbih-page-subtitle {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+@media (max-width: 540px) {
+  .app .sl-header,
+  .app .pl-header,
+  .app .pv-header,
+  .app .vv-header,
+  .app .fav-header,
+  .app .seerah-header,
+  .app .adhkar-page-header,
+  .app .asma-page-header,
+  .app .dosdonts-page-header,
+  .app .duas-page-header,
+  .app .namaz-page-header,
+  .app .isa-page-header,
+  .app .tasbih-page-header {
+    top: 8px;
+    margin: 8px 0 14px;
+    padding: 8px 12px 8px 8px;
+    border-radius: 16px;
+  }
+  .app .sl-title,
+  .app .pl-title,
+  .app .fav-title,
+  .app .seerah-title,
+  .app .vv-surah-name,
+  .app .adhkar-page-title,
+  .app .asma-page-title,
+  .app .dosdonts-page-title,
+  .app .duas-page-title,
+  .app .namaz-page-title,
+  .app .isa-page-title,
+  .app .tasbih-page-title {
+    font-size: 1.25rem;
+  }
+}
+
+/* Arabic always reads in the Quranic ink colour. */
+[dir="rtl"] { color: var(--text-arabic); }
+
 /* Smooth page transitions — pure fade, no translateY, so no "pop-in" flicker.
-   Shorter duration + GPU hint keeps the swap imperceptible on Android.
    NOTE: .home is intentionally NOT in this list. The Home page has its own
-   layered animations (hero content, action-card stagger, section rise) — a
-   parent-level fade would drop opacity on the hero background image and cause
-   a visible flicker every time the user returns to Home. */
+   layered animations — a parent-level fade would drop opacity on the hero
+   background image and cause a visible flicker on every return to Home. */
 .surah-list-page,
 .verse-view,
 .settings-page,
@@ -114,27 +381,14 @@ a {
   will-change: opacity;
 }
 
-/* 8K Glass ambient light — subtle top glow on every page */
-.home::before,
-.surah-list-page::before,
-.asma-page::before,
-.tasbih-page::before {
-  content: '';
-  position: fixed;
-  top: -40%;
-  left: -20%;
-  width: 140%;
-  height: 60%;
-  background: radial-gradient(ellipse at 50% 0%, rgba(212,164,74,0.06) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
 @keyframes pageIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 
 /* PageLoader fade-in (delayed 200ms so cached chunks don't flash the loader) */
 @keyframes pageLoaderFadeIn {
@@ -142,20 +396,19 @@ a {
   to { opacity: 1; }
 }
 
-/* Premium Scrollbar */
-::-webkit-scrollbar { width: 5px; }
+/* Scrollbar — a quiet hairline thumb */
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--accent-dim), var(--accent));
+  background: rgba(var(--ink-rgb), 0.18);
   border-radius: 10px;
-  box-shadow: 0 0 6px rgba(184, 134, 11, 0.3);
 }
-::-webkit-scrollbar-thumb:hover { background: var(--accent-light); }
+::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.6); }
 
 /* Firefox scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--accent-dim) transparent;
+  scrollbar-color: rgba(var(--ink-rgb), 0.2) transparent;
 }
 
 /* Respect user motion preferences */
@@ -188,15 +441,868 @@ a {
 }
 
 /* ==================================================================
-   Shared "box lands into position" animation used across all pages.
+   Shared "settles into position" animation used across all pages.
    Cards on any page can opt-in via `animation: boxLand ...`.
    =================================================================== */
 @keyframes boxLand {
-  from { opacity: 0; transform: translateY(24px) scale(0.9); }
-  to   { opacity: 1; transform: translateY(0)    scale(1);   }
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* Large desktop — comfortable reading */
 @media (min-width: 1400px) {
   body { font-size: 17px; }
+}
+
+
+/* ===== Opening a page =====
+   The new page grows out of the box that was pressed (see utils/openPage.js).
+   Browsers without view transitions simply switch pages. */
+.vt-open::view-transition-old(root) {
+  animation: vtRecede 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.vt-open::view-transition-new(root) {
+  animation: vtReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vtRecede {
+  to { opacity: 0.4; transform: scale(0.97); filter: blur(3px); }
+}
+@keyframes vtReveal {
+  from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); }
+  to   { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 50%)); }
+}
+
+
+/* ===================================================================
+   READING PALETTE
+   Chosen for long reading: no pure white and no pure black. The stage is an
+   off-white paper, text is a near-black ink, and boxes are paper with dark
+   hairline borders. Colour is kept to thin
+   lines, washes and buttons so the eye rests on the words.
+   =================================================================== */
+:root {
+  --page-rgb: 0, 103, 79;
+  --page-lite-rgb: 63, 176, 141;
+
+  --bg-primary: #f6f6f2;
+  --bg-secondary: #ecece7;
+  --bg-surface: #f0f0eb;
+
+  --ink-rgb: 22, 22, 22;
+  --text-primary: #161616;
+  --text-secondary: #383838;
+  --text-muted: #5b5b5b;
+  --text-arabic: #0f0f0f;
+
+  --glass-hi: rgba(255, 255, 255, 0.55);
+  --shadow-card: 0 1px 2px rgba(29, 43, 38, 0.04), 0 6px 18px rgba(29, 43, 38, 0.05), inset 0 1px 0 var(--glass-hi);
+}
+[data-theme="dark"] {
+  --bg-primary: #0f1613;
+  --bg-secondary: #131b18;
+  --bg-surface: #17201c;
+
+  --ink-rgb: 230, 225, 211;
+  --text-primary: #e6e1d3;
+  --text-secondary: #b9c0b8;
+  --text-muted: #8a958e;
+  --text-arabic: #efe9da;
+  --glass-hi: rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--glass-hi);
+}
+
+/* ===== One colour per page =====
+   Each page sets --page-rgb (and a lighter twin for dark mode). Everything
+   below is derived from it, so borders, washes, glass and buttons on a page
+   all share that page's colour while the paper and ink stay the same. */
+.surah-list-page, .verse-view { --page-rgb: 0, 103, 79;   --page-lite-rgb: 63, 176, 141; }
+.parah-list-page, .parah-view { --page-rgb: 18, 104, 112; --page-lite-rgb: 86, 180, 190; }
+.favorites-page { --page-rgb: 160, 62, 88;  --page-lite-rgb: 232, 130, 154; }
+.namaz-page     { --page-rgb: 0, 112, 86;   --page-lite-rgb: 70, 184, 150; }
+.duas-page      { --page-rgb: 14, 104, 130; --page-lite-rgb: 96, 180, 208; }
+.dosdonts-page  { --page-rgb: 146, 94, 16;  --page-lite-rgb: 224, 170, 84; }
+.asma-page      { --page-rgb: 134, 100, 18; --page-lite-rgb: 222, 186, 92; }
+.tasbih-page    { --page-rgb: 72, 82, 150;  --page-lite-rgb: 150, 160, 228; }
+.adhkar-page    { --page-rgb: 116, 74, 130; --page-lite-rgb: 196, 150, 212; }
+.isa-page       { --page-rgb: 36, 102, 150; --page-lite-rgb: 112, 176, 224; }
+.seerah-page    { --page-rgb: 148, 80, 66;  --page-lite-rgb: 228, 150, 132; }
+
+:root,
+.app > [class] {
+  --bg-card: color-mix(in srgb, rgb(var(--page-rgb)) 3%, #fdfdfb);
+  --bg-card-hover: color-mix(in srgb, rgb(var(--page-rgb)) 5%, #f6f6f2);
+  --surface: linear-gradient(180deg,
+    color-mix(in srgb, rgb(var(--page-rgb)) 2%, #fefefc) 0%,
+    color-mix(in srgb, rgb(var(--page-rgb)) 5%, #f8f8f4) 100%);
+  --border: color-mix(in srgb, rgb(var(--page-rgb)) 22%, rgba(22, 22, 22, 0.55));
+  --border-strong: color-mix(in srgb, rgb(var(--page-rgb)) 18%, rgba(22, 22, 22, 0.88));
+  --glass-bg: color-mix(in srgb, rgb(var(--page-rgb)) 9%, rgba(250, 250, 247, 0.82));
+  --glass-bg-strong: color-mix(in srgb, rgb(var(--page-rgb)) 6%, rgba(252, 252, 250, 0.97));
+  --emerald-rgb: var(--page-rgb);
+  --emerald: rgb(var(--page-rgb));
+  --emerald-dim: color-mix(in srgb, rgb(var(--page-rgb)) 76%, #000);
+  --primary-grad: linear-gradient(135deg,
+    color-mix(in srgb, rgb(var(--page-rgb)) 88%, #fff) 0%,
+    color-mix(in srgb, rgb(var(--page-rgb)) 80%, #000) 100%);
+}
+[data-theme="dark"],
+[data-theme="dark"] .app > [class] {
+  --bg-card: color-mix(in srgb, rgb(var(--page-rgb)) 9%, #151d1a);
+  --bg-card-hover: color-mix(in srgb, rgb(var(--page-rgb)) 12%, #1a2420);
+  --surface: linear-gradient(180deg,
+    color-mix(in srgb, rgb(var(--page-rgb)) 12%, #17211d) 0%,
+    color-mix(in srgb, rgb(var(--page-rgb)) 7%, #131b18) 100%);
+  --border: color-mix(in srgb, rgb(var(--page-lite-rgb)) 22%, rgba(240, 238, 230, 0.34));
+  --border-strong: color-mix(in srgb, rgb(var(--page-lite-rgb)) 18%, rgba(240, 238, 230, 0.6));
+  --glass-bg: color-mix(in srgb, rgb(var(--page-rgb)) 12%, rgba(20, 30, 26, 0.72));
+  --glass-bg-strong: color-mix(in srgb, rgb(var(--page-rgb)) 7%, rgba(15, 22, 19, 0.95));
+  --emerald-rgb: var(--page-lite-rgb);
+  --emerald: rgb(var(--page-lite-rgb));
+  --emerald-dim: color-mix(in srgb, rgb(var(--page-lite-rgb)) 76%, #000);
+  --primary-grad: linear-gradient(135deg,
+    color-mix(in srgb, rgb(var(--page-rgb)) 86%, #fff) 0%,
+    color-mix(in srgb, rgb(var(--page-rgb)) 82%, #000) 100%);
+}
+
+/* A soft light in the page's colour at the top of each page */
+.app > [class]:not(.home) {
+  background: radial-gradient(72rem 26rem at 50% -7rem, rgba(var(--page-rgb), 0.17), rgba(var(--page-rgb), 0) 70%) no-repeat;
+}
+[data-theme="dark"] .app > [class]:not(.home) {
+  background: radial-gradient(72rem 26rem at 50% -7rem, rgba(var(--page-lite-rgb), 0.13), rgba(var(--page-lite-rgb), 0) 70%) no-repeat;
+}
+
+/* ===== Page motion =====
+   Opening a page: it fades in while its header and sections rise into place
+   one after another. Going back: they slide in from the left instead.
+   `translate` is used (not `transform`) so nothing a page positions itself
+   is disturbed, and :where() keeps any page's own animation in charge. */
+.app > [class]:not(.home) { animation: pageIn 0.38s ease-out both; }
+:where(.app > [class]:not(.home) > *) {
+  animation: pageRise 0.62s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+:where(.app > [class]:not(.home) > *:nth-child(2)) { animation-delay: 0.07s; }
+:where(.app > [class]:not(.home) > *:nth-child(3)) { animation-delay: 0.14s; }
+:where(.app > [class]:not(.home) > *:nth-child(4)) { animation-delay: 0.21s; }
+:where(.app > [class]:not(.home) > *:nth-child(n+5)) { animation-delay: 0.28s; }
+:where([data-nav="POP"] .app > [class]:not(.home) > *) { animation-name: pageBack; }
+@keyframes pageRise { from { opacity: 0; translate: 0 22px; } }
+@keyframes pageBack { from { opacity: 0; translate: -26px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .app > [class]:not(.home),
+  :where(.app > [class]:not(.home) > *) { animation: none; }
+}
+
+
+/* ===================================================================
+   REFERENCE THEME (taken as a design reference, not copied code)
+   White page, navy ink, cool grey boxes with generous corners, and one
+   bright green for actions. Boxes lift and take a green outline on hover.
+   =================================================================== */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f2f5fa;
+  --bg-surface: #f7f9fc;
+
+  --ink-rgb: 22, 33, 54;
+  --text-primary: #162136;
+  --text-secondary: #2b3a57;
+  --text-muted: #657694;
+  --text-arabic: #162136;
+
+  --accent-rgb: 0, 185, 75;
+  --accent: #007a3d;
+  --accent-light: #00d657;
+  --accent-dim: #00632f;
+  --accent-line: #00e05c;
+  --on-accent: #ffffff;
+  --on-primary: #162136;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+
+  --shadow: 0 2px 8px rgba(22, 33, 54, 0.04);
+  --shadow-lg: 0 8px 24px rgba(43, 56, 87, 0.12);
+  --shadow-glow: 0 0 0 1px rgba(0, 224, 92, 0.4);
+  --shadow-card: none;
+  --glass-hi: rgba(255, 255, 255, 0.6);
+  --scrim: rgba(22, 33, 54, 0.8);
+  --stage-pattern-opacity: 0.025;
+}
+[data-theme="dark"] {
+  --bg-primary: #0d1422;
+  --bg-secondary: #121b2d;
+  --bg-surface: #162136;
+
+  --ink-rgb: 242, 245, 250;
+  --text-primary: #f2f5fa;
+  --text-secondary: #c9d3e4;
+  --text-muted: #94a3bf;
+  --text-arabic: #f7f9fc;
+
+  --accent-rgb: 0, 224, 92;
+  --accent: #2ee37a;
+  --accent-light: #14ff75;
+  --accent-dim: #00b94b;
+  --accent-line: #00e05c;
+  --on-accent: #0d1422;
+  --on-primary: #0d1422;
+
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-card: none;
+  --glass-hi: rgba(255, 255, 255, 0.05);
+  --scrim: rgba(5, 9, 18, 0.8);
+}
+:root,
+.app > [class] {
+  --bg-card: #f2f5fa;
+  --bg-card-hover: #ffffff;
+  --surface: #f2f5fa;
+  --border: #dce2ed;
+  --border-strong: #8b9bb6;
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-bg-strong: rgba(255, 255, 255, 0.97);
+  --emerald-rgb: 0, 214, 87;
+  --emerald: #008a3a;
+  --emerald-dim: #00632f;
+  --primary-grad: linear-gradient(#00d657, #00d657);
+}
+[data-theme="dark"],
+[data-theme="dark"] .app > [class] {
+  --bg-card: #162136;
+  --bg-card-hover: #1c2a45;
+  --surface: #162136;
+  --border: #2b3a57;
+  --border-strong: #657a9d;
+  --glass-bg: rgba(18, 27, 45, 0.82);
+  --glass-bg-strong: rgba(18, 27, 45, 0.97);
+  --emerald-rgb: 0, 224, 92;
+  --emerald: #2ee37a;
+  --emerald-dim: #00b94b;
+  --primary-grad: linear-gradient(#00d657, #00d657);
+}
+body {
+  background: var(--bg-primary);
+}
+/* Each page keeps a faint light of its own colour at the top */
+.app > [class]:not(.home) {
+  background: radial-gradient(72rem 24rem at 50% -8rem, rgba(var(--page-rgb), 0.1), rgba(var(--page-rgb), 0) 70%) no-repeat;
+}
+[data-theme="dark"] .app > [class]:not(.home) {
+  background: radial-gradient(72rem 24rem at 50% -8rem, rgba(var(--page-lite-rgb), 0.12), rgba(var(--page-lite-rgb), 0) 70%) no-repeat;
+}
+
+/* Boxes on every page share the same hover: lift, turn white, green outline.
+   Reading cards (verses) only take the outline, so text never moves. */
+.app .surah-card,
+.app .parah-card,
+.app .asma-card,
+.app .fav-card,
+.app .dua-card,
+.app .namaz-card,
+.app .dd-card {
+  border-radius: var(--radius-lg);
+  transition:
+    box-shadow 0.25s 0.08s,
+    border-color 0.25s 0.08s,
+    background-color 0.25s 0.08s,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .app .surah-card:hover,
+  .app .parah-card:hover,
+  .app .asma-card:hover,
+  .app .fav-card:hover,
+  .app .dua-card:hover,
+  .app .namaz-card:hover,
+  .app .dd-card:hover {
+    transform: translateY(-4px);
+    background: var(--bg-card-hover);
+    border-color: var(--accent-line);
+    box-shadow: var(--shadow-lg);
+  }
+  .app .verse-card:hover {
+    transform: none;
+    border-color: var(--accent-line);
+    box-shadow: var(--shadow-lg);
+  }
+}
+.app .verse-card { border-radius: var(--radius-lg); }
+
+
+/* ===================================================================
+   REFERENCE THEME 2 — neutral boxes and buttons
+   (taken as a design reference, not copied code)
+   Dark mode is the reference itself: near-black page, charcoal boxes with a
+   one-pixel line, light grey buttons with dark text. Light mode is its
+   mirror: off-white page, white boxes with a pale line, near-black buttons.
+   =================================================================== */
+:root {
+  --bg-primary: #fafafa;
+  --bg-secondary: #f5f5f5;
+  --bg-surface: #f5f5f5;
+
+  --ink-rgb: 10, 10, 10;
+  --text-primary: #0a0a0a;
+  --text-secondary: #404040;
+  --text-muted: #737373;
+  --text-arabic: #0a0a0a;
+
+  --accent-rgb: 60, 176, 145;
+  --accent: #1f7a63;
+  --accent-light: #3cb091;
+  --accent-dim: #17604e;
+  --accent-line: #a3a3a3;
+  --on-accent: #ffffff;
+  --on-primary: #fafafa;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 0 1px rgba(10, 10, 10, 0.2);
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+[data-theme="dark"] {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #171717;
+  --bg-surface: #171717;
+
+  --ink-rgb: 250, 250, 250;
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d4;
+  --text-muted: #a1a1a1;
+  --text-arabic: #fafafa;
+
+  --accent-rgb: 60, 176, 145;
+  --accent: #3cb091;
+  --accent-light: #6fd3b6;
+  --accent-dim: #2b8a70;
+  --accent-line: #737373;
+  --on-accent: #0a0a0a;
+  --on-primary: #0a0a0a;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 0 1px rgba(250, 250, 250, 0.2);
+  --scrim: rgba(0, 0, 0, 0.7);
+}
+:root,
+.app > [class] {
+  --bg-card: #ffffff;
+  --bg-card-hover: #fcfcfc;
+  --surface: #ffffff;
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --glass-bg: rgba(250, 250, 250, 0.86);
+  --glass-bg-strong: rgba(250, 250, 250, 0.97);
+  --emerald-rgb: 10, 10, 10;
+  --emerald: #0a0a0a;
+  --emerald-dim: #262626;
+  --primary-grad: linear-gradient(#0a0a0a, #0a0a0a);
+}
+[data-theme="dark"],
+[data-theme="dark"] .app > [class] {
+  --bg-card: #171717;
+  --bg-card-hover: #262626;
+  --surface: #171717;
+  --border: #262626;
+  --border-strong: #404040;
+  --glass-bg: rgba(10, 10, 10, 0.82);
+  --glass-bg-strong: rgba(10, 10, 10, 0.96);
+  --emerald-rgb: 229, 229, 229;
+  --emerald: #e5e5e5;
+  --emerald-dim: #cecece;
+  --primary-grad: linear-gradient(#e5e5e5, #e5e5e5);
+}
+
+
+/* ===================================================================
+   ORIGINAL COLOURS, on glass
+   The palette the app started with: light green page, warm cream boxes,
+   gold accents and dark brown-black text. The frosted glass boxes and all
+   the motion added since are kept; only the colours go back.
+   Dark mode pairs the same gold with a deep green night.
+   =================================================================== */
+:root {
+  --bg-primary: #e8f5e9;
+  --bg-secondary: #dcedc8;
+  --bg-surface: #dcedc8;
+
+  --ink-rgb: 26, 16, 5;
+  --text-primary: #000000;
+  --text-secondary: #1a1005;
+  --text-muted: #2a1c0e;
+  --text-arabic: #000000;
+
+  --accent-rgb: 184, 134, 11;
+  --accent: #b8860b;
+  --accent-light: #d4a44a;
+  --accent-dim: #8b6508;
+  --accent-line: rgba(184, 134, 11, 0.7);
+  --on-accent: #ffffff;
+  --on-primary: #ffffff;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+
+  --shadow: 0 4px 20px rgba(139, 101, 8, 0.1);
+  --shadow-lg: 0 12px 40px rgba(139, 101, 8, 0.15);
+  --shadow-glow: 0 0 30px rgba(184, 134, 11, 0.1);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --glass-hi: rgba(255, 255, 255, 0.5);
+  --glass-filter: blur(16px) saturate(130%);
+  --scrim: rgba(26, 16, 5, 0.55);
+  --stage-pattern-opacity: 0.04;
+}
+[data-theme="dark"] {
+  --bg-primary: #06100d;
+  --bg-secondary: #0a1713;
+  --bg-surface: #0e1d18;
+
+  --ink-rgb: 242, 237, 225;
+  --text-primary: #f2ede1;
+  --text-secondary: #c3cac3;
+  --text-muted: #8c9790;
+  --text-arabic: #f7f2e6;
+
+  --accent-rgb: 220, 188, 90;
+  --accent: #dcbc5a;
+  --accent-light: #ecd58d;
+  --accent-dim: #b89a3f;
+  --accent-line: rgba(220, 188, 90, 0.5);
+  --on-accent: #17130a;
+  --on-primary: #17130a;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 20px 56px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 30px rgba(220, 188, 90, 0.12);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glass-hi: rgba(255, 255, 255, 0.07);
+  --scrim: rgba(0, 0, 0, 0.62);
+}
+:root,
+.app > [class] {
+  --bg-card: #fffdf7;
+  --bg-card-hover: #fdfbf5;
+  --surface: rgba(255, 253, 247, 0.86);
+  --border: rgba(184, 134, 11, 0.18);
+  --border-strong: rgba(184, 134, 11, 0.35);
+  --glass-bg: rgba(255, 253, 247, 0.72);
+  --glass-bg-strong: rgba(255, 253, 247, 0.95);
+  --emerald-rgb: 184, 134, 11;
+  --emerald: #b8860b;
+  --emerald-dim: #8b6508;
+  --primary-grad: linear-gradient(135deg, #b8860b, #8b6508);
+}
+[data-theme="dark"],
+[data-theme="dark"] .app > [class] {
+  --bg-card: #0d1a16;
+  --bg-card-hover: #12231d;
+  --surface: rgba(17, 32, 27, 0.78);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --glass-bg: rgba(22, 42, 35, 0.6);
+  --glass-bg-strong: rgba(13, 26, 22, 0.94);
+  --emerald-rgb: 220, 188, 90;
+  --emerald: #dcbc5a;
+  --emerald-dim: #b89a3f;
+  --primary-grad: linear-gradient(135deg, #dcbc5a, #b89a3f);
+}
+/* No per-page tint: every page shares the one palette */
+.app > [class]:not(.home),
+[data-theme="dark"] .app > [class]:not(.home) { background: none; }
+
+
+/* ===================================================================
+   GLASS — black, white and silver, with gold as the single accent
+   Three materials only:
+   1. Stage  — true black (dark) or cool pearl (light), lit by two soft
+               studio lights so the glass has something to refract
+   2. Glass  — frosted surfaces for whatever floats: menus, bars, sheets
+   3. Gold   — the one accent: the primary action and whatever is selected,
+               focused or switched on. Nothing else carries colour.
+   Every page reads these tokens, so this block restyles the whole app.
+   =================================================================== */
+:root,
+.app > [class] {
+  --bg-primary: #e6e9ef;
+  --bg-secondary: #e3e6ed;
+  --bg-surface: #e8ebf1;
+  --bg-card: #f8f9fb;
+  --bg-card-hover: #ffffff;
+
+  --ink-rgb: 12, 13, 16;
+  --text-primary: #0c0d10;
+  --text-secondary: #3a3d45;
+  --text-muted: #5a5e68;
+  --text-arabic: #08090b;
+
+  --accent-rgb: 154, 116, 17;
+  --accent: #765709;
+  --accent-light: #c9a646;
+  --accent-dim: #6a4e06;
+  --accent-line: rgba(154, 116, 17, 0.5);
+  --on-accent: #ffffff;
+  --on-primary: #ffffff;
+  --page-rgb: 154, 116, 17;
+  --page-lite-rgb: 224, 190, 94;
+  --emerald-rgb: 138, 103, 16;
+  --emerald: #765709;
+  --emerald-dim: #6a4e06;
+  --primary-grad: linear-gradient(135deg, #8f6a0a 0%, #6a4e06 100%);
+
+  --border: rgba(12, 13, 16, 0.08);
+  --border-strong: rgba(12, 13, 16, 0.15);
+
+  --surface: rgba(255, 255, 255, 0.58);
+  --glass-bg: rgba(255, 255, 255, 0.5);
+  --glass-bg-strong: rgba(246, 247, 250, 0.95);
+  --glass-edge: rgba(255, 255, 255, 0.95);
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-border: var(--border);
+  --glass-filter: blur(26px) saturate(150%);
+  --scrim: rgba(12, 13, 16, 0.42);
+
+  --shadow: 0 1px 1px rgba(12, 13, 16, 0.04), 0 10px 28px -12px rgba(12, 13, 16, 0.18);
+  --shadow-lg: 0 2px 4px rgba(12, 13, 16, 0.05), 0 28px 64px -24px rgba(106, 78, 6, 0.34);
+  --shadow-card: 0 1px 1px rgba(12, 13, 16, 0.04), 0 14px 34px -18px rgba(106, 78, 6, 0.26), inset 0 1px 0 var(--glass-hi);
+  --shadow-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.2);
+
+  --stage-light-1: rgba(201, 166, 70, 0.3);
+  --stage-light-2: rgba(255, 255, 255, 0.95);
+  --stage-pattern-opacity: 0.03;
+
+  /* Motion: three curves, used the same way everywhere */
+  --ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-spring: 0.32s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+[data-theme="dark"],
+[data-theme="dark"] .app > [class] {
+  --bg-primary: #000000;
+  --bg-secondary: #0a0a0b;
+  --bg-surface: #101012;
+  --bg-card: #121214;
+  --bg-card-hover: #1a1a1d;
+
+  --ink-rgb: 255, 255, 255;
+  --text-primary: #f5f5f6;
+  --text-secondary: #b4b6bc;
+  --text-muted: #8f929a;
+  --text-arabic: #ffffff;
+
+  --accent-rgb: 224, 190, 94;
+  --accent: #e0be5e;
+  --accent-light: #f0d88f;
+  --accent-dim: #b89a3f;
+  --accent-line: rgba(224, 190, 94, 0.45);
+  --on-accent: #17130a;
+  --on-primary: #17130a;
+  --emerald-rgb: 224, 190, 94;
+  --emerald: #e0be5e;
+  --emerald-dim: #b89a3f;
+  --primary-grad: linear-gradient(135deg, #e6c869 0%, #b89a3f 100%);
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  --surface: rgba(255, 255, 255, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.075);
+  --glass-bg-strong: rgba(18, 18, 20, 0.94);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-hi: rgba(255, 255, 255, 0.12);
+  --scrim: rgba(0, 0, 0, 0.62);
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -10px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 34px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 var(--glass-hi);
+  --shadow-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.22);
+
+  --stage-light-1: rgba(224, 190, 94, 0.2);
+  --stage-light-2: rgba(201, 205, 211, 0.12);
+  --stage-pattern-opacity: 0.035;
+}
+
+/* The stage: two studio lights, one gold and one silver */
+html { background: var(--bg-primary); }
+body {
+  background:
+    radial-gradient(60rem 40rem at 90% -10%, var(--stage-light-1), transparent 62%),
+    radial-gradient(48rem 36rem at -10% 16%, var(--stage-light-2), transparent 60%),
+    var(--bg-primary);
+  background-attachment: fixed;
+}
+
+
+/* ===================================================================
+   STAGE — what the glass is seen against: five soft studio lights
+   (gold and silver), one band of sheen and a film of grain.
+   It is a fixed layer of its own, not a fixed background, so the
+   browser never repaints it while the page scrolls.
+   =================================================================== */
+/* Light theme: one colour only. A single silver tone that deepens towards
+   the bottom, with one white light, so white glass has something to stand
+   against and nothing competes with it. */
+:root {
+  --stage-a: transparent;
+  --stage-b: transparent;
+  --stage-c: rgba(255, 255, 255, 0.8);
+  --stage-d: transparent;
+  --stage-band: transparent;
+  --stage-fall: rgba(190, 198, 212, 0.4);
+  --stage-grain: 0.04;
+}
+[data-theme="dark"] {
+  --stage-a: rgba(224, 190, 94, 0.2);
+  --stage-b: rgba(224, 190, 94, 0.11);
+  --stage-c: rgba(201, 205, 211, 0.18);
+  --stage-d: rgba(255, 255, 255, 0.06);
+  --stage-band: rgba(255, 255, 255, 0.035);
+  --stage-fall: transparent;
+  --stage-grain: 0.07;
+}
+body { background: transparent; background-attachment: scroll; }
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  opacity: 1;
+  background-size: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background:
+    radial-gradient(38% 46% at 16% 22%, var(--stage-a), transparent 70%),
+    radial-gradient(34% 40% at 6% 88%, var(--stage-b), transparent 72%),
+    radial-gradient(46% 50% at 92% 4%, var(--stage-c), transparent 70%),
+    radial-gradient(40% 44% at 84% 100%, var(--stage-d), transparent 72%),
+    linear-gradient(115deg, transparent 38%, var(--stage-band) 50%, transparent 62%),
+    linear-gradient(180deg, transparent 0%, var(--stage-fall) 100%);
+}
+body::after {
+  opacity: var(--stage-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Opening a page: opacity and transform only, so it stays on the
+   compositor and holds the display's refresh rate */
+.vt-open::view-transition-old(root) { animation: vtOut 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+.vt-open::view-transition-new(root) { animation: vtIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes vtOut { to { opacity: 0; transform: scale(0.985); } }
+@keyframes vtIn { from { opacity: 0; transform: translateY(12px) scale(0.99); } to { opacity: 1; transform: none; } }
+
+
+/* ===================================================================
+   TEAL AND GOLD — the home page's theme, for every page.
+   Stage: one teal tone that deepens towards the bottom.
+   Boxes: deep teal with a fine gold edge and white text.
+   Gold is the single accent. This block comes last, so it is the
+   one the whole app reads.
+   =================================================================== */
+:root,
+.app > [class] {
+  --page-rgb: 240, 205, 110;
+  --page-lite-rgb: 240, 205, 110;
+
+  --bg-primary: #3b6a67;
+  --bg-secondary: #33605d;
+  --bg-surface: #2b5653;
+  --bg-card: #12423f;
+  --bg-card-hover: #17504c;
+
+  --ink-rgb: 246, 251, 250;
+  --text-primary: #f6fbfa;
+  --text-secondary: #e2eeec;
+  --text-muted: #d3e3e0;
+  --text-arabic: #ffffff;
+
+  --accent-rgb: 240, 205, 110;
+  --accent: #f0cd6e;
+  --accent-light: #fbe7a6;
+  --accent-dim: #ecc866;
+  --accent-line: rgba(240, 205, 110, 0.5);
+  --on-accent: #10302e;
+  --on-primary: #10302e;
+  --emerald-rgb: 240, 205, 110;
+  --emerald: #f0cd6e;
+  --emerald-dim: #ecc866;
+  --primary-grad: linear-gradient(180deg, #f0cd6e 0%, #e0bb58 100%);
+
+  --border: rgba(240, 205, 110, 0.3);
+  --border-strong: rgba(240, 205, 110, 0.6);
+
+  --surface: linear-gradient(180deg, #17564f 0%, #0e3a37 100%);
+  --glass-bg: rgba(14, 58, 55, 0.78);
+  --glass-bg-strong: rgba(12, 46, 44, 0.96);
+  --glass-edge: rgba(240, 205, 110, 0.3);
+  --glass-hi: rgba(255, 255, 255, 0.1);
+  --glass-border: var(--border);
+  --scrim: rgba(3, 22, 22, 0.62);
+
+  --shadow: 0 1px 2px rgba(3, 22, 22, 0.2), 0 8px 18px rgba(3, 22, 22, 0.26);
+  --shadow-lg: 0 2px 4px rgba(3, 22, 22, 0.24), 0 24px 56px -18px rgba(3, 22, 22, 0.6);
+  --shadow-card: 0 1px 2px rgba(3, 22, 22, 0.2), 0 8px 18px rgba(12, 52, 50, 0.28), inset 0 1px 0 var(--glass-hi);
+  --shadow-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.3);
+
+  --stage-1: #4b7b77;
+  --stage-2: #3b6a67;
+  --stage-3: #1a4442;
+  --stage-mist: rgba(255, 255, 255, 0.14);
+  --stage-grain: 0.03;
+}
+[data-theme="dark"],
+[data-theme="dark"] .app > [class] {
+  --page-rgb: 240, 205, 110;
+  --page-lite-rgb: 240, 205, 110;
+
+  --bg-primary: #0a2726;
+  --bg-secondary: #0c2c2a;
+  --bg-surface: #0e3130;
+  --bg-card: #0d3331;
+  --bg-card-hover: #113e3b;
+
+  --ink-rgb: 246, 251, 250;
+  --text-primary: #f6fbfa;
+  --text-secondary: #d6e4e1;
+  --text-muted: #b4cac6;
+  --text-arabic: #ffffff;
+
+  --accent-rgb: 240, 205, 110;
+  --accent: #f0cd6e;
+  --accent-light: #fbe7a6;
+  --accent-dim: #ecc866;
+  --accent-line: rgba(240, 205, 110, 0.45);
+  --on-accent: #10302e;
+  --on-primary: #10302e;
+  --emerald-rgb: 240, 205, 110;
+  --emerald: #f0cd6e;
+  --emerald-dim: #ecc866;
+  --primary-grad: linear-gradient(180deg, #f0cd6e 0%, #e0bb58 100%);
+
+  --border: rgba(240, 205, 110, 0.24);
+  --border-strong: rgba(240, 205, 110, 0.5);
+
+  --surface: linear-gradient(180deg, #103c39 0%, #0a2b29 100%);
+  --glass-bg: rgba(9, 36, 34, 0.8);
+  --glass-bg-strong: rgba(6, 26, 25, 0.96);
+  --glass-edge: rgba(240, 205, 110, 0.24);
+  --glass-hi: rgba(255, 255, 255, 0.07);
+  --scrim: rgba(0, 8, 8, 0.7);
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 28px 64px -18px rgba(0, 0, 0, 0.8);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 var(--glass-hi);
+
+  --stage-1: #0f3432;
+  --stage-2: #0a2726;
+  --stage-3: #041413;
+  --stage-mist: rgba(255, 255, 255, 0.05);
+  --stage-grain: 0.05;
+}
+html { background: var(--bg-primary); }
+body::before {
+  background:
+    radial-gradient(70% 46% at 50% 28%, var(--stage-mist), transparent 70%),
+    linear-gradient(180deg, var(--stage-1) 0%, var(--stage-2) 45%, var(--stage-3) 100%);
+}
+/* The stage shows through every page; no per-page colour wash */
+.app > [class]:not(.home),
+[data-theme="dark"] .app > [class]:not(.home) { background: none; }
+
+/* Small gold labels on tinted chips and on the stage: the paler gold reads clearly */
+.app .sc-type.sc-type,
+.app .dua-card-category.dua-card-category,
+.app .namaz-card-note.namaz-card-note,
+.app .tasbih-telugu.tasbih-telugu { color: var(--accent-light); }
+/* The chosen tasbih preset: theme gold, whatever colour the preset carries */
+html .app .tasbih-preset-btn.active { color: var(--accent-light) !important; border-color: var(--accent) !important; }
+
+/* ---- The light outer panel, as on the home page: each page's list of
+   boxes sits on one soft sage panel, and the boxes stay deep teal. ---- */
+.app :is(.surah-grid, .parah-grid, .namaz-page-list, .duas-page-list, .dosdonts-page-list,
+  .adhkar-page-list, .isa-page-list, .asma-grid, .seerah-timeline, .vv-verses, .pv-content,
+  .tasbih-presets, .fav-list) {
+  padding: 16px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, rgba(226, 237, 234, 0.84) 0%, rgba(210, 225, 222, 0.78) 100%);
+  box-shadow: 0 1px 2px rgba(3, 22, 22, 0.18), 0 12px 28px rgba(3, 22, 22, 0.24);
+  /* anything written straight on the panel is deep teal, never white on white */
+  --ink-rgb: 15, 51, 49;
+  --text-primary: #0f3331;
+  --text-secondary: #234a47;
+  --text-muted: #2d524f;
+  --text-arabic: #0a2625;
+  --accent: #6b4f08;
+  --accent-light: #6b4f08;
+  color: var(--text-primary);
+}
+/* the boxes on the panel keep the white and gold ink */
+.app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card, .isa-card,
+  .asma-card, .seerah-chapter, .verse-card, .pv-surah-section, .pv-juz-end, .tasbih-preset-btn, .fav-card) {
+  --ink-rgb: 246, 251, 250;
+  --text-primary: #f6fbfa;
+  --text-secondary: #e2eeec;
+  --text-muted: #d3e3e0;
+  --text-arabic: #ffffff;
+  --accent: #f0cd6e;
+  --accent-light: #fbe7a6;
+  color: var(--text-primary);
+}
+[data-theme="dark"] .app :is(.surah-grid, .parah-grid, .namaz-page-list, .duas-page-list, .dosdonts-page-list,
+  .adhkar-page-list, .isa-page-list, .asma-grid, .seerah-timeline, .vv-verses, .pv-content,
+  .tasbih-presets, .fav-list) {
+  border-color: rgba(240, 205, 110, 0.26);
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.3);
+  --ink-rgb: 246, 251, 250;
+  --text-primary: #f6fbfa;
+  --text-secondary: #d6e4e1;
+  --text-muted: #b4cac6;
+  --text-arabic: #ffffff;
+  --accent: #f0cd6e;
+  --accent-light: #fbe7a6;
+}
+[data-theme="dark"] .app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card, .isa-card,
+  .asma-card, .seerah-chapter, .verse-card, .pv-surah-section, .pv-juz-end, .tasbih-preset-btn, .fav-card) {
+  --text-secondary: #d6e4e1;
+  --text-muted: #b4cac6;
+}
+@media (max-width: 560px) {
+  .app :is(.surah-grid, .parah-grid, .namaz-page-list, .duas-page-list, .dosdonts-page-list,
+    .adhkar-page-list, .isa-page-list, .asma-grid, .seerah-timeline, .vv-verses, .pv-content,
+    .tasbih-presets, .fav-list) { padding: 10px; border-radius: 20px; }
+}
+
+/* ---- No light under the cursor: boxes do not brighten, lift or glow when
+   the pointer is over them, so the text inside stays steady. ---- */
+@media (hover: hover) {
+  html .app :is(.surah-card, .parah-card, .asma-card, .fav-card, .dua-card, .namaz-card, .dd-card, .verse-card):hover {
+    background: var(--surface) !important;
+    transform: none !important;
+    box-shadow: var(--shadow-card) !important;
+  }
+  html .app :is(.namaz-card-header, .dua-card-header, .dd-card-header):hover { background: transparent !important; }
+}
+@media (hover: hover) {
+  html .app :is(.seerah-chapter-btn, .seerah-event-btn):hover { background: transparent !important; }
 }
