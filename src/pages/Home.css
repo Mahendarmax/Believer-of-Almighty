@@ -1668,3 +1668,26 @@
     linear-gradient(180deg, rgba(2, 20, 19, 0.92) 0%, rgba(2, 20, 19, 0.7) 24%, rgba(2, 20, 19, 0) 50%),
     linear-gradient(0deg, rgba(2, 20, 19, 0.96) 0%, rgba(2, 20, 19, 0.8) 22%, rgba(2, 20, 19, 0) 48%);
 }
+
+/* ===== Phones and tablets: the same gear menu as on a PC =====
+   The bottom bar is gone. The gear sits at the bottom-left corner, within
+   thumb reach, and opens upward into the same panel with the same options. */
+@media (max-width: 899px) {
+  .hm-dock { display: none; }
+  .hm-lane {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: flex-end;
+    width: 56px;
+  }
+  .hm-side {
+    position: static;
+    flex: none;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom, 0px));
+  }
+  .hm-side[data-state="open"] { width: min(272px, calc(100vw - 24px)); }
+  .hm-main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+}

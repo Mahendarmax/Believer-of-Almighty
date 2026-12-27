@@ -492,13 +492,6 @@ const HERO_PHOTO_PHONE = `${import.meta.env.BASE_URL}hero-kaaba-phone.jpg`
 const HERO_SET = `${import.meta.env.BASE_URL}hero-kaaba-1280.jpg 1280w, ${import.meta.env.BASE_URL}hero-kaaba-1440.jpg 1440w, ${HERO_PHOTO} 1920w, ${import.meta.env.BASE_URL}hero-kaaba-2268.jpg 2268w`
 const HERO_PHONE_MEDIA ='(max-width: 720px), (orientation: portrait)'
 
-const DOCK = [
-  { id: 'surahs', to: '/surahs', icon: 'read', en: 'Quran', te: 'ఖురాన్' },
-  { id: 'namaz', to: '/namaz', icon: 'namaz', en: 'Namaz', te: 'నమాజ్' },
-  { id: 'duas', to: '/duas', icon: 'duas', en: 'Duas', te: 'దుఆలు' },
-  { id: 'tasbih', to: '/tasbih', icon: 'tasbih', en: 'Tasbih', te: 'తస్బీహ్' },
-]
-
 const Home = React.memo(function Home() {
   const navigate = useNavigate()
   const { lastRead, favorites, transliteration, reciter, showArabic } = useSettings()
@@ -512,9 +505,7 @@ const Home = React.memo(function Home() {
   const sideRef = useRef(null)
   const timers = useRef([])
 
-  // Phone menu sheet, support sheet and verse sheet
-  const [sheetMenu, setSheetMenu] = useState(false)
-  const [sheetView, setSheetView] = useState('menu')
+  // Support sheet and verse sheet
   const [supportOpen, setSupportOpen] = useState(false)
   const [verse, setVerse] = useState(null)
   const [verseOpen, setVerseOpen] = useState(false)
@@ -559,7 +550,6 @@ const Home = React.memo(function Home() {
   }, [])
 
   const go = useCallback((to, e) => {
-    setSheetMenu(false)
     openPage(navigate, to, e)
   }, [navigate])
 
@@ -612,8 +602,7 @@ const Home = React.memo(function Home() {
 
   const closeVerse = useCallback(() => { setVerseOpen(false); setPlaying(null) }, [])
   const closeSupport = useCallback(() => setSupportOpen(false), [])
-  const closeSheetMenu = useCallback(() => setSheetMenu(false), [])
-  const openSupport = useCallback(() => { setSheetMenu(false); setSupportOpen(true) }, [])
+  const openSupport = useCallback(() => setSupportOpen(true), [])
   const setSideView = useCallback((v) => setMenuView(v), [])
 
   const handleContinue = useCallback(() => {
@@ -688,7 +677,8 @@ const Home = React.memo(function Home() {
       </header>
 
       <div className="hm-body">
-        {/* A glass gear below the hero that opens into a small menu (desktop) */}
+        {/* A glass gear that opens into a small menu: beside the page on wide
+            screens, at the bottom-left corner on phones */}
         <div className="hm-lane">
           <aside
             ref={sideRef}
@@ -785,31 +775,6 @@ const Home = React.memo(function Home() {
         </footer>
       </main>
       </div>
-
-      {/* Phone: a glass dock with the four most used places and the menu */}
-      <nav className="hm-dock glass" aria-label={te ? 'ప్రధాన మెనూ' : 'Main'}>
-        {DOCK.map(d => (
-          <button key={d.id} type="button" className="hm-dock-btn" onClick={(e) => go(d.to, e)}>
-            <Icon name={d.icon} size={22} />
-            <span>{te ? d.te : d.en}</span>
-          </button>
-        ))}
-        <button type="button" className="hm-dock-btn" onClick={() => { setSheetView('menu'); setSheetMenu(true) }} aria-haspopup="dialog">
-          <Icon name="gear" size={22} />
-          <span>{te ? 'మెనూ' : 'Menu'}</span>
-        </button>
-      </nav>
-
-      {/* Phone menu sheet */}
-      <Sheet open={sheetMenu} onClose={closeSheetMenu} label={te ? 'మెనూ' : 'Menu'} variant="bottom">
-        <div className="hm-sheet-head">
-          <span className="hm-sheet-grip" aria-hidden="true" />
-          <button type="button" className="hm-icon-btn hm-sheet-close" onClick={closeSheetMenu} aria-label={closeLabel}><Icon name="close" size={18} /></button>
-        </div>
-        <div className="hm-sheet-scroll">
-          <MenuBody favCount={favorites.length} te={te} onGo={go} onSupport={openSupport} view={sheetView} setView={setSheetView} />
-        </div>
-      </Sheet>
 
       {/* Verse sheet */}
       <Sheet open={verseOpen} onClose={closeVerse} label={verse ? `${verse.surah.name} ${verse.verse.number}` : ''}>
