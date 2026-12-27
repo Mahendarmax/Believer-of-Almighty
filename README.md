@@ -12,7 +12,7 @@ A complete Islamic web application built with React + Vite, featuring the Holy Q
 
 ### Quran Reader
 - All **114 Surahs** with **6,236 verses** across **30 Juz**
-- Arabic text with English and Telugu translations
+- Arabic text with English and Telugu translations.
 - Transliteration in Roman English, Roman Telugu, or both
 - Verse-by-verse audio playback with **35 reciters** (default: Nasser Al-Qatami)
 - Full Surah audio streaming
