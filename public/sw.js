@@ -1,9 +1,10 @@
 // Service Worker for Holy Quran App — cache static assets for offline use
-const CACHE_NAME = 'quran-app-v4'
+const CACHE_NAME = 'quran-app-v5'
+// Relative to where this file is served from, so it works on the custom
+// domain as well as under a sub-folder
 const STATIC_ASSETS = [
-  '/Believer-of-Almighty/',
-  '/Believer-of-Almighty/index.html',
-  '/Believer-of-Almighty/manifest.json',
+  './',
+  './index.html',
 ]
 
 // Install: cache shell
@@ -97,7 +98,6 @@ self.addEventListener('fetch', (event) => {
           return response
         })
         .catch(() => caches.match(request))
-    )
     )
   }
 })
