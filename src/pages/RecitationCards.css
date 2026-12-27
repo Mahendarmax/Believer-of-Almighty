@@ -1,0 +1,413 @@
+/* Shared card styles for the Namaz Surahs and Duas pages.
+   Kept in their own file so both pages are styled even when opened directly
+   (deep link or refresh) without the Home page having loaded first. */
+/* ===== NAMAZ SURAHS ===== */
+.namaz-section {
+  padding: 0 24px;
+  max-width: 720px;
+  margin: 0 auto 32px;
+  width: 100%;
+}
+
+.namaz-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.namaz-title-icon {
+  font-size: 1.2rem;
+}
+
+.namaz-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.namaz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.namaz-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: var(--transition);
+  box-shadow: var(--shadow-card);
+}
+
+.namaz-card.expanded {
+  border-color: var(--accent-line);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1), inset 0 1px 0 var(--glass-hi);
+}
+
+.namaz-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  transition: var(--transition);
+}
+
+.namaz-card-header:hover {
+  background: rgba(var(--accent-rgb), 0.04);
+}
+
+.namaz-card-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.namaz-card-num {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.15) 0%, rgba(var(--accent-rgb), 0.05) 100%);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.namaz-card-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  display: block;
+}
+
+.namaz-card-arabic {
+  font-size: 0.82rem;
+  color: var(--accent);
+  opacity: 0.7;
+  margin-left: 8px;
+  font-family: 'Scheherazade New', 'Amiri', serif;
+}
+
+.namaz-card-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.namaz-card-note {
+  font-size: 0.68rem;
+  color: var(--accent-dim);
+  background: rgba(var(--accent-rgb), 0.08);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.namaz-chevron {
+  color: var(--text-muted);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.namaz-chevron.open {
+  transform: rotate(180deg);
+}
+
+.namaz-card-body {
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.namaz-verse {
+  padding: 18px 0 14px;
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.07);
+}
+
+.namaz-verse:last-of-type {
+  border-bottom: none;
+}
+
+.namaz-verse-arabic {
+  font-size: 1.5rem;
+  line-height: 2.1;
+  color: var(--accent);
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  text-align: right;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.1);
+}
+
+.namaz-verse-roman {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+  font-style: italic;
+  line-height: 1.75;
+}
+
+.namaz-verse-telugu-translit {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  margin: 0 0 12px;
+  font-family: 'Noto Sans Telugu', sans-serif;
+  line-height: 1.85;
+}
+
+.namaz-verse-english {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin: 0 0 6px;
+  line-height: 1.75;
+  font-style: italic;
+}
+
+.namaz-verse-telugu {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-family: 'Noto Sans Telugu', sans-serif;
+  line-height: 1.85;
+  margin: 0;
+}
+
+.namaz-goto-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--ink-rgb), 0.2);
+  border-radius: var(--radius-lg);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.namaz-goto-btn:hover {
+  background: rgba(var(--accent-rgb), 0.18);
+  transform: translateY(-1px);
+}
+
+/* ===== DUAS ===== */
+.duas-section {
+  padding: 0 24px;
+  max-width: 1200px;
+  margin: 0 auto 32px;
+  width: 90%;
+}
+
+.duas-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.duas-title-icon {
+  font-size: 1.2rem;
+}
+
+.duas-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.duas-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dua-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: var(--transition);
+  box-shadow: var(--shadow-card);
+}
+
+.dua-card.expanded {
+  border-color: var(--accent-line);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1), inset 0 1px 0 var(--glass-hi);
+}
+
+.dua-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  transition: var(--transition);
+}
+
+.dua-card-header:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+.dua-card-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dua-card-category {
+  padding: 3px 10px;
+  background: rgba(var(--accent-rgb), 0.1);
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dua-card-category.cat-evil-eye {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--accent);
+}
+
+.dua-evil-eye.expanded {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.08);
+}
+
+.dua-evil-eye .dua-card-header:hover {
+  background: rgba(var(--accent-rgb), 0.04);
+}
+
+.dua-evil-eye .dua-arabic {
+  background: rgba(var(--accent-rgb), 0.03);
+  border-color: rgba(var(--accent-rgb), 0.08);
+}
+
+.dua-card-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: block;
+}
+
+.dua-card-title-telugu {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: block;
+  margin-top: 2px;
+}
+
+.dua-chevron {
+  color: var(--text-muted);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.dua-chevron.open {
+  transform: rotate(180deg);
+}
+
+.dua-card-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.dua-arabic {
+  font-size: 1.35rem;
+  line-height: 2;
+  color: var(--text-primary);
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  margin: 14px 0;
+  padding: 18px 20px;
+  background: rgba(var(--accent-rgb), 0.06);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  width: 100%;
+}
+
+.dua-text-block {
+  margin-bottom: 12px;
+}
+
+.dua-label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--accent-dim);
+  letter-spacing: 0.01em;
+  margin-bottom: 8px;
+}
+
+.dua-roman {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-style: italic;
+  line-height: 1.75;
+}
+
+.dua-telugu-translit {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-family: 'Noto Sans Telugu', sans-serif;
+  line-height: 1.85;
+}
+
+.dua-english {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  font-style: italic;
+}
+
+.dua-telugu {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-family: 'Noto Sans Telugu', sans-serif;
+  line-height: 1.85;
+}
+
+.dua-reference {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: rgba(var(--ink-rgb), 0.06);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+@media (max-width: 480px) {
+  .namaz-card-note { display: none; }
+  .dua-card-category { font-size: 0.62rem; }
+  .namaz-verse-arabic, .dua-arabic { font-size: 1.15rem; }
+  .namaz-card-header { padding: 14px; }
+  .namaz-card-body { padding: 14px; }
+  .dua-card-header { padding: 14px; }
+  .dua-card-body { padding: 14px; }
+  .namaz-verse-roman, .namaz-verse-english, .namaz-verse-telugu, .namaz-verse-telugu-translit { font-size: 0.88rem; }
+  .dua-roman, .dua-english, .dua-telugu, .dua-telugu-translit { font-size: 0.88rem; }
+}

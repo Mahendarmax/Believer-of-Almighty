@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { prophetIsaData } from '../data/prophetIsa'
 import { useSettings } from '../context/SettingsContext'
 import './ProphetIsa.css'
@@ -10,7 +11,7 @@ function ProphetIsa() {
   const [expandedVerse, setExpandedVerse] = useState(null)
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   const totalVerses = prophetIsaData.reduce((t, c) => t + c.items.length, 0)
 
@@ -54,6 +55,7 @@ function ProphetIsa() {
           <div key={idx} className={`isa-card ${expandedCat === idx ? 'expanded' : ''}`}>
             <button
               className="isa-card-header"
+              aria-expanded={expandedCat === idx}
               onClick={() => { setExpandedCat(expandedCat === idx ? null : idx); setExpandedVerse(null) }}
             >
               <div className="isa-card-info">

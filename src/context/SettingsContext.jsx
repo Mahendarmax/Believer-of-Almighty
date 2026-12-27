@@ -52,6 +52,9 @@ export const SettingsProvider = ({ children }) => {
   // Apply theme to document root
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
+    // Keep the browser chrome (status bar / address bar) in step with the stage colour
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a2726' : '#3b6a67')
   }, [theme])
 
   const toggleArabic = useCallback(() => setShowArabic(prev => !prev), [])

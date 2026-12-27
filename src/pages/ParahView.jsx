@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, memo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { getJuzArabic, juzList, getSurahByNumber, BISMILLAH_ARABIC } from '../data/quranData'
 import { useSettings } from '../context/SettingsContext'
 import './ParahView.css'
@@ -212,15 +213,15 @@ function ParahView() {
     return () => { cancelled = true }
   }, [juzNumber])
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/parah'), [navigate])
   const handlePrev = useCallback(() => {
-    if (juzNumber > 1) navigate(`/parah/${juzNumber - 1}`)
+    if (juzNumber > 1) navigate(`/parah/${juzNumber - 1}`, { replace: true })
   }, [juzNumber, navigate])
   const handleNext = useCallback(() => {
-    if (juzNumber < 30) navigate(`/parah/${juzNumber + 1}`)
+    if (juzNumber < 30) navigate(`/parah/${juzNumber + 1}`, { replace: true })
   }, [juzNumber, navigate])
 
-  if (loading) {
+  if (loading && juz) {
     return (
       <div className="pv-loading">
         <div className="pv-spinner" />
@@ -232,8 +233,16 @@ function ParahView() {
   if (error || !juz) {
     return (
       <div className="pv-error">
-        <p>{transliteration === 'telugu' ? 'పారా లోడ్ చేయడంలో విఫలమైంది. మీ కనెక్షన్‌ను తనిఖీ చేయండి.' : 'Failed to load Parah. Please check your connection.'}</p>
-        <button onClick={() => window.location.reload()}>Retry</button>
+        {/* A parah number that does not exist is not a connection problem */}
+        <p>
+          {!juz
+            ? (transliteration === 'telugu' ? 'ఈ పారా కనుగొనబడలేదు. పారాలు 1 నుండి 30 వరకు ఉన్నాయి.' : 'This Parah does not exist. Parahs are numbered 1 to 30.')
+            : (transliteration === 'telugu' ? 'పారా లోడ్ చేయడంలో విఫలమైంది. మీ కనెక్షన్‌ను తనిఖీ చేయండి.' : 'Failed to load Parah. Please check your connection.')}
+        </p>
+        <div className="page-error-actions">
+          {juz && <button onClick={() => window.location.reload()}>{transliteration === 'telugu' ? 'మళ్ళీ ప్రయత్నించు' : 'Retry'}</button>}
+          <button onClick={() => navigate('/parah', { replace: true })}>{transliteration === 'telugu' ? 'పారాల జాబితా' : 'All Parahs'}</button>
+        </div>
       </div>
     )
   }

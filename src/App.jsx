@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useCallback } from 'react'
-import { HashRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom'
+import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { SettingsProvider } from './context/SettingsContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import './App.css'
@@ -27,12 +27,11 @@ const PageLoader = () => (
   <div style={{
     display: 'flex', flexDirection: 'column', alignItems: 'center',
     justifyContent: 'center', minHeight: '60vh', gap: '12px',
-    background: 'var(--bg-primary)',
     animation: 'pageLoaderFadeIn 0.2s ease-out 0.2s both'
   }}>
     <div style={{
-      width: 40, height: 40, border: '3px solid rgba(212,164,74,0.15)',
-      borderTopColor: '#d4a44a', borderRadius: '50%',
+      width: 36, height: 36, border: '2px solid rgba(var(--accent-rgb), 0.2)',
+      borderTopColor: 'var(--accent-light)', borderRadius: '50%',
       animation: 'spin 0.7s linear infinite'
     }} />
   </div>
@@ -42,9 +41,12 @@ function ScrollToTop() {
   const { pathname } = useLocation()
   // useLayoutEffect fires synchronously BEFORE the browser paints, so the new
   // page is never briefly visible at the old scroll position (no scroll-flash).
+  const navType = useNavigationType()
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
-  }, [pathname])
+    // Lets the page-opening motion tell "opening" from "going back".
+    document.documentElement.dataset.nav = navType
+  }, [pathname, navType])
   return null
 }
 
@@ -104,6 +106,8 @@ function App() {
                 <Route path="/adhkar" element={<Adhkar />} />
                 <Route path="/prophet-isa" element={<ProphetIsa />} />
                 <Route path="/prophet-muhammad" element={<ProphetMuhammad />} />
+                {/* Unknown address: go home instead of showing a blank page */}
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
           </div>

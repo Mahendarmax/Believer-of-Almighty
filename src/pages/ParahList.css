@@ -4,7 +4,7 @@
   max-width: 1100px;
   margin: 0 auto;
   padding: 0 20px 80px;
-  background: linear-gradient(180deg, #e8f5e9 0%, #dcedc8 50%, #c8e6c9 100%);
+  background: transparent;
   min-height: 100vh;
 }
 
@@ -17,9 +17,9 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: linear-gradient(180deg, #e8f5e9 80%, transparent 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
 }
 
 .pl-back {
@@ -46,12 +46,12 @@
 .pl-title {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #000000;
+  color: var(--text-primary);
 }
 
 .pl-subtitle {
   font-size: 0.78rem;
-  color: #333333;
+  color: var(--text-secondary);
 }
 
 /* Parah Grid */
@@ -66,10 +66,8 @@
   align-items: center;
   gap: 14px;
   padding: 14px 18px;
-  background: rgba(255, 253, 247, 0.88);
-  backdrop-filter: blur(12px) saturate(1.2);
-  -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  border: 1.5px solid #1a1005;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   transition: var(--transition);
   width: 100%;
@@ -77,14 +75,14 @@
   contain: layout style paint;
   content-visibility: auto;
   contain-intrinsic-size: auto 72px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255,255,255,0.4);
+  box-shadow: var(--shadow-card);
 }
 
 .parah-card:hover {
-  background: rgba(255, 253, 247, 0.92);
-  border-color: #1a1005;
+  background: var(--glass-bg-strong);
+  border-color: var(--accent-line);
   transform: translateX(6px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 var(--glass-hi);
 }
 
 .pc-number {
@@ -93,7 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(212, 164, 74, 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
   border: 1px solid var(--border);
   border-radius: 50%;
   flex-shrink: 0;
@@ -102,7 +100,7 @@
 }
 
 .parah-card:hover .pc-number {
-  background: rgba(212, 164, 74, 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
   border-color: var(--border-strong);
 }
 
@@ -110,7 +108,7 @@
   transform: rotate(-45deg);
   font-size: 0.85rem;
   font-weight: 600;
-  color: #1a1005;
+  color: var(--text-primary);
 }
 
 .pc-info {
@@ -122,14 +120,14 @@
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: 1.35rem;
   font-weight: 600;
-  color: #000000;
+  color: var(--text-primary);
   line-height: 1.6;
   margin-bottom: 1px;
 }
 
 .pc-name {
   font-size: 0.8rem;
-  color: #333333;
+  color: var(--text-secondary);
   line-height: 1.4;
 }
 
@@ -143,15 +141,14 @@
 
 .pc-start {
   font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.01em;
   color: var(--accent-dim);
   font-weight: 700;
 }
 
 .pc-start-surah {
   font-size: 0.72rem;
-  color: #2a1c0e;
+  color: var(--text-secondary);
   font-weight: 600;
 }
 

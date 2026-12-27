@@ -4,7 +4,7 @@
   max-width: 900px;
   margin: 0 auto;
   padding: 0 20px 80px;
-  background: linear-gradient(180deg, #e8f5e9 0%, #dcedc8 50%, #c8e6c9 100%);
+  background: transparent;
   min-height: 100vh;
 }
 
@@ -22,7 +22,7 @@
 .pv-spinner {
   width: 44px;
   height: 44px;
-  border: 3px solid var(--border);
+  border: 1px solid var(--border);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -37,8 +37,8 @@
 .pv-error button {
   margin-top: 16px;
   padding: 12px 28px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-  color: #000;
+  background: var(--primary-grad);
+  color: var(--on-primary);
   border-radius: var(--radius-sm);
   font-weight: 700;
   transition: var(--transition);
@@ -46,7 +46,7 @@
 
 .pv-error button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 20px rgba(212,164,74,0.3);
+  box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.3);
 }
 
 /* Sticky header */
@@ -58,10 +58,10 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  background: linear-gradient(180deg, #e8f5e9 85%, transparent 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.1);
 }
 
 .pv-back {
@@ -90,7 +90,7 @@
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #000000;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -99,7 +99,7 @@
 
 .pv-juz-sub {
   font-size: 0.72rem;
-  color: #333333;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -111,7 +111,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(212, 164, 74, 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
   color: var(--accent);
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -145,9 +145,9 @@
   padding: 10px 20px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #000000;
-  background: #fffdf7;
-  border: 1.5px solid #1a1005;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   transition: var(--transition);
 }
@@ -172,15 +172,15 @@
   gap: 12px;
   padding: 10px 14px;
   margin-bottom: 16px;
-  background: #fffdf7;
-  border: 1.5px solid #1a1005;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
 }
 
 .pv-fontbar-label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #8b6508;
+  color: var(--accent);
 }
 
 .pv-fontbar-controls {
@@ -194,15 +194,15 @@
   padding: 6px 10px;
   font-size: 0.9rem;
   font-weight: 700;
-  color: #000000;
-  background: rgba(212, 164, 74, 0.12);
-  border: 1.5px solid rgba(184, 134, 11, 0.5);
+  color: var(--text-primary);
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1.5px solid rgba(var(--accent-rgb), 0.5);
   border-radius: var(--radius-sm);
   transition: var(--transition);
 }
 
 .pv-font-btn:hover:not(:disabled) {
-  background: rgba(212, 164, 74, 0.25);
+  background: rgba(var(--accent-rgb), 0.25);
   transform: translateY(-1px);
 }
 
@@ -222,8 +222,8 @@
 /* Waqf (pause) signs reference */
 .pv-waqf {
   margin-bottom: 16px;
-  background: #fffdf7;
-  border: 1.5px solid #1a1005;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
@@ -238,12 +238,12 @@
   background: transparent;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #000000;
+  color: var(--text-primary);
   transition: var(--transition);
 }
 
 .pv-waqf-toggle:hover {
-  background: rgba(212, 164, 74, 0.08);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 .pv-waqf-toggle-label {
@@ -255,19 +255,19 @@
 .pv-waqf-toggle-mark {
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: 1.2rem;
-  color: #b8860b;
+  color: var(--accent);
 }
 
 .pv-waqf-chevron {
   font-size: 0.6rem;
-  color: #8b6508;
+  color: var(--accent);
 }
 
 .pv-waqf-list {
   list-style: none;
   margin: 0;
   padding: 4px 14px 14px;
-  border-top: 1px dashed rgba(184, 134, 11, 0.35);
+  border-top: 1px dashed rgba(var(--accent-rgb), 0.35);
 }
 
 .pv-waqf-item {
@@ -275,7 +275,7 @@
   align-items: center;
   gap: 14px;
   padding: 9px 0;
-  border-bottom: 1px solid rgba(26, 16, 5, 0.08);
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.08);
 }
 
 .pv-waqf-item:last-child {
@@ -289,7 +289,7 @@
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #b8860b;
+  color: var(--accent);
 }
 
 .pv-waqf-meaning {
@@ -302,7 +302,7 @@
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: 1rem;
   line-height: 1.5;
-  color: #8b6508;
+  color: var(--accent);
 }
 
 .pv-waqf-latin {
@@ -313,7 +313,7 @@
 
 /* Waqf pause marks highlighted inside the flowing Arabic text */
 .pv-waqf-mark {
-  color: #c0392b;
+  color: var(--danger);
   cursor: help;
   border-radius: 3px;
   transition: background 0.15s ease;
@@ -321,7 +321,7 @@
 
 .pv-waqf-mark:hover,
 .pv-waqf-mark:focus {
-  background: rgba(192, 57, 43, 0.14);
+  background: rgba(var(--danger-rgb), 0.14);
   outline: none;
 }
 
@@ -341,16 +341,16 @@
 .pv-empty button {
   margin-top: 12px;
   padding: 12px 28px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-  color: #000;
+  background: var(--primary-grad);
+  color: var(--on-primary);
   border-radius: var(--radius-sm);
   font-weight: 700;
 }
 
 /* Surah section within the juz */
 .pv-surah-section {
-  background: #fffdf7;
-  border: 1.5px solid #1a1005;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 22px 24px 26px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
@@ -363,7 +363,7 @@
   gap: 14px;
   padding-bottom: 18px;
   margin-bottom: 20px;
-  border-bottom: 1px solid rgba(26, 16, 5, 0.15);
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.15);
 }
 
 .pv-divider-ornament {
@@ -381,13 +381,13 @@
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: 1.55rem;
   font-weight: 700;
-  color: #000000;
+  color: var(--text-primary);
   line-height: 1.7;
 }
 
 .pv-surah-meta {
   font-size: 0.72rem;
-  color: #8b6508;
+  color: var(--accent);
   font-weight: 600;
   letter-spacing: 0.3px;
 }
@@ -398,11 +398,11 @@
   font-size: calc(1.5rem * var(--pv-scale, 1));
   font-weight: 700;
   text-align: center;
-  color: #8b6508;
+  color: var(--accent);
   line-height: 1.8;
   margin-bottom: 18px;
   padding-bottom: 14px;
-  border-bottom: 1px dashed rgba(184, 134, 11, 0.35);
+  border-bottom: 1px dashed rgba(var(--accent-rgb), 0.35);
 }
 
 /* Continuous Arabic flow — the hafiz reading area */
@@ -410,7 +410,7 @@
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: calc(1.9rem * var(--pv-scale, 1));
   line-height: 2.5;
-  color: #000000;
+  color: var(--text-primary);
   text-align: justify;
   text-align-last: right;
   word-spacing: 4px;
@@ -433,9 +433,9 @@
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 0.5em;
   font-weight: 700;
-  color: #8b6508;
-  background: rgba(212, 164, 74, 0.12);
-  border: 1px solid rgba(184, 134, 11, 0.45);
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
   border-radius: 50%;
   vertical-align: middle;
   line-height: 1;
@@ -452,8 +452,8 @@
   padding: 2px 5px;
   vertical-align: middle;
   line-height: 1;
-  background: rgba(212, 164, 74, 0.1);
-  border: 1px solid rgba(184, 134, 11, 0.45);
+  background: rgba(var(--accent-rgb), 0.1);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
   border-radius: 7px;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
 }
@@ -463,7 +463,7 @@
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 0.28em;
   font-weight: 700;
-  color: #8b6508;
+  color: var(--accent);
 }
 
 .pv-ruku-ain {
@@ -471,7 +471,7 @@
   font-size: 0.5em;
   font-weight: 700;
   line-height: 1;
-  color: #b8860b;
+  color: var(--accent);
   margin: 1px 0;
 }
 
@@ -481,9 +481,9 @@
   margin: 0 4px;
   font-family: 'Amiri', 'Scheherazade New', serif;
   font-size: 0.75em;
-  color: #b8860b;
+  color: var(--accent);
   vertical-align: middle;
-  text-shadow: 0 0 1px rgba(184, 134, 11, 0.4);
+  text-shadow: 0 0 1px rgba(var(--accent-rgb), 0.4);
 }
 
 /* Rub-el-Hizb (¼ hizb) quarter marker */
@@ -493,7 +493,7 @@
   gap: 1px;
   margin: 0 6px;
   vertical-align: middle;
-  color: #b8860b;
+  color: var(--accent);
 }
 
 .pv-rub-glyph {
@@ -506,7 +506,7 @@
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 0.34em;
   font-weight: 700;
-  color: #8b6508;
+  color: var(--accent);
 }
 
 /* End of Juz marker */
@@ -517,8 +517,8 @@
   gap: 14px;
   margin-top: 8px;
   padding: 20px;
-  background: #fffdf7;
-  border: 1.5px solid #1a1005;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
@@ -532,7 +532,7 @@
 .pv-juz-end-text {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #8b6508;
+  color: var(--accent);
   letter-spacing: 0.3px;
 }
 
@@ -546,17 +546,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-  color: #000;
+  background: var(--primary-grad);
+  color: var(--on-primary);
   border-radius: 50%;
-  box-shadow: 0 6px 20px rgba(212,164,74,0.35);
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.35);
   z-index: 60;
   transition: var(--transition);
 }
 
 .scroll-top-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(212,164,74,0.45);
+  box-shadow: 0 10px 28px rgba(var(--accent-rgb), 0.45);
 }
 
 /* Responsive */
@@ -567,4 +567,12 @@
   .pv-surah-arabic { font-size: 1.35rem; }
   .pv-arabic-flow { font-size: calc(1.65rem * var(--pv-scale, 1)); line-height: 2.4; }
   .pv-nav-btn { padding: 9px 14px; font-size: 0.78rem; }
+}
+
+/* Error screen actions: Retry and a way back to the list */
+.page-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }

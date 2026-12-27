@@ -4,3 +4,8 @@ dist/
 *.local
 WhatsApp Image*
 .claude/
+
+# MCP config and local secrets — never commit
+.mcp.json
+.env
+.env.*

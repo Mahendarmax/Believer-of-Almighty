@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { useSettings } from '../context/SettingsContext'
 import './TasbihCounter.css'
 
@@ -68,7 +69,7 @@ function TasbihCounter() {
   const preset = allPresets[activePreset] || allPresets[0]
   const progress = Math.min((count / preset.target) * 100, 100)
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   const handleCount = useCallback(() => {
     setCount(prev => {

@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Holy Quran - Complete Quran with Arabic, English, Telugu translations, verse-by-verse audio, bookmarks and favorites" />
-    <meta name="theme-color" content="#06090f" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#3b6a67" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Holy Quran" />
@@ -24,7 +24,7 @@
     <link rel="dns-prefetch" href="https://cdn.islamic.network" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600&display=swap" rel="stylesheet" />
     <!-- Structured data for SEO -->
     <script type="application/ld+json">
     {
@@ -39,12 +39,20 @@
     </script>
     <!-- Critical inline CSS for instant first paint -->
     <style>
-      body { margin: 0; background: #06090f; }
-      #root { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-      .app-preloader { display: flex; flex-direction: column; align-items: center; gap: 12px; color: #94a3b8; }
-      .app-preloader-spinner { width: 40px; height: 40px; border: 3px solid rgba(212,164,74,0.15); border-top-color: #d4a44a; border-radius: 50%; animation: spin 0.7s linear infinite; }
+      html, body { margin: 0; background: #3b6a67; }
+      html[data-theme="dark"], html[data-theme="dark"] body { background: #0a2726; }
+      .app-preloader { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; gap: 12px; }
+      .app-preloader-spinner { width: 36px; height: 36px; border: 2px solid rgba(150,112,30,0.2); border-top-color: #b8923e; border-radius: 50%; animation: spin 0.7s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
     </style>
+    <!-- Apply the saved theme before first paint so there is no light/dark flash -->
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem('quran_theme') || '"normal"');
+        document.documentElement.setAttribute('data-theme', t);
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0a2726');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root">
@@ -54,7 +62,7 @@
       </div>
     </div>
     <noscript>
-      <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#06090f;color:#94a3b8;font-family:sans-serif;text-align:center;padding:20px;">
+      <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:#3b6a67;color:#f6fbfa;font-family:sans-serif;text-align:center;padding:20px;">
         <p>Please enable JavaScript to use Holy Quran App.</p>
       </div>
     </noscript>

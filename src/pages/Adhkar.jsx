@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { adhkarData } from '../data/adhkar'
 import { romanToTelugu } from '../utils/teluguTransliteration'
 import { useSettings } from '../context/SettingsContext'
@@ -10,7 +11,7 @@ function Adhkar() {
   const [expandedCat, setExpandedCat] = useState(null)
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   return (
     <div className="adhkar-page">
@@ -31,6 +32,7 @@ function Adhkar() {
           <div key={idx} className={`adhkar-card ${expandedCat === idx ? 'expanded' : ''}`}>
             <button
               className="adhkar-card-header"
+              aria-expanded={expandedCat === idx}
               onClick={() => setExpandedCat(expandedCat === idx ? null : idx)}
             >
               <div className="adhkar-card-info">

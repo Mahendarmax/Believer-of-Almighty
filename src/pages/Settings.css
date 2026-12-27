@@ -11,13 +11,11 @@
 
 /* ===== BACKUP SECTION ===== */
 .backup-section {
-  background: rgba(255, 253, 247, 0.88);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  border: 2px solid #000000;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   padding: 18px 20px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -58,14 +56,14 @@
 }
 
 .backup-export-btn {
-  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-  color: #0d1320;
+  background: var(--primary-grad);
+  color: var(--on-primary);
   border: none;
 }
 
 .backup-export-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(184,134,11,0.35);
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
 }
 
 .backup-import-btn {
@@ -86,15 +84,15 @@
 }
 
 .backup-status.success {
-  background: rgba(184, 134, 11, 0.12);
+  background: rgba(var(--accent-rgb), 0.12);
   color: var(--accent);
-  border: 1px solid rgba(184,134,11,0.25);
+  border: 1px solid rgba(var(--accent-rgb), 0.25);
 }
 
 .backup-status.error {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border: 1px solid rgba(239,68,68,0.25);
+  background: rgba(var(--danger-rgb), 0.12);
+  color: var(--danger);
+  border: 1px solid rgba(var(--danger-rgb), 0.25);
 }
 
 /* ===== EXPORT GUIDE MODAL ===== */
@@ -102,7 +100,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.7);
-  backdrop-filter: blur(4px);
+  backdrop-filter: var(--glass-filter);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -159,8 +157,8 @@
 .backup-step-num {
   min-width: 24px;
   height: 24px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-  color: #0d1320;
+  background: var(--primary-grad);
+  color: var(--on-primary);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -221,8 +219,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-  color: #0d1320;
+  background: var(--primary-grad);
+  color: var(--on-primary);
   border: none;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
@@ -233,7 +231,7 @@
 
 .backup-btn-download:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(184,134,11,0.35);
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
 }
 
 .backup-btn-download:disabled {
@@ -349,19 +347,17 @@
   align-items: center;
   justify-content: space-between;
   padding: 18px 20px;
-  background: rgba(255, 253, 247, 0.88);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  border: 2px solid #000000;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   gap: 16px;
   transition: var(--transition);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow: var(--shadow-card);
 }
 
 .set-item:hover {
-  border-color: #000000;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255,255,255,0.6);
+  border-color: var(--accent-line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), inset 0 1px 0 var(--glass-hi);
 }
 
 .set-item-info {
@@ -420,7 +416,7 @@
 }
 
 .toggle input:checked + .toggle-track {
-  background: rgba(184, 134, 11, 0.2);
+  background: rgba(var(--accent-rgb), 0.2);
   border-color: var(--accent);
 }
 
@@ -467,19 +463,16 @@
 .set-preview {
   margin-top: 20px;
   padding: 20px;
-  background: rgba(255, 253, 247, 0.88);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  border: 2px solid #000000;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255,255,255,0.5);
+  box-shadow: var(--shadow-card);
 }
 
 .set-preview h4 {
   font-size: 0.78rem;
   color: var(--accent-dim);
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.01em;
   margin-bottom: 14px;
 }
 

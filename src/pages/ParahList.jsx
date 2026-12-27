@@ -1,5 +1,6 @@
 import React, { useCallback, memo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { goBack } from '../utils/goBack'
 import { juzList, getSurahByNumber } from '../data/quranData'
 import { useSettings } from '../context/SettingsContext'
 import './ParahList.css'
@@ -36,7 +37,7 @@ function ParahList() {
   const navigate = useNavigate()
   const { transliteration } = useSettings()
 
-  const handleBack = useCallback(() => navigate(-1), [navigate])
+  const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
   const handleParahClick = useCallback((num) => navigate(`/parah/${num}`), [navigate])
 
   return (
