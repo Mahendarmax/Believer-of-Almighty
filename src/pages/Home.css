@@ -1694,3 +1694,68 @@
   .home:has(.hm-hero[data-hero="photo"]) .hm-lane[data-place="page"] .hm-side.glass.glass { background-color: #0c2e2c; }
   .hm-main { padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ===== Phone menu: the same look as the home page sections =====
+   A light panel with a dark heading, and every option a deep-teal box with
+   a gold edge, exactly like "ఆరాధన" and "నేర్చుకోండి". */
+@media (max-width: 899px) {
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-side.glass.glass {
+    padding: 8px 14px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: linear-gradient(180deg, #cfdedb 0%, #c8d9d6 100%) !important;
+    box-shadow: 0 1px 2px rgba(3, 22, 22, 0.18), 0 12px 28px rgba(3, 22, 22, 0.24);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    /* words written straight on the light panel are deep teal */
+    --text-primary: #0f3331;
+    --text-secondary: #234a47;
+    --text-muted: #2d524f;
+    --accent: #6b4f08;
+    --hm-hover: rgba(15, 51, 49, 0.08);
+    --hm-press: rgba(15, 51, 49, 0.14);
+    --border-strong: rgba(15, 51, 49, 0.2);
+    color: var(--text-primary);
+  }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-side.glass::before,
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-side.glass::after { display: none; }
+
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-side-top { height: 48px; padding: 0 2px; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-handle { color: #0f3331; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-brand { font-size: 1.125rem; font-weight: 700; color: #0f3331; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-side-body { padding: 4px 0 0; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-pill { display: none; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-menu-view { gap: 10px; }
+
+  /* every option is a teal box, with light words inside it */
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-row,
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-seg,
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-field,
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-reciter {
+    --text-primary: #f6fbfa;
+    --text-secondary: #e2eeec;
+    --text-muted: #d3e3e0;
+    --accent: #f0cd6e;
+    --hm-hover: rgba(255, 255, 255, 0.1);
+    --hm-press: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(224, 190, 94, 0.75);
+    background: linear-gradient(180deg, #17564f 0%, #0e3a37 100%);
+    box-shadow: 0 1px 2px rgba(3, 22, 22, 0.2), 0 6px 14px rgba(12, 52, 50, 0.28);
+    color: var(--text-primary);
+  }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-row {
+    height: auto;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: 18px;
+    font-size: 1rem;
+  }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-row > .hm-icon,
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-row-chev { color: #f0cd6e; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-row:active { background: linear-gradient(180deg, #1b625a 0%, #11433f 100%); }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-seg { height: 48px; border-radius: 16px; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-seg-thumb { background: rgba(240, 205, 110, 0.26); box-shadow: none; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-reciter { border-radius: 14px; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-reciters { gap: 8px; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-switch { background: rgba(255, 255, 255, 0.28); }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-row[aria-checked="true"] .hm-switch { background: #f0cd6e; }
+}
