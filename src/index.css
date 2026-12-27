@@ -89,7 +89,8 @@
   --font-arabic: 'Amiri', 'Scheherazade New', serif;
 
   --stage-pattern-opacity: 0.045;
-  color-scheme: light;
+  /* "only": a phone in system dark mode must not re-colour the light theme */
+  color-scheme: only light;
 }
 
 [data-theme="dark"] {
@@ -135,7 +136,7 @@
   --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.3), 0 20px 56px rgba(0, 0, 0, 0.5);
 
   --stage-pattern-opacity: 0.04;
-  color-scheme: dark;
+  color-scheme: only dark;
 }
 
 *, *::before, *::after {
