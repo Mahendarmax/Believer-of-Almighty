@@ -2,7 +2,7 @@ name: Deploy Quran App to GitHub Pages
 
 on:
   push:
-    branches: ["version-2.0"]
+    branches: ["develop"]
     paths-ignore:
       - 'Holy-Quran-Android-Application/**'
       - '.github/workflows/build-android.yml'
