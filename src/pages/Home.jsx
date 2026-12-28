@@ -36,6 +36,7 @@ const ICONS = {
   tasbih: <><circle cx="12" cy="10.5" r="6.5" strokeDasharray="0.01 3.4" strokeWidth="2.6"/><path d="M12 17v4.5M10.5 21.5h3"/></>,
   adhkar: <><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></>,
   ruqyah: <><path d="M12 3l7 2.6v5.6c0 4.3-2.9 7.9-7 9.3-4.1-1.4-7-5-7-9.3V5.6z"/><path d="M9 12l2.2 2.2L15.2 10"/></>,
+  live: <><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></>,
   isa: <><path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A2 2 0 0 1 5 18.5v-13a2 2 0 0 1 2-2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></>,
   seerah: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></>,
   fav: <path d="M12 20s-7.2-4.5-7.2-10.2A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.2 2.6C19.2 15.5 12 20 12 20z"/>,
@@ -199,6 +200,11 @@ const MenuBody = memo(function MenuBody({ favCount, te, onGo, onSupport, view, s
             <Icon name="fav" />
             <span className="hm-row-text">{te ? 'ఇష్టమైనవి' : 'Favorites'}</span>
             <span className="hm-row-meta">{favCount}</span>
+          </button>
+          <button type="button" className="hm-row rise" style={next()} onClick={(e) => onGo('/makkah-live', e)} {...rowProps}>
+            <Icon name="live" />
+            <span className="hm-row-text">{te ? 'మక్కా లైవ్' : 'Makkah Live'}</span>
+            <span className="hm-row-chev"><Icon name="chevron" size={16} /></span>
           </button>
           <button type="button" className="hm-row rise" style={next()} onClick={() => swap('settings')} {...rowProps}>
             <Icon name="settings" />

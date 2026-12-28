@@ -1,0 +1,143 @@
+/* Makkah Live — the header comes from Adhkar.css */
+
+.makkah-live-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0b0f0f;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.makkah-live-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.makkah-live-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+}
+
+.makkah-live-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.makkah-live-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.92);
+}
+.makkah-live-message svg { opacity: 0.7; margin-bottom: 4px; }
+.makkah-live-message strong { font-size: 1rem; font-weight: 600; }
+.makkah-live-message p {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.makkah-live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.makkah-live-retry,
+.makkah-live-link {
+  min-height: 40px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.makkah-live-retry {
+  background: #fff;
+  color: #0b0f0f;
+  border: 1px solid #fff;
+}
+.makkah-live-link {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+.makkah-live-retry:active,
+.makkah-live-link:active { transform: scale(0.97); }
+
+.makkah-live-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+  font-size: 0.86rem;
+  color: var(--text-secondary, var(--text-muted));
+}
+.makkah-live-help-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.makkah-live-note {
+  margin: 14px 2px 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Phones: the player runs edge to edge */
+@media (max-width: 600px) {
+  .makkah-live-player {
+    width: auto;
+    margin: 0 -20px;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+  /* Short frame on a narrow phone: keep the message from being clipped */
+  .makkah-live-message svg { display: none; }
+}
+/* The page's side padding narrows on smaller phones (see Adhkar.css) */
+@media (max-width: 480px) { .makkah-live-player { margin: 0 -14px; } }
+@media (max-width: 360px) { .makkah-live-player { margin: 0 -10px; } }
