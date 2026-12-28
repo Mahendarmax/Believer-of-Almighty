@@ -1318,3 +1318,76 @@ html .app .tasbih-preset-btn.active { color: var(--accent-light) !important; bor
 @media (hover: hover) {
   html .app :is(.seerah-chapter-btn, .seerah-event-btn):hover { background: transparent !important; }
 }
+
+/* ---- Inner boxes: the same box as a Quran verse.
+   The boxes inside an opened card (an adhkar or ruqyah passage, a verse about
+   Prophet Isa, an event in the seerah) and the parah reader's sections used a
+   paler fill than the verse boxes on the surah page. They now share that one
+   surface, edge, corner and shadow, in both themes. ---- */
+.app :is(.adhkar-item, .isa-verse, .seerah-event, .pv-surah-section, .pv-juz-end) {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+/* The Arabic text inside a dua has no box of its own: no fill, no edge */
+.app .dua-arabic { background: transparent; border: 0; padding: 4px 0; }
+/* Small count labels and number fields on the boxes: deep teal with a gold
+   edge instead of the pale fill */
+.app :is(.adhkar-card-count, .isa-card-count, .seerah-chapter-count, .asma-card-num,
+  .tasbih-custom-input, .tasbih-custom-target) {
+  background: #0f3d3a;
+  border: 1px solid var(--border-strong);
+  color: #fff;
+}
+
+/* ---- The Quran verse look, for every other section.
+   Inside a box, the text is set the way a verse is on the surah page:
+   Arabic in the Quran typeface, white, right-aligned, with a fine gold line
+   under it; a small gold label above each part; then plain white text at
+   reading size. One rule for Namaz, Duas, Adhkar, Ruqyah, Prophet Isa,
+   Dos and don'ts and Favorites, so they cannot drift apart. ---- */
+html .app :is(.namaz-verse-arabic, .dua-arabic, .adhkar-item-arabic, .fav-card-arabic) {
+  font-family: 'Amiri', serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 2.2;
+  word-spacing: 4px;
+  color: var(--text-primary);
+  text-align: right;
+  text-rendering: optimizeLegibility;
+  margin: 0 0 16px;
+  padding: 4px 0 16px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+html .app :is(.dua-label, .ruqyah-label) {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--accent-dim);
+}
+html .app :is(.namaz-verse-roman, .namaz-verse-english, .namaz-verse-telugu, .namaz-verse-telugu-translit,
+  .dua-roman, .dua-english, .dua-telugu, .dua-telugu-translit,
+  .adhkar-item-roman, .adhkar-item-english, .adhkar-item-telugu, .adhkar-item-telugu-translit,
+  .isa-verse-text, .isa-verse-telugu, .dd-item-english, .dd-item-telugu,
+  .fav-card-translation, .fav-card-telugu) {
+  font-size: 1rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.85;
+  color: var(--text-primary);
+}
+html .app :is(.adhkar-item-roman, .adhkar-item-english, .adhkar-item-telugu, .adhkar-item-telugu-translit) {
+  margin-bottom: 16px;
+}
+@media (max-width: 480px) {
+  html .app :is(.namaz-verse-arabic, .dua-arabic, .adhkar-item-arabic, .fav-card-arabic) {
+    font-size: 1.55rem;
+    line-height: 2.1;
+  }
+}
