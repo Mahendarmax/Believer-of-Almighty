@@ -1774,3 +1774,18 @@
   -webkit-tap-highlight-color: transparent;
 }
 .home .hm-search-face.is-empty { color: var(--text-muted); }
+
+/* Continue reading: the same look as the By surah / By parah buttons beside
+   it — deep teal, gold edge, white text, gold mark and arrow */
+:root:not([data-theme="dark"]) .home .hm-read .hm-continue {
+  background: #0f3d3a;
+  border: 1.5px solid #e0be5e;
+  border-radius: 22px;
+  color: #f0cd6e;
+}
+:root:not([data-theme="dark"]) .home .hm-read .hm-continue-label { color: rgba(255, 255, 255, 0.78); }
+:root:not([data-theme="dark"]) .home .hm-read .hm-continue-where { color: #fff; font-weight: 600; }
+:root:not([data-theme="dark"]) .home .hm-read .hm-continue-dot { background: #f0cd6e; }
+@media (hover: hover) {
+  :root:not([data-theme="dark"]) .home .hm-read .hm-continue:hover { background: #14504c; }
+}

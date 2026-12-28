@@ -23,7 +23,7 @@ const MENU_OUT_MS = 120
 const MENU_MORPH_MS = 440
 
 // Static counts — avoid importing large data modules on the home page
-const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 14, isa: 60, seerah: 48 }
+const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 14, ruqyah: 19,isa: 60, seerah: 48 }
 
 // One icon set: 24px grid, one stroke weight, no fills
 const ICONS = {
@@ -35,6 +35,7 @@ const ICONS = {
   asma: <><rect x="6" y="6" width="12" height="12" rx="0.5"/><rect x="6" y="6" width="12" height="12" rx="0.5" transform="rotate(45 12 12)"/></>,
   tasbih: <><circle cx="12" cy="10.5" r="6.5" strokeDasharray="0.01 3.4" strokeWidth="2.6"/><path d="M12 17v4.5M10.5 21.5h3"/></>,
   adhkar: <><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></>,
+  ruqyah: <><path d="M12 3l7 2.6v5.6c0 4.3-2.9 7.9-7 9.3-4.1-1.4-7-5-7-9.3V5.6z"/><path d="M9 12l2.2 2.2L15.2 10"/></>,
   isa: <><path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A2 2 0 0 1 5 18.5v-13a2 2 0 0 1 2-2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></>,
   seerah: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></>,
   fav: <path d="M12 20s-7.2-4.5-7.2-10.2A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.2 2.6C19.2 15.5 12 20 12 20z"/>,
@@ -75,6 +76,7 @@ function useDestinations(te, favCount) {
         { id: 'namaz', to: '/namaz', icon: 'namaz', label: te ? 'నమాజ్ సూరాలు' : 'Namaz surahs', alt: te ? null : 'నమాజ్ సూరాలు', meta: `${COUNTS.namaz} ${te ? 'సూరాలు' : 'surahs'}` },
         { id: 'duas', to: '/duas', icon: 'duas', label: te ? 'దుఆలు' : 'Duas', alt: te ? null : 'దుఆలు', meta: `${COUNTS.duas} ${te ? 'దుఆలు' : 'duas'}` },
         { id: 'adhkar', to: '/adhkar', icon: 'adhkar', label: te ? 'ఉదయ సాయంత్ర అధ్కార్' : 'Morning and evening adhkar', alt: te ? null : 'ఉదయ సాయంత్ర అధ్కార్', meta: `${COUNTS.adhkar} ${te ? 'అధ్కార్' : 'adhkar'}` },
+        { id: 'ruqyah', to: '/ruqyah', icon: 'ruqyah', label: te ? 'రుఖ్యా' : 'Ruqyah', alt: te ? null : 'రుఖ్యా', meta: `${COUNTS.ruqyah} ${te ? 'ఆయతులు' : 'passages'}` },
         { id: 'tasbih', to: '/tasbih', icon: 'tasbih', label: te ? 'తస్బీహ్ కౌంటర్' : 'Tasbih counter', alt: te ? null : 'తస్బీహ్ కౌంటర్', meta: te ? 'డిజిటల్ ధిక్ర్' : 'Digital dhikr' },
       ],
     },
@@ -732,12 +734,6 @@ const Home = React.memo(function Home() {
             <p className="hm-tagline">
               {te ? 'అల్లాహ్ మాటలను చదవండి, వినండి, అర్థం చేసుకోండి' : 'Read, listen to and understand the words of Allah'}
             </p>
-          )}
-          {lastRead && (
-            <button type="button" className="hm-hero-continue" onClick={handleContinue}>
-              {te ? 'కొనసాగించు' : 'Continue'} · {lastRead.surahName} {lastRead.verseNumber || 1}
-              <Icon name="arrow" size={14} />
-            </button>
           )}
         </div>
       </header>

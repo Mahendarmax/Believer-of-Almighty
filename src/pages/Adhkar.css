@@ -248,3 +248,63 @@
 @media (prefers-reduced-motion: reduce) {
   .adhkar-card { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+/* Ruqyah page: the Telugu pronunciation is shown one phrase per line */
+.ruqyah-lines { white-space: pre-line; }
+.ruqyah-page .adhkar-card-count { white-space: nowrap; }
+/* Ruqyah page: a small heading above each part of a passage */
+.ruqyah-label {
+  display: block;
+  margin: 0.9rem 0 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent-light, var(--accent));
+}
+.ruqyah-page .adhkar-card-category,
+.ruqyah-page .adhkar-card-category-telugu { line-height: 1.5; }
+/* Ruqyah page: number and verse reference on the left, how often to read it on the right */
+.ruqyah-page .adhkar-item-header { gap: 8px; flex-wrap: wrap; }
+.ruqyah-item-id { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ruqyah-item-ref { font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); }
+.ruqyah-page .adhkar-item-repeat { margin-left: auto; white-space: nowrap; }
+/* Ruqyah page: the reader's Quran typeface for the Arabic, and an upright,
+   full-size Roman line instead of small italics */
+.ruqyah-page .adhkar-item-arabic {
+  font-family: var(--font-arabic);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 2.15;
+  word-spacing: 4px;
+  text-align: right;
+  text-rendering: optimizeLegibility;
+  margin: 0 0 0.25rem;
+}
+.ruqyah-page .adhkar-item-roman {
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.01em;
+}
+.ruqyah-page .adhkar-item-telugu-translit,
+.ruqyah-page .adhkar-item-telugu { font-size: 1rem; }
+.ruqyah-page .adhkar-item-english { font-size: 1rem; font-style: normal; }
+@media (max-width: 480px) {
+  .ruqyah-page .adhkar-item-arabic { font-size: 1.55rem; line-height: 2.1; }
+}
+/* Ruqyah page: the "how often" badge looks like the By surah / By parah
+   buttons on the home page — deep teal pill, gold edge, white text, gold icon */
+.ruqyah-page .adhkar-item-repeat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1.5px solid #e0be5e;
+  border-radius: 16px;
+  background: #0f3d3a;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.ruqyah-page .adhkar-item-repeat svg { flex: none; color: #f0cd6e; }

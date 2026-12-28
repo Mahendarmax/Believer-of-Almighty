@@ -18,6 +18,7 @@ const DosAndDonts = lazy(() => import('./pages/DosAndDonts'))
 const AsmaUlHusna = lazy(() => import('./pages/AsmaUlHusna'))
 const TasbihCounter = lazy(() => import('./pages/TasbihCounter'))
 const Adhkar = lazy(() => import('./pages/Adhkar'))
+const Ruqyah = lazy(() => import('./pages/Ruqyah'))
 const ProphetIsa = lazy(() => import('./pages/ProphetIsa'))
 const ProphetMuhammad = lazy(() => import('./pages/ProphetMuhammad'))
 
@@ -94,7 +95,7 @@ function PreloadPages() {
       import('./pages/ParahView'); import('./pages/Favorites'); import('./pages/NamazSurahs')
       import('./pages/Duas'); import('./pages/DosAndDonts'); import('./pages/AsmaUlHusna')
       import('./pages/TasbihCounter'); import('./pages/Adhkar'); import('./pages/ProphetIsa')
-      import('./pages/ProphetMuhammad'); import('./pages/Home')
+      import('./pages/ProphetMuhammad'); import('./pages/Home'); import('./pages/Ruqyah')
     }
     const idle = window.requestIdleCallback
     const id = idle ? idle(run, { timeout: 4000 }) : setTimeout(run, 1500)
@@ -126,6 +127,7 @@ function App() {
                 <Route path="/names-of-allah" element={<AsmaUlHusna />} />
                 <Route path="/tasbih" element={<TasbihCounter />} />
                 <Route path="/adhkar" element={<Adhkar />} />
+                <Route path="/ruqyah" element={<Ruqyah />} />
                 <Route path="/prophet-isa" element={<ProphetIsa />} />
                 <Route path="/prophet-muhammad" element={<ProphetMuhammad />} />
                 {/* Unknown address: go home instead of showing a blank page */}
