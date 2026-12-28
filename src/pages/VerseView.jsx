@@ -772,14 +772,24 @@ function VerseView() {
     const el = document.getElementById(`verse-${targetVerse}`)
     if (el) {
       scrolledToVerse.current = true
-      // Manual offset scroll — scrollIntoView doesn't reliably account for sticky header
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const rect = el.getBoundingClientRect()
-          const scrollTop = window.pageYOffset + rect.top - 100
-          window.scrollTo({ top: Math.max(0, scrollTop), behavior: 'smooth' })
-        })
-      })
+      // Jump straight to the verse (no long glide through hundreds of verses),
+      // leaving room for the sticky header. The page is still settling while it
+      // opens (fonts, the opening motion), so the position is checked again a
+      // few times — unless the reader has started scrolling themselves.
+      let cancelled = false
+      const stop = () => { cancelled = true }
+      const place = () => {
+        if (cancelled || !el.isConnected) return
+        const off = el.getBoundingClientRect().top - 100
+        if (Math.abs(off) > 4) window.scrollTo({ top: Math.max(0, window.pageYOffset + off), behavior: 'instant' })
+      }
+      place()
+      // No cleanup on purpose: more verses loading in must not cancel these
+      // checks. They do nothing once the page has gone (el is disconnected).
+      ;[60, 250, 600, 1100].forEach(ms => setTimeout(place, ms))
+      window.addEventListener('wheel', stop, { passive: true, once: true })
+      window.addEventListener('touchstart', stop, { passive: true, once: true })
+      window.addEventListener('keydown', stop, { once: true })
     }
   }, [loading, verses, searchParams, visibleCount])
 

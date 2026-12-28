@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useLayoutEffect, useCallback } from '
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { SettingsProvider } from './context/SettingsContext'
 import ErrorBoundary from './components/ErrorBoundary'
+import { takeViaTransition } from './utils/openPage'
 import './App.css'
 
 // Lazy-load route components for code splitting
@@ -46,6 +47,8 @@ function ScrollToTop() {
     window.scrollTo(0, 0)
     // Lets the page-opening motion tell "opening" from "going back".
     document.documentElement.dataset.nav = navType
+    // 'vt' when the page was opened with the reveal in utils/openPage.js
+    document.documentElement.dataset.via = takeViaTransition() ? 'vt' : 'plain'
   }, [pathname, navType])
   return null
 }
@@ -82,6 +85,24 @@ function BackButtonHandler() {
   return null
 }
 
+// Fetch the other pages' code quietly once the first screen is idle, so a
+// page opens at once (and its opening motion is not cut short by a download).
+function PreloadPages() {
+  useEffect(() => {
+    const run = () => {
+      import('./pages/SurahList'); import('./pages/VerseView'); import('./pages/ParahList')
+      import('./pages/ParahView'); import('./pages/Favorites'); import('./pages/NamazSurahs')
+      import('./pages/Duas'); import('./pages/DosAndDonts'); import('./pages/AsmaUlHusna')
+      import('./pages/TasbihCounter'); import('./pages/Adhkar'); import('./pages/ProphetIsa')
+      import('./pages/ProphetMuhammad'); import('./pages/Home')
+    }
+    const idle = window.requestIdleCallback
+    const id = idle ? idle(run, { timeout: 4000 }) : setTimeout(run, 1500)
+    return () => (idle ? window.cancelIdleCallback(id) : clearTimeout(id))
+  }, [])
+  return null
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -89,6 +110,7 @@ function App() {
         <HashRouter>
           <ScrollToTop />
           <BackButtonHandler />
+          <PreloadPages />
           <div className="app">
             <Suspense fallback={<PageLoader />}>
               <Routes>

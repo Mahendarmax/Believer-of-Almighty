@@ -304,6 +304,7 @@ function parseQuery(raw) {
   return { text: q, verse: null, surahNum: null }
 }
 
+const TOUCH_MEDIA = '(hover: none) and (pointer: coarse)'
 const loose = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, '')
 
 const HomeSearch = memo(function HomeSearch({ te, onOpenSurah, onOpenVerse, busy }) {
@@ -312,6 +313,15 @@ const HomeSearch = memo(function HomeSearch({ te, onOpenSurah, onOpenVerse, busy
   const [active, setActive] = useState(0)
   const [picked, setPicked] = useState(null) // the surah whose verses are shown
   const wrapRef = useRef(null)
+  // Touch screens: the first tap only shows the surah list. The keyboard comes
+  // up when the reader then taps the search field itself.
+  const [touch, setTouch] = useState(() => window.matchMedia(TOUCH_MEDIA).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(TOUCH_MEDIA)
+    const on = () => setTouch(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
 
   const parsed = useMemo(() => parseQuery(query), [query])
   const results = useMemo(() => {
@@ -370,6 +380,18 @@ const HomeSearch = memo(function HomeSearch({ te, onOpenSurah, onOpenVerse, busy
     <div className="hm-search" ref={wrapRef}>
       <div className="hm-search-bar glass">
         <Icon name="search" />
+        {touch && !open ? (
+          <button
+            type="button"
+            className={`hm-search-input hm-search-face${query ? '' : ' is-empty'}`}
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-label={te ? 'సూరాల జాబితా తెరవండి' : 'Show the surah list'}
+            onClick={() => setOpen(true)}
+          >
+            {query || (te ? 'సూరా పేరు లేదా 2:255' : 'Surah name or 2:255')}
+          </button>
+        ) : (
         <input
           className="hm-search-input"
           type="text"
@@ -386,7 +408,9 @@ const HomeSearch = memo(function HomeSearch({ te, onOpenSurah, onOpenVerse, busy
           onKeyDown={onKeyDown}
           autoComplete="off"
           spellCheck="false"
+          enterKeyHint="search"
         />
+        )}
         {busy && <span className="hm-spinner" aria-hidden="true" />}
         {query && !busy && (
           <button type="button" className="hm-icon-btn" onClick={() => { setQuery(''); setOpen(false) }} aria-label={te ? 'తొలగించు' : 'Clear search'}>
@@ -615,8 +639,8 @@ const Home = React.memo(function Home() {
   const openSupport = useCallback(() => setSupportOpen(true), [])
   const setSideView = useCallback((v) => setMenuView(v), [])
 
-  const handleContinue = useCallback(() => {
-    if (lastRead) navigate(`/surah/${lastRead.surahNumber}?verse=${lastRead.verseNumber || 1}&t=${Date.now()}`)
+  const handleContinue = useCallback((e) => {
+    if (lastRead) openPage(navigate, `/surah/${lastRead.surahNumber}?verse=${lastRead.verseNumber || 1}&t=${Date.now()}`, e)
   }, [navigate, lastRead])
 
   const worship = groups[1]

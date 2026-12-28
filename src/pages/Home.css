@@ -1759,3 +1759,18 @@
   :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-switch { background: rgba(255, 255, 255, 0.28); }
   :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-row[aria-checked="true"] .hm-switch { background: #f0cd6e; }
 }
+
+
+/* Search on touch screens: before the list is open the field is a plain
+   button, so tapping it shows the surahs without raising the keyboard. */
+.home .hm-search-face {
+  display: block;
+  text-align: left;
+  line-height: 56px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home .hm-search-face.is-empty { color: var(--text-muted); }

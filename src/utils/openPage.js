@@ -1,5 +1,15 @@
 import { flushSync } from 'react-dom'
 
+// True while a page is being opened with the reveal below. App.jsx reads it
+// once per navigation so the page's own entrance motion does not play on top
+// of the reveal (two motions at once look like a stutter).
+let viaTransition = false
+export function takeViaTransition() {
+  const v = viaTransition
+  viaTransition = false
+  return v
+}
+
 // Opens a page with a reveal that grows out of the box that was pressed.
 // Uses the View Transitions API where the browser has it; otherwise (or when
 // the user prefers reduced motion) it simply navigates.
@@ -28,6 +38,7 @@ export function openPage(navigate, to, event) {
     transition = document.startViewTransition(
       () =>
         new Promise((resolve) => {
+          viaTransition = true
           flushSync(() => navigate(to))
           // Give a lazy-loaded page a moment to mount so the reveal shows the
           // page itself, but never hold the screen for long. This must use
@@ -37,13 +48,19 @@ export function openPage(navigate, to, event) {
           const started = Date.now()
           const wait = () => {
             const ready = document.querySelector('.app > :not([style*="pageLoaderFadeIn"])')
-            if (ready || Date.now() - started > 80) resolve()
-            else setTimeout(wait, 16)
+            if (ready) resolve()
+            else if (Date.now() - started > 160) {
+              // The page is still downloading: let it play its own entrance
+              // when it arrives instead of popping in.
+              root.dataset.via = 'plain'
+              resolve()
+            } else setTimeout(wait, 16)
           }
           setTimeout(wait, 0)
         })
     )
   } catch {
+    viaTransition = false
     done()
     navigate(to)
     return
