@@ -23,7 +23,7 @@ const MENU_OUT_MS = 120
 const MENU_MORPH_MS = 440
 
 // Static counts — avoid importing large data modules on the home page
-const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 14, ruqyah: 19,isa: 60, seerah: 48 }
+const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 14, ruqyah: 21, isa: 60, seerah: 48 }
 
 // One icon set: 24px grid, one stroke weight, no fills
 const ICONS = {
