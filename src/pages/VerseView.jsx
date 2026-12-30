@@ -8,7 +8,6 @@ import { romanToTeluguRecited } from '../utils/teluguTransliteration'
 import { romanToRecited, romanToRecitedTokens, splitWordTokens } from '../utils/recitation'
 import { fetchVerseTimings, activeWordAt, hasWordTimings } from '../utils/verseTimings'
 import AudioPlayer from '../components/AudioPlayer'
-import { markVerseRead, getLog, subscribe, summarize } from '../utils/readingLog'
 import './VerseView.css'
 
 // ===================== Canvas verse-image renderer =====================
@@ -823,43 +822,6 @@ function VerseView() {
     return () => observer.disconnect()
   }, [loading, verses.length, visibleCount])
 
-  // Daily goal: a verse counts as read once it has stayed on screen for a
-  // moment (most of the verse, or for a long verse most of the screen), so
-  // scrolling past quickly does not count.
-  useEffect(() => {
-    if (loading || verses.length === 0) return
-    const timers = new Map()
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const num = parseInt(entry.target.id.replace('verse-', ''))
-          if (isNaN(num)) continue
-          const screen = entry.rootBounds?.height || window.innerHeight
-          const onScreen = entry.isIntersecting &&
-            (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= screen * 0.5)
-          if (onScreen && !timers.has(num)) {
-            timers.set(num, setTimeout(() => {
-              timers.delete(num)
-              if (document.visibilityState === 'visible') markVerseRead(surahNumber, num)
-            }, 2000))
-          } else if (!onScreen && timers.has(num)) {
-            clearTimeout(timers.get(num))
-            timers.delete(num)
-          }
-        }
-      },
-      { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] }
-    )
-    document.querySelectorAll('.verse-card[id^="verse-"]').forEach(el => observer.observe(el))
-    return () => {
-      observer.disconnect()
-      timers.forEach(clearTimeout)
-    }
-  }, [loading, verses.length, visibleCount, surahNumber])
-
-  // Today's count, shown as a small pill while reading
-  const [goalInfo, setGoalInfo] = useState(() => summarize(getLog()))
-  useEffect(() => subscribe(() => setGoalInfo(summarize(getLog()))), [])
 
   // Cleanup surah audio on unmount
   useEffect(() => {
@@ -1180,21 +1142,6 @@ function VerseView() {
         <div className="vv-toast">{bookmarkToast}</div>
       )}
 
-      {goalInfo.todayCount > 0 && (
-        <button
-          type="button"
-          className={`vv-goal-pill ${goalInfo.metToday ? 'is-met' : ''}`}
-          onClick={() => navigate('/reading-goal')}
-          aria-label={transliteration === 'telugu'
-            ? `ఈ రోజు ${goalInfo.goal} ఆయతులలో ${goalInfo.todayCount} చదివారు`
-            : `${goalInfo.todayCount} of ${goalInfo.goal} verses read today`}
-        >
-          {goalInfo.metToday && (
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-          )}
-          {goalInfo.todayCount}/{goalInfo.goal}
-        </button>
-      )}
       <ScrollToTop />
     </div>
   )

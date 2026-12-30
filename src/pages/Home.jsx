@@ -8,7 +8,6 @@ import { romanToRecited } from '../utils/recitation'
 import AudioPlayer from '../components/AudioPlayer'
 import { openPage } from '../utils/openPage'
 import { hadithOfTheDay } from '../data/hadith'
-import { getLog, summarize } from '../utils/readingLog'
 import './Home.css'
 
 /* ------------------------------------------------------------------
@@ -38,7 +37,6 @@ const ICONS = {
   adhkar: <><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></>,
   ruqyah: <><path d="M12 3l7 2.6v5.6c0 4.3-2.9 7.9-7 9.3-4.1-1.4-7-5-7-9.3V5.6z"/><path d="M9 12l2.2 2.2L15.2 10"/></>,
   hadith: <><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 16V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13.5h5"/></>,
-  tracker: <><path d="M4 20.5h16"/><path d="M7 20.5v-6M12 20.5v-11M17 20.5V5"/></>,
   live: <><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></>,
   isa: <><path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A2 2 0 0 1 5 18.5v-13a2 2 0 0 1 2-2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></>,
   seerah: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></>,
@@ -70,7 +68,6 @@ function useDestinations(te, favCount) {
       id: 'read', label: te ? 'చదవండి' : 'Read',
       items: [
         { id: 'surahs', to: '/surahs', icon: 'read', label: te ? 'ఖురాన్ చదవండి' : 'Read the Quran', alt: te ? null : 'ఖురాన్ చదవండి', meta: te ? '114 సూరాలు' : '114 surahs' },
-        { id: 'tracker', to: '/reading-goal', icon: 'tracker', label: te ? 'పఠన లక్ష్యం & ఖత్మ్' : 'Reading goal and Khatm', alt: te ? null : 'పఠన లక్ష్యం & ఖత్మ్', meta: te ? 'రోజువారీ ఆయతుల లక్ష్యం' : 'Daily verse goal' },
         { id: 'fav', to: '/favorites', icon: 'fav', label: te ? 'ఇష్టమైనవి' : 'Favorites', alt: te ? null : 'ఇష్టమైనవి', meta: `${favCount} ${te ? 'సేవ్ చేసినవి' : 'saved'}` },
       ],
     },
@@ -657,7 +654,6 @@ const Home = React.memo(function Home() {
 
   const worship = groups[1]
   const todayHadith = useMemo(() => hadithOfTheDay(), [])
-  const goalToday = useMemo(() => summarize(getLog()), [])
   const learn = groups[2]
   const closeLabel = te ? 'మూసివేయి' : 'Close'
 
@@ -775,10 +771,6 @@ const Home = React.memo(function Home() {
             <button type="button" className="hm-btn hm-btn-primary" onClick={(e) => go('/surahs', e)}>
               <Icon name="read" size={18} />
               {te ? 'చదవడం ప్రారంభించండి' : 'Start reading'}
-            </button>
-            <button type="button" className="hm-btn hm-btn-ghost" onClick={(e) => go('/reading-goal', e)}>
-              <Icon name="tracker" size={18} />
-              {te ? 'నేటి లక్ష్యం' : "Today's goal"} · {goalToday.todayCount}/{goalToday.goal}
             </button>
           </div>
           {lastRead && (

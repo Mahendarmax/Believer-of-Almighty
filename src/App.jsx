@@ -19,7 +19,6 @@ const TasbihCounter = lazy(() => import('./pages/TasbihCounter'))
 const Adhkar = lazy(() => import('./pages/Adhkar'))
 const Ruqyah = lazy(() => import('./pages/Ruqyah'))
 const MakkahLive = lazy(() => import('./pages/MakkahLive'))
-const ReadingTracker = lazy(() => import('./pages/ReadingTracker'))
 const Hadith = lazy(() => import('./pages/HadithLibrary'))
 const ProphetIsa = lazy(() => import('./pages/ProphetIsa'))
 const ProphetMuhammad = lazy(() => import('./pages/ProphetMuhammad'))
@@ -48,6 +47,17 @@ const PageLoader = () => (
 const CAN_VT = typeof document !== 'undefined' && typeof document.startViewTransition === 'function'
 if (CAN_VT) document.documentElement.dataset.vt = '1'
 
+// Where the last tap landed, and the spot each open page grew from
+const lastTap = { x: 0, y: 0, t: 0 }
+const origins = new Map()
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'pointerdown',
+    (e) => { lastTap.x = e.clientX; lastTap.y = e.clientY; lastTap.t = Date.now() },
+    { capture: true, passive: true }
+  )
+}
+
 // One motion for every navigation. `shown` is the address whose page is on
 // screen; it follows the real address through a view transition. `data-nav`
 // tells the styles whether a page is being opened (PUSH) or closed (POP).
@@ -62,14 +72,32 @@ function usePageMotion() {
     const same = (x, y) => x.key === y.key && x.pathname === y.pathname && x.search === y.search
     if (same(location, shown)) return
     const root = document.documentElement
-    root.dataset.nav = navType
+    // Closing: the browser's back, or a step up to a parent page (a page's
+    // own back button often navigates forward to Home or the surah list)
+    const closing =
+      navType === 'POP' ||
+      (location.pathname === '/' && shown.pathname !== '/') ||
+      (location.pathname === '/surahs' && shown.pathname.startsWith('/surah/'))
+    root.dataset.nav = closing ? 'POP' : 'PUSH'
+    // The page grows out of the thing that was tapped and, on closing,
+    // shrinks back into it
+    const fresh = Date.now() - lastTap.t < 1500
+    let from
+    if (closing) from = origins.get(shown.pathname)
+    else {
+      from = fresh ? { x: lastTap.x, y: lastTap.y } : null
+      if (from) origins.set(location.pathname, from)
+      else origins.delete(location.pathname)
+    }
+    root.style.setProperty('--vt-x', from ? `${from.x}px` : '50%')
+    root.style.setProperty('--vt-y', from ? `${from.y}px` : '42%')
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!CAN_VT || still || location.pathname === shown.pathname) {
       setShown(location)
       return
     }
     try {
-      document.startViewTransition(
+      const vt = document.startViewTransition(
         () =>
           new Promise((resolve) => {
             flushSync(() => setShown(location))
@@ -85,6 +113,9 @@ function usePageMotion() {
             setTimeout(wait, 0)
           })
       )
+      // A newer navigation may cut this one short; that is not an error
+      vt.ready.catch(() => {})
+      vt.finished.catch(() => {})
     } catch {
       setShown(location)
     }
@@ -141,7 +172,6 @@ function PreloadPages() {
       import('./pages/TasbihCounter'); import('./pages/Adhkar'); import('./pages/ProphetIsa')
       import('./pages/ProphetMuhammad'); import('./pages/Home'); import('./pages/Ruqyah')
       import('./pages/MakkahLive')
-      import('./pages/ReadingTracker')
     }
     const idle = window.requestIdleCallback
     const id = idle ? idle(run, { timeout: 4000 }) : setTimeout(run, 1500)
@@ -175,7 +205,7 @@ function Pages() {
                 <Route path="/rewards" element={<Navigate to="/" replace />} />
                 <Route path="/hadith" element={<Hadith />} />
                 <Route path="/calendar" element={<Navigate to="/" replace />} />
-                <Route path="/reading-goal" element={<ReadingTracker />} />
+                <Route path="/reading-goal" element={<Navigate to="/" replace />} />
                 <Route path="/makkah-live" element={<MakkahLive />} />
                 <Route path="/prophet-isa" element={<ProphetIsa />} />
                 <Route path="/prophet-muhammad" element={<ProphetMuhammad />} />

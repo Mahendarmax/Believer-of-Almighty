@@ -1403,47 +1403,57 @@ html .app :is(.adhkar-item-roman, .adhkar-item-english, .adhkar-item-telugu, .ad
    and moves the two pictures on the GPU. They overlap, so the screen is
    never empty between pages, and nothing is laid out or repainted while
    they move: only opacity and transform change.
-   Opening: the new page rises over the old one, which sinks back a little.
-   Closing: the page drops away and uncovers the one underneath.
+   Opening: the new page grows out of the tapped item over the old page.
+   Closing: the page shrinks back into that spot and uncovers the one underneath.
    This block comes last and replaces the earlier page-motion rules.
    =================================================================== */
 ::view-transition-group(root) { animation: none; }
 ::view-transition-image-pair(root) { isolation: auto; }
 ::view-transition-old(root),
-::view-transition-new(root) { mix-blend-mode: normal; transform-origin: 50% 30vh; }
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  /* the tapped spot (set by usePageMotion) */
+  transform-origin: var(--vt-x, 50%) var(--vt-y, 42%);
+}
 
-/* Opening. The arriving page turns solid in the first third of the move,
-   so the two pages are never read through each other. */
-::view-transition-old(root) { animation: vtSink 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Opening, like an app opening on a phone: the new page grows out of the
+   thing that was tapped while the page behind it settles back and dims. */
+::view-transition-old(root) { animation: vtSink 520ms cubic-bezier(0.32, 0.72, 0, 1) both; }
 ::view-transition-new(root) {
   animation:
-    vtShow 130ms linear both,
-    vtRise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    vtShow 200ms linear both,
+    vtGrow 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
-/* Closing: the old page is on top, drops away and uncovers the one below */
+/* Closing: the page on top shrinks back into the spot it came from and the
+   page underneath comes forward again. */
 [data-nav="POP"]::view-transition-old(root) {
   z-index: 2;
   animation:
-    vtHide 150ms linear 70ms both,
-    vtDrop 300ms cubic-bezier(0.4, 0, 0.7, 1) both;
+    vtHide 200ms linear 120ms both,
+    vtShrink 340ms cubic-bezier(0.4, 0, 0.6, 1) both;
 }
-[data-nav="POP"]::view-transition-new(root) { z-index: 1; animation: vtSurface 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-nav="POP"]::view-transition-new(root) {
+  z-index: 1;
+  transform-origin: 50% 42%;
+  animation: vtSurface 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-nav="PUSH"]::view-transition-old(root) { transform-origin: 50% 42%; }
 
 @keyframes vtShow { from { opacity: 0; } }
 @keyframes vtHide { to { opacity: 0; } }
-@keyframes vtRise { from { transform: translate3d(0, 44px, 0); } }
-@keyframes vtSink { to { transform: scale(0.97); } }
-@keyframes vtDrop { to { transform: translate3d(0, 56px, 0); } }
-@keyframes vtSurface { from { transform: scale(0.97); } }
+@keyframes vtGrow { from { transform: scale(0.72); } }
+@keyframes vtShrink { to { transform: scale(0.72); } }
+@keyframes vtSink { to { transform: scale(0.93); opacity: 0.35; } }
+@keyframes vtSurface { from { transform: scale(0.93); opacity: 0.35; } }
 
 /* With view transitions the pages themselves do not animate */
 html[data-vt] .app > [class],
 html[data-vt] :where(.app > [class] > *) { animation: none; }
 /* Older browsers: a single quick fade and rise of the arriving page */
-html:not([data-vt]) .app > [class]:not(.home) { animation: pgOpen 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+html:not([data-vt]) .app > [class]:not(.home) { animation: pgOpen 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 html:not([data-vt]) .app > .home { animation: pgFade 220ms linear backwards; }
 html:not([data-vt]) :where(.app > [class] > *) { animation: none; }
-@keyframes pgOpen { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+@keyframes pgOpen { from { opacity: 0; transform: scale(0.9); } }
 @keyframes pgFade { from { opacity: 0; } }
 
 /* Cards do not run entrances of their own any more */
