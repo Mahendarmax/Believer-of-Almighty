@@ -1,59 +1,41 @@
-import React, { useState, useCallback, useMemo, memo, useEffect } from 'react'
-import { createPortal } from 'react-dom'
+import React, { useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { goBack } from '../utils/goBack'
 import { asmaUlHusna } from '../data/asmaUlHusna'
 import { useSettings } from '../context/SettingsContext'
 import { romanToTelugu } from '../utils/teluguTransliteration'
 import './AsmaUlHusna.css'
+import { useGlassDeck, GlassBackdrop, GlassTile, GlassFront } from '../components/GlassDeck'
 
-const NameCard = memo(({ name, onClick, transliteration }) => (
-  <div className="asma-card" onClick={() => onClick(name)} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onClick(name)}>
-    <p className="asma-card-arabic" dir="rtl">{name.arabic}</p>
-    {(transliteration === 'english' || transliteration === 'both') && (
-      <p className="asma-card-roman">{name.roman}</p>
-    )}
-    {(transliteration === 'english' || transliteration === 'both') && (
-      <p className="asma-card-english">{name.english}</p>
-    )}
-    {(transliteration === 'telugu' || transliteration === 'both') && (
-      <p className="asma-card-roman">{romanToTelugu(name.roman)}</p>
-    )}
-    {(transliteration === 'telugu' || transliteration === 'both') && (
-      <p className="asma-card-telugu">{name.telugu}</p>
-    )}
-  </div>
-))
-NameCard.displayName = 'NameCard'
+function NameHead({ name, transliteration }) {
+  return (
+    <>
+      <p className="asma-card-arabic" dir="rtl">{name.arabic}</p>
+      {(transliteration === 'english' || transliteration === 'both') && (
+        <p className="asma-card-roman">{name.roman}</p>
+      )}
+      {(transliteration === 'english' || transliteration === 'both') && (
+        <p className="asma-card-english">{name.english}</p>
+      )}
+      {(transliteration === 'telugu' || transliteration === 'both') && (
+        <p className="asma-card-roman">{romanToTelugu(name.roman)}</p>
+      )}
+      {(transliteration === 'telugu' || transliteration === 'both') && (
+        <p className="asma-card-telugu">{name.telugu}</p>
+      )}
+    </>
+  )
+}
 
 function AsmaUlHusna() {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
-  const [selectedName, setSelectedName] = useState(null)
-  const [closing, setClosing] = useState(false)
   const { transliteration } = useSettings()
 
   const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
-  const openDetail = useCallback((name) => {
-    setSelectedName(name)
-    setClosing(false)
-  }, [])
-
-  const closeDetail = useCallback(() => {
-    setClosing(true)
-    setTimeout(() => {
-      setSelectedName(null)
-      setClosing(false)
-    }, 300)
-  }, [])
-
-  useEffect(() => {
-    if (!selectedName) return
-    const handleEsc = (e) => { if (e.key === 'Escape') closeDetail() }
-    document.addEventListener('keydown', handleEsc)
-    return () => document.removeEventListener('keydown', handleEsc)
-  }, [selectedName, closeDetail])
+  const deck = useGlassDeck()
+  const front = deck.sheet !== null ? asmaUlHusna.find(n => n.num === deck.sheet) : null
 
   const filtered = useMemo(() => {
     if (!search) return asmaUlHusna
@@ -72,7 +54,8 @@ function AsmaUlHusna() {
   }, [search])
 
   return (
-    <div className="asma-page">
+    <div className="asma-page vt-on">
+      <GlassBackdrop />
       <header className="asma-page-header">
         <button className="asma-page-back" onClick={handleBack} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22">
@@ -95,9 +78,9 @@ function AsmaUlHusna() {
         />
       </div>
 
-      <div className="asma-grid">
+      <div className="asma-grid" ref={deck.listRef}>
         {filtered.map(name => (
-          <NameCard key={name.num} name={name} onClick={openDetail} transliteration={transliteration} />
+          <GlassTile key={name.num} deck={deck} id={name.num}><NameHead name={name} transliteration={transliteration} /></GlassTile>
         ))}
       </div>
 
@@ -105,7 +88,7 @@ function AsmaUlHusna() {
         <p className="asma-no-results">{transliteration === 'telugu' ? `"${search}" కి పేర్లు కనుగొనబడలేదు` : `No names found for "${search}"`}</p>
       )}
 
-      <div className="asma-footer">
+      <div className="asma-footer vt-panel">
         <p className="asma-hadith">
           {transliteration === 'telugu'
             ? 'ప్రవక్త ﷺ చెప్పారు: "అల్లాహ్కు 99 పేర్లు ఉన్నాయి. వాటిని కంఠస్థం చేసిన వారు స్వర్గంలో ప్రవేశిస్తారు."'
@@ -115,34 +98,36 @@ function AsmaUlHusna() {
         <cite className="asma-hadith-ref">— Sahih Al-Bukhari 2736</cite>
       </div>
 
-      {selectedName && createPortal(
-        <div className={`asma-detail-overlay${closing ? ' closing' : ''}`} onClick={closeDetail}>
-          <div className={`asma-detail-panel${closing ? ' closing' : ''}`} onClick={e => e.stopPropagation()}>
-            <button className="asma-detail-close" onClick={closeDetail} aria-label="Close">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
-            <p className="asma-detail-arabic" dir="rtl">{selectedName.arabic}</p>
+      <GlassFront
+        deck={deck}
+        maxWidth={560}
+        label={front?.roman}
+        head={front && (
+          <div className="asma-front-head">
+            <p className="asma-detail-arabic" dir="rtl">{front.arabic}</p>
             {(transliteration === 'english' || transliteration === 'both') && (
-              <p className="asma-detail-roman">{selectedName.roman}</p>
-            )}
-            {(transliteration === 'english' || transliteration === 'both') && (
-              <p className="asma-detail-english">{selectedName.english}</p>
+              <p className="asma-detail-roman">{front.roman}</p>
             )}
             {(transliteration === 'telugu' || transliteration === 'both') && (
-              <p className="asma-detail-roman">{romanToTelugu(selectedName.roman)}</p>
+              <p className="asma-detail-roman">{romanToTelugu(front.roman)}</p>
+            )}
+          </div>
+        )}
+      >
+        {front && (
+          <>
+            {(transliteration === 'english' || transliteration === 'both') && (
+              <p className="asma-detail-english">{front.english}</p>
             )}
             {(transliteration === 'telugu' || transliteration === 'both') && (
-              <p className="asma-detail-telugu-name">{selectedName.telugu}</p>
+              <p className="asma-detail-telugu-name">{front.telugu}</p>
             )}
             <div className="asma-detail-reason-section">
-              <p className="asma-detail-reason">{selectedName.reason}</p>
+              <p className="asma-detail-reason">{front.reason}</p>
             </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </>
+        )}
+      </GlassFront>
     </div>
   )
 }

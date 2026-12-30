@@ -1,13 +1,13 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { goBack } from '../utils/goBack'
 import { prophetMuhammadData } from '../data/prophetMuhammad'
 import { useSettings } from '../context/SettingsContext'
 import './ProphetMuhammad.css'
+import { useGlassDeck, GlassBackdrop, GlassCard, GlassFront } from '../components/GlassDeck'
 
 function ProphetMuhammad() {
   const navigate = useNavigate()
-  const [expandedChapter, setExpandedChapter] = useState(null)
   const [expandedEvent, setExpandedEvent] = useState(null)
   const [seerahLanguage, setSeerahLanguage] = useState('transliteration')
   const { transliteration } = useSettings()
@@ -20,8 +20,32 @@ function ProphetMuhammad() {
   const showTelugu = !isUrdu && (effectiveTransliteration === 'telugu' || effectiveTransliteration === 'both')
   const showEnglish = !isUrdu && (effectiveTransliteration === 'english' || effectiveTransliteration === 'both')
 
+  const deck = useGlassDeck()
+  const front = deck.sheet !== null ? prophetMuhammadData[deck.sheet] : null
+  // a new chapter starts with every event closed
+  const openSheet = deck.sheet
+  useEffect(() => { setExpandedEvent(null) }, [openSheet])
+  const head = (chapter) => (
+    <>
+      <div className="seerah-chapter-left">
+        <span className="seerah-chapter-num">{chapter.chapter}</span>
+        <span className="seerah-chapter-icon">{chapter.icon}</span>
+        <div className="seerah-chapter-info">
+          {isUrdu && <span className="seerah-chapter-era-en" dir="rtl">{chapter.eraUr || chapter.eraEn}</span>}
+          {showTelugu && <span className="seerah-chapter-era">{chapter.era}</span>}
+          {showEnglish && <span className="seerah-chapter-era-en">{chapter.eraEn}</span>}
+          <span className="seerah-chapter-period">{chapter.period}</span>
+        </div>
+      </div>
+      <div className="seerah-chapter-right">
+        <span className="seerah-chapter-count" dir={isUrdu ? 'rtl' : undefined}>{chapter.events.length} {isUrdu ? 'واقعات' : (effectiveTransliteration === 'telugu' ? 'సంఘటనలు' : 'events')}</span>
+      </div>
+    </>
+  )
+
   return (
-    <div className={`seerah-page${isUrdu ? ' urdu-mode' : ''}`}>
+    <div className={`seerah-page vt-on${isUrdu ? ' urdu-mode' : ''}`}>
+      <GlassBackdrop />
       <header className="seerah-header">
         <button className="seerah-back" onClick={handleBack} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22">
@@ -43,7 +67,7 @@ function ProphetMuhammad() {
       </header>
 
       {/* Bismillah Hero */}
-      <div className="seerah-hero">
+      <div className="seerah-hero vt-panel">
         <div className="seerah-hero-lang-row">
           <button
             type="button"
@@ -86,111 +110,77 @@ function ProphetMuhammad() {
       </div>
 
       {/* Timeline */}
-      <div className="seerah-timeline">
-        {prophetMuhammadData.map((chapter, chIdx) => {
-          const isChapterOpen = expandedChapter === chIdx
+      <div className="seerah-timeline vt-grid" ref={deck.listRef}>
+        {prophetMuhammadData.map((chapter, chIdx) => (
+          <GlassCard key={chIdx} deck={deck} id={chIdx} order={chIdx}>{head(chapter)}</GlassCard>
+        ))}
+      </div>
+
+      <GlassFront deck={deck} label={front?.eraEn} head={front && head(front)}>
+        {front && (() => { const chapter = front; const chIdx = deck.sheet; return (<>
+        {chapter.events.map((ev, evIdx) => {
+          const key = `${chIdx}-${evIdx}`
+          const isOpen = expandedEvent === key
           return (
-            <div key={chIdx} className={`seerah-chapter ${isChapterOpen ? 'open' : ''}`}>
-              {/* Chapter header */}
+            <div key={evIdx} className={`seerah-event ${isOpen ? 'open' : ''}`}
+              style={{ '--chapter-color': chapter.color }}>
+              {/* Event header */}
               <button
-                className="seerah-chapter-btn"
-                style={{ '--chapter-color': chapter.color }}
-                onClick={() => {
-                  setExpandedChapter(isChapterOpen ? null : chIdx)
-                  setExpandedEvent(null)
-                }}
+                className="seerah-event-btn"
+                onClick={() => setExpandedEvent(isOpen ? null : key)}
               >
-                <div className="seerah-chapter-left">
-                  <span className="seerah-chapter-num">{chapter.chapter}</span>
-                  <span className="seerah-chapter-icon">{chapter.icon}</span>
-                  <div className="seerah-chapter-info">
-                    {isUrdu && <span className="seerah-chapter-era-en" dir="rtl">{chapter.eraUr || chapter.eraEn}</span>}
-                    {showTelugu && <span className="seerah-chapter-era">{chapter.era}</span>}
-                    {showEnglish && <span className="seerah-chapter-era-en">{chapter.eraEn}</span>}
-                    <span className="seerah-chapter-period">{chapter.period}</span>
+                <div className="seerah-event-left">
+                  <div className="seerah-event-dot" />
+                  <div>
+                    {isUrdu && <span className="seerah-event-title-en" dir="rtl">{ev.titleUr || ev.titleEn}</span>}
+                    {showTelugu && <span className="seerah-event-title">{ev.title}</span>}
+                    {showEnglish && <span className="seerah-event-title-en">{ev.titleEn}</span>}
+                    <span className="seerah-event-year" dir={isUrdu ? 'rtl' : undefined}>{isUrdu ? (ev.yearUr || ev.year) : ev.year}</span>
                   </div>
                 </div>
-                <div className="seerah-chapter-right">
-                  <span className="seerah-chapter-count" dir={isUrdu ? 'rtl' : undefined}>{chapter.events.length} {isUrdu ? 'واقعات' : (effectiveTransliteration === 'telugu' ? 'సంఘటనలు' : 'events')}</span>
-                  <svg
-                    className={`seerah-chevron ${isChapterOpen ? 'open' : ''}`}
-                    viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18"
-                  >
-                    <path d="M6 9l6 6 6-6"/>
-                  </svg>
-                </div>
+                <svg
+                  className={`seerah-chevron ${isOpen ? 'open' : ''}`}
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16"
+                >
+                  <path d="M6 9l6 6 6-6"/>
+                </svg>
               </button>
 
-              {/* Events */}
-              {isChapterOpen && (
-                <div className="seerah-events">
-                  {chapter.events.map((ev, evIdx) => {
-                    const key = `${chIdx}-${evIdx}`
-                    const isOpen = expandedEvent === key
-                    return (
-                      <div key={evIdx} className={`seerah-event ${isOpen ? 'open' : ''}`}
-                        style={{ '--chapter-color': chapter.color }}>
-                        {/* Event header */}
-                        <button
-                          className="seerah-event-btn"
-                          onClick={() => setExpandedEvent(isOpen ? null : key)}
-                        >
-                          <div className="seerah-event-left">
-                            <div className="seerah-event-dot" />
-                            <div>
-                              {isUrdu && <span className="seerah-event-title-en" dir="rtl">{ev.titleUr || ev.titleEn}</span>}
-                              {showTelugu && <span className="seerah-event-title">{ev.title}</span>}
-                              {showEnglish && <span className="seerah-event-title-en">{ev.titleEn}</span>}
-                              <span className="seerah-event-year" dir={isUrdu ? 'rtl' : undefined}>{isUrdu ? (ev.yearUr || ev.year) : ev.year}</span>
-                            </div>
-                          </div>
-                          <svg
-                            className={`seerah-chevron ${isOpen ? 'open' : ''}`}
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16"
-                          >
-                            <path d="M6 9l6 6 6-6"/>
-                          </svg>
-                        </button>
-
-                        {/* Event body */}
-                        {isOpen && (
-                          <div className="seerah-event-body">
-                            {/* Arabic */}
-                            <div className="seerah-arabic-box">
-                              <p className="seerah-arabic-text" dir="rtl">{ev.arabic}</p>
-                            </div>
-                            {showTelugu && (
-                              <div className="seerah-lang-block telugu-block">
-                                <span className="seerah-lang-tag">తెలుగు</span>
-                                <p className="seerah-telugu-text">{ev.telugu}</p>
-                              </div>
-                            )}
-                            {showEnglish && (
-                              <div className="seerah-lang-block english-block">
-                                <span className="seerah-lang-tag">English</span>
-                                <p className="seerah-english-text">{ev.english}</p>
-                              </div>
-                            )}
-                            {isUrdu && (
-                              <div className="seerah-lang-block urdu-block" dir="rtl">
-                                <span className="seerah-lang-tag">اردو</span>
-                                <p className="seerah-urdu-text">{ev.urdu || ev.english}</p>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })}
+              {/* Event body */}
+              {isOpen && (
+                <div className="seerah-event-body">
+                  {/* Arabic */}
+                  <div className="seerah-arabic-box">
+                    <p className="seerah-arabic-text" dir="rtl">{ev.arabic}</p>
+                  </div>
+                  {showTelugu && (
+                    <div className="seerah-lang-block telugu-block">
+                      <span className="seerah-lang-tag">తెలుగు</span>
+                      <p className="seerah-telugu-text">{ev.telugu}</p>
+                    </div>
+                  )}
+                  {showEnglish && (
+                    <div className="seerah-lang-block english-block">
+                      <span className="seerah-lang-tag">English</span>
+                      <p className="seerah-english-text">{ev.english}</p>
+                    </div>
+                  )}
+                  {isUrdu && (
+                    <div className="seerah-lang-block urdu-block" dir="rtl">
+                      <span className="seerah-lang-tag">اردو</span>
+                      <p className="seerah-urdu-text">{ev.urdu || ev.english}</p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           )
         })}
-      </div>
+        </>) })()}
+      </GlassFront>
 
       {/* Footer */}
-      <div className="seerah-footer">
+      <div className="seerah-footer vt-panel">
         <div className="seerah-footer-salawat">
           <p className="seerah-footer-arabic" dir="rtl">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ</p>
           {(effectiveTransliteration === 'english' || effectiveTransliteration === 'both') && !isUrdu && (

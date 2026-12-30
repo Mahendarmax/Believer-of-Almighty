@@ -1464,7 +1464,7 @@ html:not([data-vt]) :where(.app > [class] > *) { animation: none; }
   will-change: auto !important;
 }
 /* Verse cards: same, but a verse dimmed during recitation stays dimmed */
-.app .verse-card { animation: none !important; will-change: auto !important; }
+.app .verse-card { animation: none; will-change: auto !important; }
 .app .verse-card:not(.vv-verse-dimmed) { opacity: 1; }
 
 /* No live blur behind bars and panels: a blurred backdrop is recomputed on
@@ -1541,23 +1541,62 @@ html { scroll-behavior: auto; }
    never-moving scroll area and scroll-linked motion measured against it. */
 body { overflow-x: clip; }
 
-/* Scroll: cards ease into place as they come onto the screen. The motion
-   is tied to the scroll position itself, so the browser runs it on the
-   GPU at the screen's own refresh rate. Browsers without this simply show
-   the cards. */
+/* ===================================================================
+   SCROLL MOTION - one storytelling scroll for the whole app: the hero
+   picture holds its place and grows while its title lifts away, and
+   every block below rises out of the dark and brightens as it arrives,
+   then settles back as it leaves the top.
+   All of it is tied to the scroll position itself (no timers), so the
+   browser runs it on the GPU at the screen's own refresh rate and it
+   plays backwards when you scroll back up. Browsers without scroll
+   timelines show the page still.
+   =================================================================== */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* Home hero: the photo drifts down at half the scroll speed and grows,
+       so it seems to stay put while the page moves over it */
+    .home .hm-hero-photo {
+      transform-origin: 50% 60%;
+      animation: scHeroPhoto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 720px;
+    }
+    /* (four classes: Home's own entrance rule for the title must not win,
+       or its fade-in gets tied to the scroll and the title starts hidden) */
+    .app .home .hm-hero .hm-hero-title {
+      animation: scHeroTitle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 420px;
+    }
+
+    /* Blocks and cards: rise and brighten over the first stretch of scroll
+       after their top edge comes onto the screen */
+    .home :is(.hm-read, .hm-ledger, .hm-footer),
+    .app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card,
+      .isa-card, .asma-card, .fav-card, .seerah-chapter-btn),
+    .app .verse-card:not(.vv-verse-dimmed) {
+      animation: scArrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 300px;
+    }
+    /* Short cards also ease away as they leave the top */
     .app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card,
       .isa-card, .asma-card, .fav-card, .seerah-chapter-btn) {
-      animation: cardArrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
+      animation: scArrive linear both, scLeave linear forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0px entry 300px, exit 0% exit 100%;
     }
   }
 }
-@keyframes cardArrive {
-  from { opacity: 0.25; transform: translate3d(0, 26px, 0) scale(0.97); }
+@keyframes scHeroPhoto { to { transform: translate3d(0, 26%, 0) scale(1.22); } }
+@keyframes scHeroTitle { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, -90px, 0) scale(0.94); } }
+@keyframes scArrive {
+  from { opacity: 0; transform: translate3d(0, 64px, 0) scale(0.95); }
   to { opacity: 1; transform: none; }
+}
+@keyframes scLeave {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0.2; transform: translate3d(0, -18px, 0) scale(0.96); }
 }
 
 /* Pop-up panels fade their backdrop with opacity (GPU), not by repainting */
@@ -1569,3 +1608,15 @@ body .asma-detail-panel.closing { animation: popOut 200ms cubic-bezier(0.4, 0, 1
 @keyframes popFadeOut { to { opacity: 0; } }
 @keyframes popIn { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); } }
 @keyframes popOut { to { opacity: 0; transform: scale(0.95); } }
+
+
+/* ===================================================================
+   PAGE BARS - the title bar of a page sits at the top of the page and
+   scrolls away with it. It does not follow the reader down the page.
+   =================================================================== */
+.app :is(.sl-header, .namaz-page-header, .fav-header, .seerah-header,
+  .asma-page-header, .tasbih-page-header, .duas-page-header, .adhkar-page-header,
+  .isa-page-header, .dosdonts-page-header, .vv-header) {
+  position: relative;
+  top: auto;
+}

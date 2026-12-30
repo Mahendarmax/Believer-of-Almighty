@@ -1,36 +1,41 @@
-import React, { useState, useCallback, useRef } from 'react'
+import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { goBack } from '../utils/goBack'
 import { islamicDosAndDonts } from '../data/namazAndDuas'
 import { useSettings } from '../context/SettingsContext'
 import './DosAndDonts.css'
+import { useGlassDeck, GlassBackdrop, GlassCard, GlassFront } from '../components/GlassDeck'
 
 function DosAndDonts() {
   const navigate = useNavigate()
-  const [expandedCat, setExpandedCat] = useState(null)
-  const cardRefs = useRef({})
   const { transliteration } = useSettings()
 
   const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
-  const handleToggle = useCallback((idx) => {
-    setExpandedCat(prev => {
-      const next = prev === idx ? null : idx
-      if (next !== null) {
-        setTimeout(() => {
-          const el = cardRefs.current[next]
-          if (el) {
-            const top = el.getBoundingClientRect().top + window.scrollY - 72
-            window.scrollTo({ top, behavior: 'smooth' })
-          }
-        }, 50)
-      }
-      return next
-    })
-  }, [])
+  const deck = useGlassDeck()
+  const front = deck.sheet !== null ? islamicDosAndDonts[deck.sheet] : null
+  const head = (cat) => (
+    <>
+      <div className="dd-card-info">
+        <span className="dd-card-icon">{cat.icon}</span>
+        <div>
+          {(transliteration === 'english' || transliteration === 'both') && (
+            <span className="dd-card-category">{cat.category}</span>
+          )}
+          {(transliteration === 'telugu' || transliteration === 'both') && (
+            <span className="dd-card-category-telugu">{cat.categoryTelugu}</span>
+          )}
+        </div>
+      </div>
+      <div className="dd-card-right">
+        <span className="dd-card-count">{cat.items.length} {transliteration === 'telugu' ? 'అంశాలు' : 'items'}</span>
+      </div>
+    </>
+  )
 
   return (
-    <div className="dosdonts-page">
+    <div className="dosdonts-page vt-on">
+      <GlassBackdrop />
       <header className="dosdonts-page-header">
         <button className="dosdonts-page-back" onClick={handleBack} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22">
@@ -43,61 +48,30 @@ function DosAndDonts() {
         </div>
       </header>
 
-      <div className="dosdonts-page-list">
+      <div className="dosdonts-page-list vt-grid" ref={deck.listRef}>
         {islamicDosAndDonts.map((cat, idx) => (
-          <div
-            key={idx}
-            ref={el => { cardRefs.current[idx] = el }}
-            className={`dd-card ${expandedCat === idx ? 'expanded' : ''}`}
-          >
-            <button
-              className="dd-card-header"
-              aria-expanded={expandedCat === idx}
-              onClick={() => handleToggle(idx)}
-            >
-              <div className="dd-card-info">
-                <span className="dd-card-icon">{cat.icon}</span>
-                <div>
-                  {(transliteration === 'english' || transliteration === 'both') && (
-                    <span className="dd-card-category">{cat.category}</span>
-                  )}
-                  {(transliteration === 'telugu' || transliteration === 'both') && (
-                    <span className="dd-card-category-telugu">{cat.categoryTelugu}</span>
-                  )}
-                </div>
-              </div>
-              <div className="dd-card-right">
-                <span className="dd-card-count">{cat.items.length} {transliteration === 'telugu' ? 'అంశాలు' : 'items'}</span>
-                <svg
-                  className={`dd-chevron ${expandedCat === idx ? 'open' : ''}`}
-                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18"
-                >
-                  <path d="M6 9l6 6 6-6"/>
-                </svg>
-              </div>
-            </button>
-
-            {expandedCat === idx && (
-              <div className="dd-card-body">
-                {cat.items.map((item, i) => (
-                  <div key={i} className="dd-item">
-                    <div className="dd-item-num">{i + 1}</div>
-                    <div className="dd-item-content">
-                      {(transliteration === 'english' || transliteration === 'both') && (
-                        <p className="dd-item-english">{item.text}</p>
-                      )}
-                      {(transliteration === 'telugu' || transliteration === 'both') && (
-                        <p className="dd-item-telugu">{item.telugu}</p>
-                      )}
-                      <span className="dd-item-ref">{item.reference}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <GlassCard key={idx} deck={deck} id={idx} order={idx}>{head(cat)}</GlassCard>
         ))}
       </div>
+
+      <GlassFront deck={deck} label={front?.category} head={front && head(front)}>
+        {front && (() => { const cat = front; const idx = deck.sheet; return (<>
+        {cat.items.map((item, i) => (
+          <div key={i} className="dd-item">
+            <div className="dd-item-num">{i + 1}</div>
+            <div className="dd-item-content">
+              {(transliteration === 'english' || transliteration === 'both') && (
+                <p className="dd-item-english">{item.text}</p>
+              )}
+              {(transliteration === 'telugu' || transliteration === 'both') && (
+                <p className="dd-item-telugu">{item.telugu}</p>
+              )}
+              <span className="dd-item-ref">{item.reference}</span>
+            </div>
+          </div>
+        ))}
+        </>) })()}
+      </GlassFront>
     </div>
   )
 }

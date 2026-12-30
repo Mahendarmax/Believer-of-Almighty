@@ -1,0 +1,401 @@
+/* Glass cards over the Kaaba photo, shared by every section that is a list
+   of things to open (see GlassDeck.jsx).
+   The look and motion are adapted from "Vitra - Glass Pricing Section", a
+   free piece by Code and Chill (codeandchill.store): panes that tilt toward
+   the cursor with a glare, a turning light on the rim, a pill that fills on
+   hover and parts that rise in on their own delay. Rewritten here in plain
+   CSS for this app's teal and gold, with no extra libraries. */
+.app .vt-on.vt-on {
+  --vt-cream: #f6f5f2;
+  --vt-ink: #0d1716;
+  --vt-gold: #e0be5e;
+  --vt-emerald: #7fe0c4;
+  --vt-ease: cubic-bezier(.22, 1, .36, 1);
+  --vt-expo: cubic-bezier(.16, 1, .3, 1);
+  --vt-spring: cubic-bezier(.34, 1.56, .64, 1);
+  position: relative;
+  isolation: isolate;
+  color: rgba(246, 245, 242, .92);
+}
+
+/* backdrop: the photo stays put behind the page, under a dark teal shade */
+.vt-photo {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: #04100f url('/hero-kaaba-1280.jpg') 52% 50% / cover no-repeat;
+  animation: vt-fade 1.2s ease-out both;
+}
+.vt-shade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgba(3, 22, 21, .35), rgba(3, 22, 21, .78)),
+    linear-gradient(180deg, rgba(3, 22, 21, .7), rgba(3, 22, 21, .35) 45%, rgba(3, 22, 21, .7));
+}
+@keyframes vt-fade { from { opacity: 0; } }
+
+/* title bar: glass too */
+.app .vt-on.vt-on > header {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 60%), rgba(6, 26, 25, .55);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 22px;
+  padding: 16px 20px;
+  margin: 14px 0 22px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .35), 0 24px 50px -26px rgba(0, 0, 0, .8);
+  animation: vt-up .9s var(--vt-expo) .1s both;
+}
+.app .vt-on.vt-on > header h1 { color: var(--vt-cream); }
+.app .vt-on.vt-on > header h1 ~ span { color: rgba(246, 245, 242, .7); }
+.app .vt-on.vt-on > header > button { color: var(--vt-cream); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); border-radius: 50%; }
+
+/* grid of panes; an opened dua takes the whole row */
+.app .vt-on.vt-on { max-width: clamp(900px, 76vw, 1180px); }
+.app .vt-on.vt-on .vt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.app .vt-on.vt-on .vt-card.vt-card {
+  display: flex;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 26px;
+  overflow: visible;
+  padding: 0;
+  /* no fade on the card itself: an element that is being faded cuts the
+     glass off from the photo behind it, and the blur shows nothing */
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+/* a dua that is out in front leaves its place empty until it comes back */
+.app .vt-on.vt-on .vt-card.is-away { visibility: hidden; }
+
+/* intro: each pane lifts into place on its own delay (--vt-d) */
+.vt-lift { display: flex; flex: 1; min-width: 0; transform-origin: 50% 100%; animation: vt-lift 1.2s var(--vt-expo) var(--vt-d, 0s) both; }
+@keyframes vt-lift { from { transform: translateY(70px) scale(.97); } }
+@keyframes vt-up { from { transform: translateY(16px); opacity: 0; } }
+@keyframes vt-pop { from { transform: scale(.6); opacity: 0; } }
+@keyframes vt-draw { from { transform: scaleX(0); } }
+@keyframes vt-feat { from { transform: translateX(-16px); opacity: 0; } }
+
+/* the pane */
+.vt-pane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06) 34%, rgba(255, 255, 255, .02) 62%, rgba(255, 255, 255, .12)),
+    rgba(6, 26, 25, .5);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, .5), inset -1px -1px 0 rgba(255, 255, 255, .14),
+    inset 0 18px 40px -18px rgba(255, 255, 255, .2), inset 0 -30px 60px -30px rgba(255, 255, 255, .1),
+    0 30px 70px -28px rgba(0, 0, 0, .75);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .35);
+  overflow: hidden;
+  transition: border-color .5s var(--vt-ease);
+}
+/* the glass bends what is behind it (two selectors so this beats the app-wide "no live blur" rule) */
+.app .vt-on.vt-on .vt-pane.vt-pane {
+  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  backdrop-filter: blur(14px) saturate(160%) !important;
+}
+
+/* light turning round the 1px rim; it only turns while the pane is hovered or open */
+.vt-rim {
+  position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  overflow: hidden; pointer-events: none; opacity: .45; transition: opacity .7s var(--vt-ease);
+}
+.vt-rim i {
+  position: absolute; inset: -60%;
+  animation: vt-spin 10s linear infinite paused;
+  background: conic-gradient(from 0deg,
+    transparent 0 6%, var(--vt-gold) 11%, transparent 17%, transparent 30%, rgba(255, 255, 255, .95) 36%, transparent 42%,
+    transparent 55%, var(--vt-emerald) 61%, transparent 67%, transparent 80%, rgba(255, 255, 255, .7) 86%, transparent 92%);
+}
+.vt-card:hover .vt-rim { opacity: 1; }
+.vt-card:hover .vt-rim i { animation-play-state: running; }
+@keyframes vt-spin { to { transform: rotate(1turn); } }
+
+.vt-sheen {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 34% at 18% 0%, rgba(255, 255, 255, .3), transparent 70%),
+    radial-gradient(60% 22% at 90% 100%, rgba(255, 255, 255, .12), transparent 70%),
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .07) 46%, transparent 54%);
+}
+.vt-glare {
+  position: absolute; left: 0; top: 0; width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%;
+  pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 35%, transparent 62%);
+}
+
+/* pane head: category pill, title, arrow chip */
+.app .vt-on.vt-on .vt-head {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; padding: 26px 22px 24px 26px;
+  background: none; border: 0; text-align: left; color: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.app .vt-on.vt-on .dua-card-info { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+.app .vt-on.vt-on .dua-card-category.dua-card-category {
+  position: relative; overflow: hidden;
+  padding: 5px 11px; border-radius: 999px;
+  font-size: 11px; font-weight: 500; letter-spacing: .02em;
+  color: var(--vt-cream); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16);
+  animation: vt-pop .8s var(--vt-spring) calc(var(--vt-d, 0s) + .35s) both;
+}
+.app .vt-on.vt-on .dua-card-category.dua-card-category.cat-evil-eye {
+  color: var(--vt-gold); background: rgba(224, 190, 94, .1); border-color: rgba(224, 190, 94, .32);
+}
+.app .vt-on.vt-on .dua-card-title,
+.app .vt-on.vt-on .dua-card-title-telugu {
+  display: block; color: var(--vt-cream); font-size: 1.06rem; font-weight: 600; line-height: 1.35;
+}
+.app .vt-on.vt-on .dua-card-title + .dua-card-title-telugu { margin-top: 4px; font-size: .92rem; font-weight: 400; color: rgba(246, 245, 242, .78); }
+
+/* arrow chip: fills with cream on hover, the arrow swaps colour and turns when open */
+.vt-chip {
+  position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  transition: transform .5s var(--vt-spring);
+}
+.vt-chip::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .16); }
+.vt-chip::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: var(--vt-cream); transform: scale(0); transition: transform .5s var(--vt-spring); }
+.vt-head:hover .vt-chip::after { transform: none; }
+.app .vt-on.vt-on .vt-arrow { position: relative; z-index: 1; color: var(--vt-cream); transition: transform .55s var(--vt-ease), color .3s var(--vt-ease); }
+.app .vt-on.vt-on .vt-head:hover .vt-arrow { color: var(--vt-ink); }
+.app .vt-on.vt-on .vt-sheet-head:hover .vt-arrow { color: var(--vt-cream); }
+.vt-sheet-head:hover .vt-chip:not(:hover):not(:focus-visible)::after { transform: scale(0); }
+.vt-head:active .vt-chip { transform: scale(.9); }
+
+/* ----- the dua in front -----
+   Everything behind it blurs and dims; closing clears it again. */
+.vt-scrim {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(2, 14, 13, .55);
+  cursor: pointer;
+}
+.app .vt-on.vt-on .vt-scrim.vt-scrim {
+  -webkit-backdrop-filter: blur(14px) saturate(120%) !important;
+  backdrop-filter: blur(14px) saturate(120%) !important;
+}
+.vt-pane.vt-sheet {
+  position: fixed; z-index: 61;
+  flex: none;
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, .55), inset -1px -1px 0 rgba(255, 255, 255, .14),
+    inset 0 18px 40px -18px rgba(255, 255, 255, .22),
+    0 50px 120px -30px rgba(0, 0, 0, .9), 0 0 90px -20px rgba(224, 190, 94, .22);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06) 34%, rgba(255, 255, 255, .02) 62%, rgba(255, 255, 255, .12)),
+    rgba(6, 26, 25, .62);
+}
+.vt-sheet .vt-rim { opacity: 1; }
+.vt-sheet .vt-rim i { animation-play-state: running; }
+.app .vt-on.vt-on .vt-sheet-head { cursor: default; flex: none; }
+.vt-close { cursor: pointer; border: 0; padding: 0; background: none; color: inherit; }
+.vt-close:hover::after, .vt-close:focus-visible::after { transform: none; }
+.app .vt-on.vt-on .vt-close:hover .vt-arrow,
+.app .vt-on.vt-on .vt-close:focus-visible .vt-arrow { color: var(--vt-ink); transform: rotate(90deg); }
+.vt-close:focus-visible { outline: 2px solid var(--vt-cream); outline-offset: 3px; }
+.vt-sheet-scroll {
+  position: relative; z-index: 2;
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .3) transparent;
+}
+
+/* opened dua: a rule draws across, then each block slides in */
+.app .vt-on.vt-on .vt-body {
+  position: relative; z-index: 2;
+  padding: 0 26px 28px; background: none; border: 0;
+  display: grid; gap: 18px;
+}
+.app .vt-on.vt-on .vt-body::before {
+  content: ""; height: 1px; margin-bottom: 6px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1));
+  transform-origin: 0 50%; animation: vt-draw 1s var(--vt-expo) both;
+}
+.app .vt-on.vt-on .vt-body > * { margin: 0; animation: vt-feat .8s var(--vt-expo) both; }
+.app .vt-on.vt-on .vt-body > :nth-child(1) { animation-delay: .06s; }
+.app .vt-on.vt-on .vt-body > :nth-child(2) { animation-delay: .12s; }
+.app .vt-on.vt-on .vt-body > :nth-child(3) { animation-delay: .18s; }
+.app .vt-on.vt-on .vt-body > :nth-child(4) { animation-delay: .24s; }
+.app .vt-on.vt-on .vt-body > :nth-child(n+5) { animation-delay: .3s; }
+.app .vt-on.vt-on .dua-arabic { color: var(--vt-cream); text-shadow: none; }
+.app .vt-on.vt-on .dua-label { color: var(--vt-gold); }
+.app .vt-on.vt-on :is(.dua-roman, .dua-telugu-translit, .dua-english, .dua-telugu) { color: rgba(246, 245, 242, .92); }
+.app .vt-on.vt-on .dua-reference {
+  justify-self: start; padding: 5px 11px; border-radius: 999px; font-size: 11px;
+  color: rgba(246, 245, 242, .8); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12);
+}
+
+@media (max-width: 640px) {
+  .app .vt-on.vt-on .vt-grid { gap: 14px; }
+  .app .vt-on.vt-on .vt-head { padding: 22px 18px 20px 20px; }
+  .app .vt-on.vt-on .vt-body { padding: 0 20px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-on *, .vt-on *::before, .vt-on *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+@media (prefers-contrast: more) {
+  .vt-pane { border-color: rgba(255, 255, 255, .5); background: rgba(6, 20, 19, .9); }
+}
+
+/* ----- every glass section -----
+   The page sits on the dark photo, so the app's own colour names are pointed
+   at light-on-glass values here; each section's existing styles then follow
+   without being rewritten. */
+.app .vt-on.vt-on {
+  --text-primary: #f6f5f2;
+  --text-secondary: rgba(246, 245, 242, .86);
+  --text-muted: rgba(246, 245, 242, .68);
+  --accent: #e0be5e;
+  --accent-line: rgba(224, 190, 94, .4);
+  --surface: rgba(255, 255, 255, .06);
+  --bg-primary: rgba(255, 255, 255, .06);
+  --bg-card: rgba(255, 255, 255, .1);
+  --glass-bg-strong: rgba(255, 255, 255, .1);
+  --border: rgba(255, 255, 255, .12);
+  --border-strong: rgba(255, 255, 255, .18);
+  --shadow-card: none;
+}
+
+/* card heading: the section's own heading parts, stacked, with the arrow chip beside them */
+.vt-head-main { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+.app .vt-on.vt-on .vt-head-main > * { min-width: 0; max-width: 100%; text-align: left; }
+.app .vt-on.vt-on .vt-head-main :is([class$="-right"]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.app .vt-on.vt-on .vt-head-main :is([class$="-right"]) > span {
+  padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 500; line-height: 1.3;
+  color: var(--vt-cream); background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16);
+}
+/* numbered badges, in a card heading or inside an opened card */
+.app .vt-on.vt-on :is(.vt-head-main, .vt-body) :is([class$="-num"]) {
+  color: var(--vt-gold); background: rgba(224, 190, 94, .12); border: 1px solid rgba(224, 190, 94, .32); box-shadow: none;
+}
+
+/* things inside an opened card: each entry is a quiet tile on the glass */
+.app .vt-on.vt-on .vt-body > :is(.namaz-verse, .dd-item, .adhkar-item, .isa-verse, .seerah-event) {
+  padding: 18px; border-radius: 18px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); box-shadow: none;
+}
+.app .vt-on.vt-on .vt-body :is(p, blockquote) { color: rgba(246, 245, 242, .92); }
+.app .vt-on.vt-on .vt-body :is([class*="arabic"]) { color: var(--vt-cream); text-shadow: none; }
+.app .vt-on.vt-on .vt-body :is([class$="-ref"], [class$="-label"], [class$="-tag"]) { color: var(--vt-gold); background: none; }
+.app .vt-on.vt-on .vt-body button { color: var(--vt-cream); }
+
+/* panels on the page that are not cards (introductions, footers, search) */
+.app .vt-on.vt-on .vt-panel {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .55);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 22px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .3), 0 24px 50px -26px rgba(0, 0, 0, .8);
+  color: rgba(246, 245, 242, .92);
+}
+.app .vt-on.vt-on .vt-panel :is(p, blockquote, cite, span, h2) { color: inherit; }
+
+/* long grids (the 99 names): light tiles, no live blur */
+.app .vt-on.vt-on .vt-pane.vt-pane.vt-lite {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .72);
+  border-radius: 20px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .3), 0 18px 40px -26px rgba(0, 0, 0, .8);
+}
+.app .vt-on.vt-on .vt-tile.vt-tile { border-radius: 20px; }
+.app .vt-on.vt-on .vt-tile .vt-head { padding: 18px 12px 16px; height: 100%; }
+.app .vt-on.vt-on .vt-tile .vt-head-main { align-items: center; gap: 4px; }
+.app .vt-on.vt-on .vt-tile .vt-head-main > * { text-align: center; margin: 0; }
+.vt-tile:hover .vt-pane { border-color: rgba(224, 190, 94, .5); }
+
+/* heading text is cream on every card, whatever the section's own colours were */
+.app .vt-on.vt-on .vt-head-main :is(span, p, h3) { color: var(--vt-cream); opacity: 1; }
+.app .vt-on.vt-on .vt-head-main :is([class$="-telugu"], [class$="-arabic"], [class$="-note"], [class$="-period"], [class$="-era-en"], [class$="-english"]) { color: rgba(246, 245, 242, .74); }
+.app .vt-on.vt-on .vt-head-main :is([class$="-num"]) { color: var(--vt-gold); }
+.app .vt-on.vt-on .vt-panel.vt-panel {
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+}
+
+/* the 99 names */
+.app .vt-on.vt-on .asma-grid { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
+.app .vt-on.vt-on .vt-tile :is([class$="-arabic"]) { color: var(--vt-gold); }
+.app .vt-on.vt-on .asma-front-head p { margin: 0; padding: 0; border: 0; text-align: left; line-height: 1.5; }
+.app .vt-on.vt-on .asma-front-head .asma-detail-arabic { color: var(--vt-gold); margin-bottom: 6px; }
+.app .vt-on.vt-on .vt-body :is(.asma-detail-english, .asma-detail-telugu-name, .asma-detail-reason) { text-align: left; }
+.app .vt-on.vt-on .vt-body .asma-detail-reason-section { border-top-color: rgba(255, 255, 255, .14); }
+
+/* ----- pages with nothing to open in place (surah list, favourites, hadith) -----
+   Same photo, title bar and glass, but the cards are light tiles with no live
+   blur: there can be more than a hundred of them on screen. */
+.app .vt-on.vt-on {
+  --glass-bg: rgba(255, 255, 255, .06);
+  --text-arabic: #f6f5f2;
+  --accent-rgb: 224, 190, 94;
+  --emerald: #7fe0c4;
+  --emerald-rgb: 127, 224, 196;
+}
+html .app .vt-on.vt-on :is(.surah-card, .fav-card.fav-card),
+html .app .vt-on.vt-on.hadith-page .adhkar-card {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .72);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 20px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .3), 0 18px 40px -26px rgba(0, 0, 0, .8);
+  color: var(--vt-cream);
+}
+.app .vt-on.vt-on :is(.surah-card, .fav-card):hover { border-color: rgba(224, 190, 94, .5); }
+.app .vt-on.vt-on :is(.surah-grid, .fav-list),
+.app .vt-on.vt-on.hadith-page .adhkar-page-list { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
+.app .vt-on.vt-on.hadith-page .adhkar-item { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); }
+.app .vt-on.vt-on :is(input, select) { color: var(--vt-cream); background-color: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
+.app .vt-on.vt-on :is(input)::placeholder { color: rgba(246, 245, 242, .6); }
+.app .vt-on.vt-on option { color: #0d1716; background: #fff; }
+.app .vt-on.vt-on :is(.sl-navigator, .tool-panel).vt-panel { margin-bottom: 18px; }
+
+/* ----- the Quran reader (verse pages) ----- */
+.app .vt-on.vt-on {
+  --bg-surface: rgba(255, 255, 255, .07);
+  --bg-card-hover: rgba(255, 255, 255, .14);
+  --word-hi: rgba(224, 190, 94, .32);
+  --word-hi-strong: rgba(224, 190, 94, .5);
+}
+html .app .vt-on.vt-on .verse-card,
+html .app .vt-on.vt-on :is(.vv-bismillah, .vv-nav, .vv-bottom-nav) {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .72);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 20px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .3), 0 18px 40px -26px rgba(0, 0, 0, .8);
+  color: var(--vt-cream);
+}
+html .app .vt-on.vt-on :is(.vv-nav, .vv-bottom-nav) { padding: 10px 12px; }
+html .app .vt-on.vt-on .verse-card.vv-verse-active { border-color: rgba(224, 190, 94, .7); }
+.app .vt-on.vt-on .vv-verses { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
+/* pop-ups over the page need a solid base to stay readable on the photo */
+.app .vt-on.vt-on :is(.vv-reciter-dropdown, .vv-play-controls) { background: rgba(6, 26, 25, .94); border-color: rgba(255, 255, 255, .2); }
+.app .vt-on.vt-on:is(.vv-loading, .vv-error) { color: var(--vt-cream); }
+
+/* Glass tiles stay exactly as they are under the cursor. (The app's older
+   "no light under the cursor" rule resets a hovered card to the plain
+   surface colour, which on these pages is almost clear glass.) */
+html .app .vt-on.vt-on :is(.surah-card, .fav-card, .verse-card):hover {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .72) !important;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .3), 0 18px 40px -26px rgba(0, 0, 0, .8) !important;
+}
+html .app .vt-on.vt-on .verse-card:not(.vv-verse-active):hover { border-color: rgba(255, 255, 255, .2); }
+html .app .vt-on.vt-on .verse-card:hover .vc-number { background: rgba(224, 190, 94, .12); }

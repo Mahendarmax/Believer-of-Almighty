@@ -9,6 +9,7 @@ import { romanToRecited, romanToRecitedTokens, splitWordTokens } from '../utils/
 import { fetchVerseTimings, activeWordAt, hasWordTimings } from '../utils/verseTimings'
 import AudioPlayer from '../components/AudioPlayer'
 import './VerseView.css'
+import { GlassBackdrop } from '../components/GlassDeck'
 
 // ===================== Canvas verse-image renderer =====================
 // Generates a clean HD PNG of a single verse from the raw text data — no DOM
@@ -968,7 +969,8 @@ function VerseView() {
 
   if (loading && surah) {
     return (
-      <div className="vv-loading">
+      <div className="vv-loading vt-on">
+        <GlassBackdrop />
         <div className="vv-spinner" />
         <p>{transliteration === 'telugu' ? 'ఆయతులు లోడ్ అవుతున్నాయి...' : 'Loading verses...'}</p>
       </div>
@@ -977,7 +979,8 @@ function VerseView() {
 
   if (error || !surah) {
     return (
-      <div className="vv-error">
+      <div className="vv-error vt-on">
+        <GlassBackdrop />
         {/* A surah number that does not exist is not a connection problem */}
         <p>
           {!surah
@@ -993,7 +996,8 @@ function VerseView() {
   }
 
   return (
-    <div className="verse-view">
+    <div className="verse-view vt-on">
+      <GlassBackdrop />
       {/* Fixed header */}
       <header className="vv-header">
         <button className="vv-back" onClick={handleBack} aria-label="Back">

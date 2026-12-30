@@ -4,6 +4,7 @@ import { goBack } from '../utils/goBack'
 import { surahs } from '../data/quranData'
 import { useSettings } from '../context/SettingsContext'
 import './SurahList.css'
+import { GlassBackdrop } from '../components/GlassDeck'
 
 // Memoized surah card — prevents re-rendering unchanged cards during search
 const SurahCard = memo(({ surah, onClick, transliteration }) => (
@@ -60,7 +61,8 @@ function SurahList() {
   }, [navSurah, navVerse, navigate])
 
   return (
-    <div className="surah-list-page">
+    <div className="surah-list-page vt-on">
+      <GlassBackdrop />
       {/* Header */}
       <header className="sl-header">
         <button className="sl-back" onClick={handleBack} aria-label="Back">
@@ -75,7 +77,7 @@ function SurahList() {
       </header>
 
       {/* Navigate to Surah & Verse */}
-      <div className="sl-navigator">
+      <div className="sl-navigator vt-panel">
         <h3 className="sl-nav-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="16" height="16">
             <path d="M5 12h14M12 5l7 7-7 7"/>

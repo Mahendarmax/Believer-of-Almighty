@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { goBack } from '../utils/goBack'
 import { useSettings } from '../context/SettingsContext'
 import './Favorites.css'
+import { GlassBackdrop } from '../components/GlassDeck'
 
 function Favorites() {
   const navigate = useNavigate()
@@ -41,7 +42,8 @@ function Favorites() {
   const sortedFavorites = useMemo(() => [...favorites].sort((a, b) => b.timestamp - a.timestamp), [favorites])
 
   return (
-    <div className="favorites-page">
+    <div className="favorites-page vt-on">
+      <GlassBackdrop />
       <header className="fav-header">
         <button className="fav-back" onClick={handleBack} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22">
@@ -55,7 +57,7 @@ function Favorites() {
       </header>
 
       {sortedFavorites.length === 0 ? (
-        <div className="fav-empty">
+        <div className="fav-empty vt-panel">
           <div className="fav-empty-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="48" height="48">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>

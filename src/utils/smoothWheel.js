@@ -15,7 +15,7 @@
 // The page follows the wheel on a critically damped spring: it picks up speed
 // gently, never overshoots and settles softly. The spring maths follows the
 // frame animator in oil-motion by oil-oil (MIT licence).
-const SMOOTH_TIME = 0.13 // seconds; how quickly the page catches up with the wheel
+const SMOOTH_TIME = 0.2 // seconds; a long, soft glide after each wheel notch
 
 function scrollsItself(node) {
   for (let el = node; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {

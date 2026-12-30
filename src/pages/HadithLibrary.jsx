@@ -5,6 +5,7 @@ import { useSettings } from '../context/SettingsContext'
 import { hadithOfTheDay } from '../data/hadith'
 import './Adhkar.css'
 import './Guide.css'
+import { GlassBackdrop } from '../components/GlassDeck'
 
 // 1,000 hadith from Sahih al-Bukhari and Sahih Muslim. The data
 // (data/hadithSahih.json) is loaded only when this page opens:
@@ -63,7 +64,8 @@ function HadithLibrary() {
   ]
 
   return (
-    <div className="adhkar-page guide-page hadith-page">
+    <div className="adhkar-page guide-page hadith-page vt-on">
+      <GlassBackdrop />
       <header className="adhkar-page-header">
         <button className="adhkar-page-back" onClick={handleBack} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22">
@@ -76,7 +78,7 @@ function HadithLibrary() {
         </div>
       </header>
 
-      <section className="tool-panel">
+      <section className="tool-panel vt-panel">
         <h2 className="tool-h2">{te ? 'నేటి హదీసు' : 'Hadith of the day'}</h2>
         <p className="adhkar-item-arabic" dir="rtl" lang="ar">{today.arabic}</p>
         {showEnglish && <p className="adhkar-item-english">{today.english}</p>}
@@ -84,7 +86,7 @@ function HadithLibrary() {
         <span className="adhkar-item-ref">{today.reference}</span>
       </section>
 
-      <section className="tool-panel">
+      <section className="tool-panel vt-panel">
         <h2 className="tool-h2">
           {data ? `${data.items.length.toLocaleString('en-IN')} ` : ''}{te ? 'సహీహ్ హదీసులు' : 'Sahih hadith'}
         </h2>
