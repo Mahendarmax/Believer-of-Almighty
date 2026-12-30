@@ -1915,3 +1915,33 @@
 /* words that sit straight on the clear glass carry a soft shadow so they stay readable over the photo */
 :root .app > .home.home.hm-vt :is(.hm-ledger-title, .hm-h2, .hm-facts, .hm-hadith-label, .hm-hadith-text, .hm-hadith-ref) { text-shadow: 0 1px 3px rgba(0, 0, 0, .7), 0 1px 14px rgba(0, 0, 0, .6); }
 :root .app > .home.home.hm-vt :is(.hm-facts, .hm-hadith-ref) { color: rgba(246, 245, 242, .9); }
+
+/* "Continue reading" is the same glass tile as the option boxes inside the
+   groups: dark glass, bright rim, gold dot and a gold ring round the arrow. */
+:root .app > .home.home.hm-vt .hm-read .hm-continue {
+  min-height: 76px;
+  padding: 12px 14px 12px 18px;
+  gap: 14px;
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .6);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .28), 0 18px 40px -26px rgba(0, 0, 0, .8);
+  transition: transform 420ms var(--hm-spring), border-color 160ms var(--hm-ease);
+}
+:root .app > .home.home.hm-vt .hm-read .hm-continue-label { font-size: 0.8125rem; color: rgba(246, 245, 242, .74); text-shadow: none; }
+:root .app > .home.home.hm-vt .hm-read .hm-continue-where { font-size: 1rem; font-weight: 600; color: #f6f5f2; text-shadow: none; }
+:root .app > .home.home.hm-vt .hm-read .hm-continue-dot { background: #e0be5e; }
+:root .app > .home.home.hm-vt .hm-read .hm-continue > .hm-icon {
+  box-sizing: content-box; width: 14px; height: 14px; padding: 6px;
+  border-radius: 50%; border: 1.5px solid #e0be5e; color: #e0be5e;
+  transition: background-color 160ms var(--hm-ease), color 160ms var(--hm-ease), transform 320ms var(--hm-spring);
+}
+:root .app > .home.home.hm-vt .hm-read .hm-continue:active { transform: scale(0.965); transition-duration: 90ms, 160ms; }
+@media (hover: hover) {
+  :root .app > .home.home.hm-vt .hm-read .hm-continue:hover {
+    background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .6);
+    border-color: rgba(224, 190, 94, .6);
+    transform: translateY(-3px);
+  }
+  :root .app > .home.home.hm-vt .hm-read .hm-continue:hover > .hm-icon { background: #e0be5e; color: #10302e; transform: translateX(2px); }
+}

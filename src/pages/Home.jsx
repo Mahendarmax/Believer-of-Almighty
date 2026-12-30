@@ -155,7 +155,7 @@ function Sheet({ open, onClose, label, variant = 'center', children }) {
    Three views that drill into each other: menu, settings, reciter.
    ------------------------------------------------------------------ */
 const MenuBody = memo(function MenuBody({ favCount, te, onGo, onSupport, view, setView }) {
-  const { transliteration, setTransliteration, reciter, setReciter, theme, setTheme } = useSettings()
+  const { transliteration, setTransliteration, reciter, setReciter } = useSettings()
   const [leaving, setLeaving] = useState(false)
   const [filter, setFilter] = useState('')
   const pillRef = useRef(null)
@@ -248,20 +248,6 @@ const MenuBody = memo(function MenuBody({ favCount, te, onGo, onSupport, view, s
             <Icon name="reciter" />
             <span className="hm-row-text">{reciterName}</span>
             <span className="hm-row-chev"><Icon name="chevron" size={16} /></span>
-          </button>
-
-          <p className="hm-menu-label rise" style={next()}>{te ? 'రూపం' : 'Appearance'}</p>
-          <button
-            type="button"
-            className="hm-row hm-row-plain rise"
-            style={next()}
-            role="switch"
-            aria-checked={theme === 'dark'}
-            onClick={() => setTheme(theme === 'dark' ? 'normal' : 'dark')}
-          >
-            <Icon name="duas" />
-            <span className="hm-row-text">{te ? 'డార్క్ మోడ్' : 'Dark mode'}</span>
-            <span className="hm-switch" aria-hidden="true"><span className="hm-switch-knob" /></span>
           </button>
         </div>
       )}

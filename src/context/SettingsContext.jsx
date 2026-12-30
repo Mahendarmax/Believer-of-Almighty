@@ -29,7 +29,9 @@ export const SettingsProvider = ({ children }) => {
   const [favorites, setFavorites] = useState(() => loadSetting('favorites', []))
   const [transliteration, setTransliteration] = useState(() => loadSetting('transliteration', 'telugu'))
   const [reciter, setReciter] = useState(() => loadSetting('reciter', 'ar.yasserdussary'))
-  const [theme, setTheme] = useState(() => loadSetting('theme', 'normal'))
+  // The dark mode switch is gone from the menu, so a device that had dark
+  // mode saved goes back to the normal look instead of being stuck in it.
+  const [theme, setTheme] = useState('normal')
   const [bgImage, setBgImage] = useState(() => loadSetting('bgImage', 'first-theme'))
 
   // Debounced localStorage writes — batch rapid changes (e.g. font size)
