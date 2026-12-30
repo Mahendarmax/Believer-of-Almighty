@@ -1828,3 +1828,70 @@
 .home .glass.glass, .hm-scrim .glass.glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .home .hm-side.glass.glass { background-color: rgba(12, 46, 44, 0.95); }
 [data-theme="dark"] .home .hm-side.glass.glass { background-color: rgba(6, 22, 22, 0.95); }
+
+/* ===================================================================
+   GLASS OVER THE KAABA — the same design as the section pages
+   (components/Glass.css): the photo stays put behind the page under a
+   dark teal shade, panels are dark glass, text is cream, accents gold.
+   =================================================================== */
+:root .app > .home.home.hm-vt::before {
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgba(3, 22, 21, .35), rgba(3, 22, 21, .78)),
+    linear-gradient(180deg, rgba(3, 22, 21, .7), rgba(3, 22, 21, .35) 45%, rgba(3, 22, 21, .7)),
+    #04100f url('/hero-kaaba-1280.jpg') 52% 50% / cover no-repeat;
+}
+/* panels: Read, Hadith of the day and each group */
+:root .app > .home.home.hm-vt :is(.hm-read.glass, .hm-ledger.glass) {
+  --text-primary: #f6f5f2;
+  --text-secondary: rgba(246, 245, 242, .86);
+  --text-muted: rgba(246, 245, 242, .7);
+  --accent: #e0be5e;
+  --accent-rgb: 224, 190, 94;
+  --border: rgba(255, 255, 255, .12);
+  --border-strong: rgba(255, 255, 255, .2);
+  color: #f6f5f2;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 60%), rgba(6, 26, 25, .55);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .35), 0 24px 50px -26px rgba(0, 0, 0, .8);
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+}
+:root .app > .home.home.hm-vt :is(.hm-h2, .hm-ledger-title, .hm-hadith-text) { color: #f6f5f2; }
+:root .app > .home.home.hm-vt :is(.hm-facts, .hm-hadith-ref) { color: rgba(246, 245, 242, .74); }
+:root .app > .home.home.hm-vt .hm-hadith-label { color: #e0be5e; }
+/* the option boxes inside the groups: light glass tiles, no live blur */
+:root .app > .home.home.hm-vt .hm-line.glass {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .6);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .28), 0 18px 40px -26px rgba(0, 0, 0, .8);
+}
+@media (hover: hover) {
+  :root .app > .home.home.hm-vt .hm-line.glass:hover {
+    background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 60%), rgba(6, 26, 25, .6);
+    border-color: rgba(224, 190, 94, .6);
+  }
+}
+/* buttons on the Read panel */
+:root .app > .home.home.hm-vt .hm-read .hm-btn-primary { background: #e6c35f; color: #10302e; border-color: transparent; }
+:root .app > .home.home.hm-vt .hm-read .hm-btn-primary .hm-icon { color: #10302e; }
+:root .app > .home.home.hm-vt .hm-read .hm-continue { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18); }
+@media (hover: hover) {
+  :root .app > .home.home.hm-vt .hm-read .hm-btn-primary:hover { background: #f0d27a; }
+  :root .app > .home.home.hm-vt .hm-read .hm-continue:hover { background: rgba(255, 255, 255, .14); }
+}
+/* search bar: dark glass; the list that drops from it keeps its own light look */
+:root .app > .home.home.hm-vt .hm-search-bar {
+  --text-primary: #f6f5f2;
+  --text-secondary: rgba(246, 245, 242, .86);
+  --text-muted: rgba(246, 245, 242, .66);
+  color: #f6f5f2;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .05) 60%), rgba(6, 26, 25, .62);
+  border: 1px solid rgba(255, 255, 255, .24);
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, .35), 0 24px 50px -26px rgba(0, 0, 0, .8);
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+}
+:root .app > .home.home.hm-vt .hm-search-bar :is(input, .hm-icon, .hm-icon-btn) { color: #f6f5f2; }
+:root .app > .home.home.hm-vt .hm-search-bar input::placeholder { color: rgba(246, 245, 242, .66); }
+:root .app > .home.home.hm-vt .hm-quote { color: #f6f5f2; }
+:root .app > .home.home.hm-vt .hm-quote-ref { color: rgba(246, 245, 242, .7); }

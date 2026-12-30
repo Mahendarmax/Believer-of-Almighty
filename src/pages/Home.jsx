@@ -690,7 +690,7 @@ const Home = React.memo(function Home() {
   )
 
   return (
-    <div className="home">
+    <div className="home hm-vt">
       {/* Water lens: bends what is behind the small floating panes (Chromium only) */}
       <svg className="hm-defs" aria-hidden="true" focusable="false">
         <filter id="hm-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
