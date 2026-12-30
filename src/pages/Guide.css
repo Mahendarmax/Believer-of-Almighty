@@ -1,0 +1,148 @@
+/* Guide pages (rewards, hadith) and the tool page (reading tracker). They sit on the Adhkar page's layout. */
+.guide-item-id { display: inline-flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.guide-item-title { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); line-height: 1.35; }
+.guide-page .adhkar-item-header { gap: 0.6rem; align-items: flex-start; }
+.guide-page .adhkar-item-repeat { white-space: nowrap; flex-shrink: 0; }
+.guide-page .adhkar-item-english { font-style: normal; }
+.guide-item-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+.guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.guide-link:active { transform: scale(0.97); }
+
+/* ---- Tool pages ---- */
+.tool-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 16px);
+  background: var(--bg-card);
+  padding: 1.1rem;
+}
+.tool-panel + .tool-panel { margin-top: 0.75rem; }
+.tool-h2 { margin: 0 0 0.6rem; font-size: 1.05rem; font-weight: 600; color: var(--text-primary); }
+.tool-muted { margin: 0; font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); }
+.tool-big { margin: 0; font-size: 1.6rem; font-weight: 600; line-height: 1.25; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+.tool-row + .tool-row { border-top: 1px solid var(--border); border-top-left-radius: 0; border-top-right-radius: 0; }
+.tool-row-name { font-weight: 600; color: var(--text-primary); }
+.tool-row-sub { display: block; font-size: 0.78rem; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
+.tool-row-value { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.tool-row.is-next { background: rgba(var(--accent-rgb), 0.12); border-top-color: transparent; border-radius: var(--radius-sm); }
+.tool-row.is-next + .tool-row { border-top-color: transparent; }
+.tool-row.is-next .tool-row-value, .tool-row.is-next .tool-row-name { color: var(--accent); }
+
+.tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.8rem; }
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tool-btn.is-on, .tool-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tool-btn:active { transform: scale(0.97); }
+.tool-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Progress bar */
+.tool-bar { height: 10px; border-radius: 999px; background: rgba(var(--accent-rgb), 0.15); overflow: hidden; margin: 0.6rem 0 0.4rem; }
+.tool-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
+
+/* Khatm checklist */
+.khatm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 0.8rem; }
+.khatm-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.khatm-item.is-done { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.12); }
+.khatm-box {
+  flex-shrink: 0;
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 2px solid rgba(var(--accent-rgb), 0.5);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--on-accent);
+}
+.khatm-item.is-done .khatm-box { background: var(--accent); border-color: var(--accent); }
+.khatm-text { display: flex; flex-direction: column; min-width: 0; }
+.khatm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.khatm-count { font-size: 0.72rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* Today's count and the week */
+.tool-of { font-size: 1rem; font-weight: 500; color: var(--text-muted); }
+.week-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.week-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.week-dot {
+  width: 34px; height: 34px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--accent-rgb), 0.3);
+  font-size: 0.78rem; font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.week-day.is-met .week-dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.week-day.is-today .week-dot { border-color: var(--accent); }
+.week-name { font-size: 0.7rem; color: var(--text-muted); }
+.week-day.is-today .week-name { color: var(--text-primary); font-weight: 600; }
+
+/* Hadith library: search, topic and the list */
+.hl-label { display: block; margin: 0.7rem 0 0.3rem; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.hl-label:first-of-type { margin-top: 0; }
+.hl-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1rem;
+}
+.hl-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hl-count { margin-top: 0.7rem; font-variant-numeric: tabular-nums; }
+.hl-more { display: flex; width: 100%; margin-top: 0.75rem; }
+.hl-note { margin: 1rem 0.25rem 0; font-size: 0.78rem; }

@@ -30,8 +30,8 @@ function Adhkar() {
           </svg>
         </button>
         <div className="adhkar-page-title-group">
-          <h1 className="adhkar-page-title">{transliteration === 'telugu' ? 'ఉదయ సాయంత్ర అధ్కార్' : 'Morning & Evening Adhkar'}</h1>
-          <span className="adhkar-page-subtitle">أذكار الصباح والمساء {transliteration !== 'telugu' && '— Daily Remembrance'}</span>
+          <h1 className="adhkar-page-title">{transliteration === 'telugu' ? 'రోజువారీ అధ్కార్' : 'Daily Adhkar'}</h1>
+          <span className="adhkar-page-subtitle">الأذكار اليومية {transliteration !== 'telugu' && '— Daily Remembrance'}</span>
         </div>
       </header>
 

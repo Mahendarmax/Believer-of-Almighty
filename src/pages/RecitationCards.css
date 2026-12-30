@@ -14,7 +14,7 @@
   align-items: center;
   gap: 8px;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 4px;
 }
@@ -82,7 +82,7 @@
   background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.15) 0%, rgba(var(--accent-rgb), 0.05) 100%);
   border-radius: 8px;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
   flex-shrink: 0;
 }
@@ -156,7 +156,7 @@
   font-size: 0.95rem;
   color: var(--text-primary);
   margin: 0 0 6px;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.75;
 }
 
@@ -173,7 +173,7 @@
   color: var(--text-secondary);
   margin: 0 0 6px;
   line-height: 1.75;
-  font-style: italic;
+  font-style: normal;
 }
 
 .namaz-verse-telugu {
@@ -202,7 +202,6 @@
 
 .namaz-goto-btn:hover {
   background: rgba(var(--accent-rgb), 0.18);
-  transform: translateY(-1px);
 }
 
 /* ===== DUAS ===== */
@@ -218,7 +217,7 @@
   align-items: center;
   gap: 8px;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 4px;
 }
@@ -295,7 +294,6 @@
 
 .dua-evil-eye.expanded {
   border-color: var(--accent);
-  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.08);
 }
 
 .dua-evil-eye .dua-card-header:hover {
@@ -356,16 +354,16 @@
 .dua-label {
   display: block;
   font-size: 0.66rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-dim);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   margin-bottom: 8px;
 }
 
 .dua-roman {
   font-size: 0.95rem;
   color: var(--text-primary);
-  font-style: italic;
+  font-style: normal;
   line-height: 1.75;
 }
 
@@ -380,7 +378,7 @@
   font-size: 0.95rem;
   color: var(--text-secondary);
   line-height: 1.75;
-  font-style: italic;
+  font-style: normal;
 }
 
 .dua-telugu {

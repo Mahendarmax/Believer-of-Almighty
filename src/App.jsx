@@ -1,8 +1,9 @@
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useCallback } from 'react'
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { SettingsProvider } from './context/SettingsContext'
 import ErrorBoundary from './components/ErrorBoundary'
-import { takeViaTransition } from './utils/openPage'
+import { startSmoothWheel } from './utils/smoothWheel'
 import './App.css'
 
 // Lazy-load route components for code splitting
@@ -18,6 +19,8 @@ const TasbihCounter = lazy(() => import('./pages/TasbihCounter'))
 const Adhkar = lazy(() => import('./pages/Adhkar'))
 const Ruqyah = lazy(() => import('./pages/Ruqyah'))
 const MakkahLive = lazy(() => import('./pages/MakkahLive'))
+const ReadingTracker = lazy(() => import('./pages/ReadingTracker'))
+const Hadith = lazy(() => import('./pages/HadithLibrary'))
 const ProphetIsa = lazy(() => import('./pages/ProphetIsa'))
 const ProphetMuhammad = lazy(() => import('./pages/ProphetMuhammad'))
 
@@ -25,7 +28,7 @@ const ProphetMuhammad = lazy(() => import('./pages/ProphetMuhammad'))
 // lazy-loaded route transitions. Spinner fades in only after 200ms so cached
 // chunks (which mount instantly) don't briefly show the loader.
 const PageLoader = () => (
-  <div style={{
+  <div data-loading="" style={{
     display: 'flex', flexDirection: 'column', alignItems: 'center',
     justifyContent: 'center', minHeight: '60vh', gap: '12px',
     animation: 'pageLoaderFadeIn 0.2s ease-out 0.2s both'
@@ -38,19 +41,61 @@ const PageLoader = () => (
   </div>
 )
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  // useLayoutEffect fires synchronously BEFORE the browser paints, so the new
-  // page is never briefly visible at the old scroll position (no scroll-flash).
+// View transitions: the browser takes a picture of the page being left and
+// moves it on the GPU together with the page being opened, so the two overlap
+// and the screen is never empty in between. Marked once on <html> so the
+// styles know which path is in use.
+const CAN_VT = typeof document !== 'undefined' && typeof document.startViewTransition === 'function'
+if (CAN_VT) document.documentElement.dataset.vt = '1'
+
+// One motion for every navigation. `shown` is the address whose page is on
+// screen; it follows the real address through a view transition. `data-nav`
+// tells the styles whether a page is being opened (PUSH) or closed (POP).
+function usePageMotion() {
+  const location = useLocation()
   const navType = useNavigationType()
+  const [shown, setShown] = useState(location)
+
+  useEffect(() => {
+    // (the key alone is not enough: an address typed or restored by the
+    // browser arrives with the same default key)
+    const same = (x, y) => x.key === y.key && x.pathname === y.pathname && x.search === y.search
+    if (same(location, shown)) return
+    const root = document.documentElement
+    root.dataset.nav = navType
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!CAN_VT || still || location.pathname === shown.pathname) {
+      setShown(location)
+      return
+    }
+    try {
+      document.startViewTransition(
+        () =>
+          new Promise((resolve) => {
+            flushSync(() => setShown(location))
+            // Hold the picture of the old page until the new one is really
+            // there (its code and first data), but never for long. Timers,
+            // not frames: the browser pauses frames while this is pending.
+            const started = Date.now()
+            const wait = () => {
+              const loading = document.querySelector('.app > [data-loading], .app > .vv-loading')
+              if (!loading || Date.now() - started > 240) resolve()
+              else setTimeout(wait, 12)
+            }
+            setTimeout(wait, 0)
+          })
+      )
+    } catch {
+      setShown(location)
+    }
+  }, [location, navType, shown])
+
+  // Runs before paint, so the new page is never seen at the old scroll position
   useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-    // Lets the page-opening motion tell "opening" from "going back".
-    document.documentElement.dataset.nav = navType
-    // 'vt' when the page was opened with the reveal in utils/openPage.js
-    document.documentElement.dataset.via = takeViaTransition() ? 'vt' : 'plain'
-  }, [pathname, navType])
-  return null
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [shown.pathname])
+
+  return shown
 }
 
 // Mobile back button: navigate within app instead of closing
@@ -96,6 +141,7 @@ function PreloadPages() {
       import('./pages/TasbihCounter'); import('./pages/Adhkar'); import('./pages/ProphetIsa')
       import('./pages/ProphetMuhammad'); import('./pages/Home'); import('./pages/Ruqyah')
       import('./pages/MakkahLive')
+      import('./pages/ReadingTracker')
     }
     const idle = window.requestIdleCallback
     const id = idle ? idle(run, { timeout: 4000 }) : setTimeout(run, 1500)
@@ -104,17 +150,16 @@ function PreloadPages() {
   return null
 }
 
-function App() {
+function Pages() {
+  const shown = usePageMotion()
+  useEffect(() => startSmoothWheel(), [])
   return (
-    <ErrorBoundary>
-      <SettingsProvider>
-        <HashRouter>
-          <ScrollToTop />
+    <>
           <BackButtonHandler />
           <PreloadPages />
           <div className="app">
             <Suspense fallback={<PageLoader />}>
-              <Routes>
+              <Routes location={shown}>
                 <Route path="/" element={<Home />} />
                 <Route path="/surahs" element={<SurahList />} />
                 <Route path="/surah/:number" element={<VerseView />} />
@@ -126,6 +171,11 @@ function App() {
                 <Route path="/tasbih" element={<TasbihCounter />} />
                 <Route path="/adhkar" element={<Adhkar />} />
                 <Route path="/ruqyah" element={<Ruqyah />} />
+                <Route path="/salah-guide" element={<Navigate to="/" replace />} />
+                <Route path="/rewards" element={<Navigate to="/" replace />} />
+                <Route path="/hadith" element={<Hadith />} />
+                <Route path="/calendar" element={<Navigate to="/" replace />} />
+                <Route path="/reading-goal" element={<ReadingTracker />} />
                 <Route path="/makkah-live" element={<MakkahLive />} />
                 <Route path="/prophet-isa" element={<ProphetIsa />} />
                 <Route path="/prophet-muhammad" element={<ProphetMuhammad />} />
@@ -136,6 +186,16 @@ function App() {
               </Routes>
             </Suspense>
           </div>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <SettingsProvider>
+        <HashRouter>
+          <Pages />
         </HashRouter>
       </SettingsProvider>
     </ErrorBoundary>

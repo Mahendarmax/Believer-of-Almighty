@@ -1,4 +1,17 @@
-// Morning & Evening Adhkar — daily remembrance from authentic hadith
+// Daily adhkar — morning, evening, after salah, before sleep and on waking,
+// from authentic hadith
+import { ruqyahData } from './ruqyah'
+
+// Ayat al-Kursi, used after salah and before sleep
+const KURSI = {
+  arabic: 'اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+  roman: "Allaahu laa ilaaha illaa Huwal-Hayyul-Qayyoom. Laa ta'khudhuhoo sinatun wa laa nawm. Lahoo maa fis-samaawaati wa maa fil-ard. Man dhal-ladhee yashfa'u 'indahoo illaa bi-idhnih. Ya'lamu maa bayna aydeehim wa maa khalfahum. Wa laa yuheetoona bishai'im min 'ilmihee illaa bimaa shaa'. Wasi'a kursiyyuhus-samaawaati wal-ard. Wa laa ya'ooduhoo hifdhuhumaa. Wa Huwal-'Aliyyul-'Adheem",
+  english: 'Ayat al-Kursi: Allah! There is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Throne extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.',
+  telugu: 'ఆయతుల్ కుర్సీ: అల్లాహ్! ఆయన తప్ప వేరే ఆరాధ్యుడు లేడు, ఎల్లప్పుడూ జీవించేవాడు, సమస్తాన్ని నిలబెట్టేవాడు. ఆయనను కునుకు గానీ నిద్ర గానీ ఆవరించదు. ఆకాశాలలో మరియు భూమిలో ఉన్నది ఆయనదే. ఆయన అనుమతి లేకుండా ఆయన సమక్షంలో సిఫారసు చేసేవాడు ఎవరు? వారి ముందు ఉన్నది మరియు వారి వెనుక ఉన్నది ఆయనకు తెలుసు. ఆయన జ్ఞానంలో ఆయన కోరినది తప్ప వారు దేనినీ చుట్టుముట్టలేరు. ఆయన సింహాసనం ఆకాశాలను మరియు భూమిని ఆవరించి ఉంది, వాటి సంరక్షణ ఆయనను అలసింపజేయదు. ఆయన అత్యున్నతుడు, మహోన్నతుడు.',
+  repeat: '1x',
+  reference: 'Quran 2:255',
+}
+
 export const adhkarData = [
   {
     category: 'Morning Adhkar (أذكار الصباح)',
@@ -6,16 +19,8 @@ export const adhkarData = [
     time: 'morning',
     icon: '',
     note: 'After Fajr until sunrise',
-    // The full morning set, in the order of Hisn al-Muslim (Fortress of the Muslim)
+    // Only entries whose source is Bukhari/Muslim or graded sahih/hasan on sunnah.com
     items: [
-      {
-        arabic: 'اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-        roman: "Allaahu laa ilaaha illaa Huwal-Hayyul-Qayyoom. Laa ta'khudhuhoo sinatun wa laa nawm. Lahoo maa fis-samaawaati wa maa fil-ard. Man dhal-ladhee yashfa'u 'indahoo illaa bi-idhnih. Ya'lamu maa bayna aydeehim wa maa khalfahum. Wa laa yuheetoona bishai'im min 'ilmihee illaa bimaa shaa'. Wasi'a kursiyyuhus-samaawaati wal-ard. Wa laa ya'ooduhoo hifdhuhumaa. Wa Huwal-'Aliyyul-'Adheem",
-        english: 'Ayat al-Kursi: Allah! There is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Throne extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.',
-        telugu: 'ఆయతుల్ కుర్సీ: అల్లాహ్! ఆయన తప్ప వేరే ఆరాధ్యుడు లేడు, ఎల్లప్పుడూ జీవించేవాడు, సమస్తాన్ని నిలబెట్టేవాడు. ఆయనను కునుకు గానీ నిద్ర గానీ ఆవరించదు. ఆకాశాలలో మరియు భూమిలో ఉన్నది ఆయనదే. ఆయన అనుమతి లేకుండా ఆయన సమక్షంలో సిఫారసు చేసేవాడు ఎవరు? వారి ముందు ఉన్నది మరియు వారి వెనుక ఉన్నది ఆయనకు తెలుసు. ఆయన జ్ఞానంలో ఆయన కోరినది తప్ప వారు దేనినీ చుట్టుముట్టలేరు. ఆయన సింహాసనం ఆకాశాలను మరియు భూమిని ఆవరించి ఉంది, వాటి సంరక్షణ ఆయనను అలసింపజేయదు. ఆయన అత్యున్నతుడు, మహోన్నతుడు.',
-        repeat: '1x',
-        reference: 'Quran 2:255 · Al-Hakim 1/562',
-      },
       {
         arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
         roman: 'Qul Huwal-laahu Ahad. Allaahus-Samad. Lam yalid wa lam yoolad. Wa lam yakul-lahoo kufuwan ahad',
@@ -65,36 +70,12 @@ export const adhkarData = [
         reference: 'Sahih Al-Bukhari 6306',
       },
       {
-        arabic: 'اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ',
-        roman: "Allaahumma innee asbahtu ushhiduka wa ushhidu hamalata 'arshika, wa malaa'ikataka wa jamee'a khalqika, annaka Antal-laahu laa ilaaha illaa Anta wahdaka laa shareeka laka, wa anna Muhammadan 'abduka wa Rasooluka",
-        english: 'O Allah, I have reached the morning calling You to witness, and calling the bearers of Your Throne, Your angels and all of Your creation to witness, that You are Allah, there is no god but You, alone, without partner, and that Muhammad is Your servant and Your Messenger.',
-        telugu: 'ఓ అల్లాహ్, నేను ఉదయాన్ని చేరుకున్నాను. నిన్ను, నీ సింహాసనాన్ని మోసేవారిని, నీ దూతలను, నీ సమస్త సృష్టిని సాక్షులుగా చేస్తున్నాను: నీవే అల్లాహ్, నీవు తప్ప వేరే ఆరాధ్యుడు లేడు, నీవు ఒంటరివాడవు, నీకు భాగస్వామి లేడు, మరియు ముహమ్మద్ నీ దాసుడు, నీ ప్రవక్త.',
-        repeat: '4x',
-        reference: 'Abu Dawud 5069',
-      },
-      {
-        arabic: 'اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ',
-        roman: "Allaahumma maa asbaha bee min ni'matin aw bi-ahadin min khalqika faminka wahdaka laa shareeka laka, falakal-hamdu wa lakash-shukr",
-        english: 'O Allah, whatever blessing has come to me or to any of Your creation this morning is from You alone, without partner. So for You is all praise and to You all thanks.',
-        telugu: 'ఓ అల్లాహ్, ఈ ఉదయం నాకు గానీ నీ సృష్టిలో ఎవరికైనా గానీ లభించిన ప్రతి అనుగ్రహం నీ ఒక్కడి నుండే, నీకు భాగస్వామి లేడు. కనుక స్తోత్రం నీకే, కృతజ్ఞత నీకే.',
-        repeat: '1x',
-        reference: 'Abu Dawud 5073',
-      },
-      {
         arabic: 'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ',
         roman: "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa ilaaha illaa Anta. Allaahumma innee a'oodhu bika minal-kufri wal-faqr, wa a'oodhu bika min 'adhaabil-qabr, laa ilaaha illaa Anta",
         english: 'O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no god but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no god but You.',
         telugu: 'ఓ అల్లాహ్, నా శరీరానికి ఆరోగ్యాన్ని ప్రసాదించు. ఓ అల్లాహ్, నా వినికిడికి ఆరోగ్యాన్ని ప్రసాదించు. ఓ అల్లాహ్, నా చూపుకు ఆరోగ్యాన్ని ప్రసాదించు. నీవు తప్ప వేరే ఆరాధ్యుడు లేడు. ఓ అల్లాహ్, అవిశ్వాసం నుండి, పేదరికం నుండి నీ శరణు కోరుతున్నాను, సమాధి శిక్ష నుండి నీ శరణు కోరుతున్నాను. నీవు తప్ప వేరే ఆరాధ్యుడు లేడు.',
         repeat: '3x',
         reference: 'Abu Dawud 5090',
-      },
-      {
-        arabic: 'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
-        roman: "Hasbiyal-laahu laa ilaaha illaa Huwa, 'alayhi tawakkaltu, wa Huwa Rabbul-'Arshil-'Adheem",
-        english: 'Allah is sufficient for me. There is no god but He. In Him I put my trust, and He is the Lord of the Mighty Throne.',
-        telugu: 'అల్లాహ్ నాకు చాలు. ఆయన తప్ప వేరే ఆరాధ్యుడు లేడు. ఆయనపైనే నేను భరోసా ఉంచాను, ఆయన గొప్ప సింహాసనం యొక్క ప్రభువు.',
-        repeat: '7x',
-        reference: 'Abu Dawud 5081',
       },
       {
         arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي، وَعَنْ يَمِينِي وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي',
@@ -119,38 +100,6 @@ export const adhkarData = [
         telugu: 'అల్లాహ్ పేరుతో, ఆయన పేరుతో భూమిలో గానీ ఆకాశంలో గానీ ఏదీ హాని కలిగించలేదు, ఆయన సర్వం వినేవాడు, సర్వం తెలిసినవాడు.',
         repeat: '3x',
         reference: 'Abu Dawud 5088, Tirmidhi 3388',
-      },
-      {
-        arabic: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا',
-        roman: "Radeetu billaahi Rabban, wa bil-Islaami deenan, wa bi-Muhammadin sallal-laahu 'alayhi wa sallama Nabiyyan",
-        english: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad, peace and blessings of Allah be upon him, as my Prophet.',
-        telugu: 'అల్లాహ్‌ను నా ప్రభువుగా, ఇస్లామ్‌ను నా ధర్మంగా, ముహమ్మద్ (సల్లల్లాహు అలైహి వ సల్లం)ను నా ప్రవక్తగా నేను సంతోషంగా అంగీకరించాను.',
-        repeat: '3x',
-        reference: 'Abu Dawud 5072, Tirmidhi 3389',
-      },
-      {
-        arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ',
-        roman: "Yaa Hayyu yaa Qayyoomu birahmatika astagheethu, aslih lee sha'nee kullahu, wa laa takilnee ilaa nafsee tarfata 'ayn",
-        english: 'O Ever-Living, O Sustainer of all, by Your mercy I seek help. Set right all my affairs, and do not leave me to myself even for the blink of an eye.',
-        telugu: 'ఓ నిత్యజీవుడా, ఓ సమస్తాన్ని నిలబెట్టేవాడా, నీ కారుణ్యంతో నీ సహాయాన్ని అర్థిస్తున్నాను. నా వ్యవహారాలన్నింటినీ చక్కదిద్దు, రెప్పపాటు కాలం కూడా నన్ను నాకే వదిలివేయకు.',
-        repeat: '1x',
-        reference: 'Al-Hakim 1/545',
-      },
-      {
-        arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ',
-        roman: "Asbahnaa wa asbahal-mulku lillaahi Rabbil-'aalameen. Allaahumma innee as'aluka khayra haadhal-yawmi, fat-hahu, wa nasrahu, wa noorahu, wa barakatahu, wa hudaahu, wa a'oodhu bika min sharri maa feehi wa sharri maa ba'dahu",
-        english: 'We have reached the morning and at this very time the whole kingdom belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this day: its triumph, its help, its light, its blessing and its guidance, and I seek refuge in You from the evil that is in it and the evil that follows it.',
-        telugu: 'మేము ఉదయాన్ని చేరుకున్నాము, ఈ సమయంలో సమస్త రాజ్యం సర్వలోకాల ప్రభువైన అల్లాహ్‌ది. ఓ అల్లాహ్, ఈ రోజులోని మేలును నిన్ను అడుగుతున్నాను: దాని విజయాన్ని, దాని సహాయాన్ని, దాని వెలుగును, దాని శుభాన్ని, దాని మార్గదర్శకత్వాన్ని. ఈ రోజులోని కీడు నుండి, దీని తరువాత వచ్చే కీడు నుండి నీ శరణు కోరుతున్నాను.',
-        repeat: '1x',
-        reference: 'Abu Dawud 5084',
-      },
-      {
-        arabic: 'أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ',
-        roman: "Asbahnaa 'alaa fitratil-Islaami, wa 'alaa kalimatil-ikhlaasi, wa 'alaa deeni Nabiyyinaa Muhammadin sallal-laahu 'alayhi wa sallama, wa 'alaa millati abeenaa Ibraaheema haneefan Musliman wa maa kaana minal-mushrikeen",
-        english: 'We have reached the morning upon the natural way of Islam, upon the word of sincere faith, upon the religion of our Prophet Muhammad, peace and blessings of Allah be upon him, and upon the way of our father Ibrahim, who was upright, a Muslim, and was not of those who associate partners with Allah.',
-        telugu: 'మేము ఇస్లామ్ సహజ ధర్మంపై, చిత్తశుద్ధి వచనం (కలిమా)పై, మా ప్రవక్త ముహమ్మద్ (సల్లల్లాహు అలైహి వ సల్లం) ధర్మంపై, మా తండ్రి ఇబ్రాహీమ్ మార్గంపై ఉదయాన్ని చేరుకున్నాము. ఆయన ఏకాగ్రచిత్తుడు, ముస్లిం, బహుదైవారాధకులలోని వాడు కాడు.',
-        repeat: '1x',
-        reference: 'Ahmad 15360',
       },
       {
         arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
@@ -200,16 +149,38 @@ export const adhkarData = [
         repeat: '3x',
         reference: 'Sahih Muslim 2708',
       },
-      {
-        arabic: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
-        roman: "Allaahumma salli wa sallim 'alaa Nabiyyinaa Muhammad",
-        english: 'O Allah, send Your blessings and peace upon our Prophet Muhammad.',
-        telugu: 'ఓ అల్లాహ్, మా ప్రవక్త ముహమ్మద్‌పై నీ కారుణ్యాన్ని, శాంతిని కురిపించు.',
-        repeat: '10x',
-        reference: 'At-Tabarani',
-      },
     ],
   },
+]
+
+// ---- The other sets reuse the morning entries they share ----
+const M = adhkarData[0].items
+const [IKHLAS, FALAQ, NAS] = M
+const use = (item, extra) => ({ ...item, ...extra })
+const BAQARAH_END = ruqyahData[ruqyahData.length - 1].items
+
+const TASBIH_33 = [
+  {
+    arabic: 'سُبْحَانَ اللَّهِ',
+    roman: 'Subhaanal-laah',
+    english: 'Glory be to Allah.',
+    telugu: 'అల్లాహ్ పరమ పవిత్రుడు.',
+  },
+  {
+    arabic: 'الْحَمْدُ لِلَّهِ',
+    roman: 'Alhamdu lillaah',
+    english: 'All praise is for Allah.',
+    telugu: 'సర్వ స్తోత్రములు అల్లాహ్‌కే.',
+  },
+  {
+    arabic: 'اللَّهُ أَكْبَرُ',
+    roman: 'Allaahu Akbar',
+    english: 'Allah is the Greatest.',
+    telugu: 'అల్లాహ్ అందరికంటే గొప్పవాడు.',
+  },
+]
+
+adhkarData.push(
   {
     category: 'Evening Adhkar (أذكار المساء)',
     categoryTelugu: 'సాయంత్రపు అధ్కార్',
@@ -217,13 +188,14 @@ export const adhkarData = [
     icon: '',
     note: 'After Asr until Maghrib',
     items: [
+      IKHLAS, FALAQ, NAS,
       {
-        arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-        roman: "Amsaynaa wa amsal-mulku lillaahi wal-hamdu lillaahi laa ilaaha illal-laahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shai'in Qadeer",
-        english: 'We have reached the evening and at this very time the whole kingdom belongs to Allah. All praise is for Allah. None has the right to be worshipped except Allah, alone, without partner.',
-        telugu: 'మేము సాయంత్రాన్ని చేరుకున్నాము, ఈ సమయంలో సమస్త రాజ్యం అల్లాహ్‌ది. సర్వ స్తోత్రములు అల్లాహ్‌కే. అల్లాహ్ తప్ప వేరే ఆరాధ్యుడు లేడు.',
+        arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ',
+        roman: "Amsaynaa wa amsal-mulku lillaahi wal-hamdu lillaahi, laa ilaaha illal-laahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shai'in Qadeer. Rabbi as'aluka khayra maa fee haadhihil-laylati wa khayra maa ba'dahaa, wa a'oodhu bika min sharri maa fee haadhihil-laylati wa sharri maa ba'dahaa. Rabbi a'oodhu bika minal-kasali wa soo'il-kibar. Rabbi a'oodhu bika min 'adhaabin fin-naari wa 'adhaabin fil-qabr",
+        english: 'We have reached the evening and at this very time the whole kingdom belongs to Allah. All praise is for Allah. None has the right to be worshipped except Allah, alone, without partner. To Him belongs the dominion, and to Him is the praise, and He is over all things Able. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.',
+        telugu: 'మేము సాయంత్రాన్ని చేరుకున్నాము, ఈ సమయంలో సమస్త రాజ్యం అల్లాహ్‌ది. సర్వ స్తోత్రములు అల్లాహ్‌కే. అల్లాహ్ తప్ప వేరే ఆరాధ్యుడు లేడు, ఆయన ఒంటరివాడు, భాగస్వామి లేనివాడు. రాజ్యం ఆయనదే, స్తోత్రం ఆయనదే, ఆయన సర్వశక్తిమంతుడు. నా ప్రభూ, ఈ రాత్రిలోని మేలును, దీని తరువాత వచ్చే మేలును నిన్ను అడుగుతున్నాను; ఈ రాత్రిలోని కీడు నుండి, దీని తరువాత వచ్చే కీడు నుండి నీ శరణు కోరుతున్నాను. నా ప్రభూ, సోమరితనం నుండి, వృద్ధాప్యపు దుస్థితి నుండి నీ శరణు కోరుతున్నాను. నా ప్రభూ, నరకాగ్ని శిక్ష నుండి, సమాధి శిక్ష నుండి నీ శరణు కోరుతున్నాను.',
         repeat: '1x',
-        reference: 'Abu Dawud 5071',
+        reference: 'Sahih Muslim 2723',
       },
       {
         arabic: 'اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ',
@@ -233,46 +205,146 @@ export const adhkarData = [
         repeat: '1x',
         reference: 'Tirmidhi 3391',
       },
+      M[5], M[6], M[7], M[8], M[9],
+      M[10], M[11], M[14], M[15],
+    ],
+  },
+  {
+    category: 'After Salah (أذكار بعد الصلاة)',
+    categoryTelugu: 'నమాజ్ తరువాత అధ్కార్',
+    time: 'salah',
+    icon: '',
+    note: 'After the salam of every obligatory prayer',
+    items: [
       {
-        arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
-        roman: 'Subhaanal-laahi wa bihamdihi',
-        english: 'Glory be to Allah and all praise is due to Him.',
-        telugu: 'అల్లాహ్ మహిమ మరియు ఆయనకే సర్వ స్తోత్రములు.',
-        repeat: '100x',
-        reference: 'Sahih Muslim 2691',
+        arabic: 'أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ، أَسْتَغْفِرُ اللَّهَ. اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+        roman: "Astaghfirul-laah, Astaghfirul-laah, Astaghfirul-laah. Allaahumma Antas-Salaamu, wa minkas-salaamu, tabaarakta yaa Dhal-Jalaali wal-Ikraam",
+        english: 'I seek the forgiveness of Allah (three times). O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honour.',
+        telugu: 'నేను అల్లాహ్‌ను క్షమాపణ కోరుతున్నాను (మూడు సార్లు). ఓ అల్లాహ్, నీవే శాంతి, నీ నుండే శాంతి లభిస్తుంది. ఓ ఘనత, గౌరవం గలవాడా, నీవు శుభప్రదుడవు.',
+        repeat: '1x',
+        reference: 'Sahih Muslim 591',
       },
       {
-        arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
-        roman: "A'oodhu bikalimaatil-laahit-taammaati min sharri maa khalaq",
-        english: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
-        telugu: 'అల్లాహ్ యొక్క పరిపూర్ణ వచనాల శరణు కోరుతాను, ఆయన సృష్టించిన దాని కీడు నుండి.',
-        repeat: '3x',
-        reference: 'Sahih Muslim 2708',
+        arabic: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',
+        roman: "Laa ilaaha illal-laahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shai'in Qadeer. Allaahumma laa maani'a limaa a'tayta, wa laa mu'tiya limaa mana'ta, wa laa yanfa'u dhal-jaddi minkal-jadd",
+        english: 'There is no god but Allah alone, with no partner. His is the dominion, and His is the praise, and He is over all things Able. O Allah, none can withhold what You give, and none can give what You withhold, and the wealth of the wealthy is of no avail against You.',
+        telugu: 'అల్లాహ్ తప్ప వేరే ఆరాధ్యుడు లేడు, ఆయన ఒంటరివాడు, భాగస్వామి లేడు. రాజ్యం ఆయనదే, స్తోత్రం ఆయనదే, ఆయన సర్వశక్తిమంతుడు. ఓ అల్లాహ్, నీవు ఇచ్చిన దానిని ఆపేవాడు ఎవడూ లేడు, నీవు ఆపిన దానిని ఇచ్చేవాడు ఎవడూ లేడు, ధనవంతుని ధనం నీ ముందు అతనికి ఏ ప్రయోజనమూ చేకూర్చదు.',
+        repeat: '1x',
+        reference: 'Sahih Al-Bukhari 844, Sahih Muslim 593',
       },
+      use(TASBIH_33[0], { repeat: '33x', reference: 'Sahih Muslim 597' }),
+      use(TASBIH_33[1], { repeat: '33x', reference: 'Sahih Muslim 597' }),
+      use(TASBIH_33[2], { repeat: '33x', reference: 'Sahih Muslim 597' }),
+      use(M[11], {
+        english: 'To complete the hundred: There is no god but Allah alone, with no partner. His is the dominion, and His is the praise, and He is over all things Able.',
+        telugu: 'వందను పూర్తి చేయడానికి: అల్లాహ్ తప్ప వేరే ఆరాధ్యుడు లేడు, ఆయన ఒంటరివాడు, భాగస్వామి లేడు. రాజ్యం ఆయనదే, స్తోత్రం ఆయనదే, ఆయన సర్వశక్తిమంతుడు.',
+        repeat: '1x',
+        reference: 'Sahih Muslim 597',
+      }),
+      use(IKHLAS, { repeat: '1x (3x after Fajr and Maghrib)', reference: 'Quran 112 · Abu Dawud 1523' }),
+      use(FALAQ, { repeat: '1x (3x after Fajr and Maghrib)', reference: 'Quran 113 · Abu Dawud 1523' }),
+      use(NAS, { repeat: '1x (3x after Fajr and Maghrib)', reference: 'Quran 114 · Abu Dawud 1523' }),
       {
-        arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
-        roman: "Bismillaahil-ladhee laa yadurru ma'asmihi shai'un fil-ardi wa laa fis-samaa'i wa Huwas-Samee'ul-'Aleem",
-        english: 'In the name of Allah, with Whose name nothing can cause harm on earth or in heaven, and He is the All-Hearing, the All-Knowing.',
-        telugu: 'అల్లాహ్ పేరుతో, ఆయన పేరుతో భూమిలో గానీ ఆకాశంలో గానీ ఏదీ హాని కలిగించలేదు, ఆయన సర్వం వినేవాడు, సర్వం తెలిసినవాడు.',
-        repeat: '3x',
-        reference: 'Abu Dawud 5088',
-      },
-      {
-        arabic: 'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
-        roman: "Hasbiyal-laahu laa ilaaha illaa Huwa, 'alayhi tawakkaltu, wa Huwa Rabbul-'Arshil-'Adheem",
-        english: 'Allah is sufficient for me. There is no god but He. In Him I put my trust, and He is the Lord of the Mighty Throne.',
-        telugu: 'అల్లాహ్ నాకు చాలు. ఆయన తప్ప వేరే ఆరాధ్యుడు లేడు. ఆయనపైనే నేను భరోసా ఉంచాను, ఆయన గొప్ప సింహాసనం యొక్క ప్రభువు.',
-        repeat: '7x',
-        reference: 'Abu Dawud 5081',
-      },
-      {
-        arabic: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
-        roman: "Laa ilaaha illal-laahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu, wa Huwa 'alaa kulli shai'in Qadeer",
-        english: 'There is no god but Allah alone, with no partner. His is the dominion, and His is the praise, and He is over all things Able.',
-        telugu: 'అల్లాహ్ తప్ప వేరే ఆరాధ్యుడు లేడు, ఆయన ఒంటరివాడు, భాగస్వామి లేడు. రాజ్యం ఆయనదే, స్తోత్రం ఆయనదే, ఆయన సర్వశక్తిమంతుడు.',
-        repeat: '100x',
-        reference: 'Sahih Al-Bukhari 3293',
+        arabic: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ',
+        roman: "Allaahumma a'innee 'alaa dhikrika, wa shukrika, wa husni 'ibaadatik",
+        english: 'O Allah, help me to remember You, to thank You, and to worship You in the best way.',
+        telugu: 'ఓ అల్లాహ్, నిన్ను స్మరించడంలో, నీకు కృతజ్ఞత తెలపడంలో, నిన్ను ఉత్తమంగా ఆరాధించడంలో నాకు సహాయం చేయి.',
+        repeat: '1x',
+        reference: 'Abu Dawud 1522',
       },
     ],
   },
-]
+  {
+    category: 'Before Sleeping (أذكار النوم)',
+    categoryTelugu: 'నిద్రకు ముందు అధ్కార్',
+    time: 'sleep',
+    icon: '',
+    note: 'When lying down to sleep',
+    items: [
+      use(IKHLAS, {
+        english: 'Cup your palms, recite the three Quls, blow into your palms and wipe them over your body, three times. ' + IKHLAS.english,
+        telugu: 'రెండు అరచేతులను కలిపి, మూడు ఖుల్ సూరాలు చదివి, అరచేతులలో ఊది, శరీరంపై తుడుచుకోవాలి; ఇలా మూడు సార్లు. ' + IKHLAS.telugu,
+        reference: 'Quran 112 · Sahih Al-Bukhari 5017',
+      }),
+      use(FALAQ, { reference: 'Quran 113 · Sahih Al-Bukhari 5017' }),
+      use(NAS, { reference: 'Quran 114 · Sahih Al-Bukhari 5017' }),
+      use(KURSI, { reference: 'Quran 2:255 · Sahih Al-Bukhari 2311' }),
+      {
+        arabic: BAQARAH_END.map(v => v.arabic).join(' ۝ '),
+        roman: BAQARAH_END.map(v => v.roman).join(' '),
+        english: 'The last two verses of Al-Baqarah: ' + BAQARAH_END.map(v => v.english).join(' '),
+        telugu: 'అల్-బఖరా చివరి రెండు ఆయతులు: ' + BAQARAH_END.map(v => v.telugu).join(' '),
+        repeat: '1x',
+        reference: 'Quran 2:285–286 · Sahih Al-Bukhari 5009',
+      },
+      {
+        arabic: 'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ',
+        roman: "Bismika Rabbee wada'tu janbee, wa bika arfa'uhu, fa'in amsakta nafsee farhamhaa, wa in arsaltahaa fahfadhhaa bimaa tahfadhu bihi 'ibaadakas-saaliheen",
+        english: 'In Your name, my Lord, I lay down my side, and by You I raise it. If You take my soul, have mercy on it, and if You send it back, protect it as You protect Your righteous servants.',
+        telugu: 'నా ప్రభూ, నీ పేరుతో నేను పక్కపై ఒరిగాను, నీ సహాయంతోనే లేస్తాను. నీవు నా ప్రాణాన్ని తీసుకుంటే దానిపై కరుణ చూపు; దానిని తిరిగి పంపితే, నీ సజ్జన దాసులను కాపాడినట్లే దానిని కాపాడు.',
+        repeat: '1x',
+        reference: 'Sahih Al-Bukhari 6320, Sahih Muslim 2714',
+      },
+      {
+        arabic: 'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ',
+        roman: "Allaahumma qinee 'adhaabaka yawma tab'athu 'ibaadak",
+        english: 'O Allah, protect me from Your punishment on the Day You raise Your servants.',
+        telugu: 'ఓ అల్లాహ్, నీ దాసులను తిరిగి లేపే రోజున నీ శిక్ష నుండి నన్ను కాపాడు.',
+        repeat: '1x',
+        reference: 'Abu Dawud 5045',
+      },
+      {
+        arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+        roman: 'Bismika Allaahumma amootu wa ahyaa',
+        english: 'In Your name, O Allah, I die and I live.',
+        telugu: 'ఓ అల్లాహ్, నీ పేరుతోనే నేను మరణిస్తాను, జీవిస్తాను.',
+        repeat: '1x',
+        reference: 'Sahih Al-Bukhari 6324',
+      },
+      use(TASBIH_33[0], { repeat: '33x', reference: 'Sahih Al-Bukhari 5362' }),
+      use(TASBIH_33[1], { repeat: '33x', reference: 'Sahih Al-Bukhari 5362' }),
+      use(TASBIH_33[2], { repeat: '34x', reference: 'Sahih Al-Bukhari 5362' }),
+      {
+        arabic: 'اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ',
+        roman: "Allaahumma aslamtu nafsee ilayka, wa fawwadtu amree ilayka, wa wajjahtu wajhee ilayka, wa alja'tu dhahree ilayka, raghbatan wa rahbatan ilayka, laa malja'a wa laa manjaa minka illaa ilayka, aamantu bikitaabikal-ladhee anzalta, wa binabiyyikal-ladhee arsalta",
+        english: 'O Allah, I submit myself to You, entrust my affairs to You, turn my face to You, and lean my back on You, in hope of You and in fear of You. There is no refuge and no escape from You except to You. I believe in Your Book that You revealed and in Your Prophet whom You sent.',
+        telugu: 'ఓ అల్లాహ్, నన్ను నేను నీకు సమర్పించుకున్నాను, నా వ్యవహారాన్ని నీకు అప్పగించాను, నా ముఖాన్ని నీ వైపు తిప్పాను, నీపైనే ఆధారపడ్డాను; నీపై ఆశతో, నీ పట్ల భయంతో. నీ నుండి తప్పించుకోవడానికి నీవు తప్ప వేరే ఆశ్రయం, రక్షణ స్థలం లేదు. నీవు అవతరింపజేసిన నీ గ్రంథాన్ని, నీవు పంపిన నీ ప్రవక్తను నేను విశ్వసించాను.',
+        repeat: '1x',
+        reference: 'Sahih Al-Bukhari 247, Sahih Muslim 2710',
+      },
+    ],
+  },
+  {
+    category: 'On Waking Up (أذكار الاستيقاظ)',
+    categoryTelugu: 'నిద్ర లేచినప్పుడు అధ్కార్',
+    time: 'waking',
+    icon: '',
+    note: 'As soon as you wake up',
+    items: [
+      {
+        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+        roman: "Alhamdu lillaahil-ladhee ahyaanaa ba'da maa amaatanaa wa ilayhin-nushoor",
+        english: 'All praise is for Allah, Who gave us life after He had caused us to die, and to Him is the resurrection.',
+        telugu: 'మమ్మల్ని మరణింపజేసిన తరువాత తిరిగి జీవింపజేసిన అల్లాహ్‌కే సర్వ స్తోత్రములు, ఆయన వైపే పునరుత్థానం.',
+        repeat: '1x',
+        reference: 'Sahih Al-Bukhari 6312',
+      },
+      {
+        arabic: 'الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي، وَرَدَّ عَلَيَّ رُوحِي، وَأَذِنَ لِي بِذِكْرِهِ',
+        roman: "Alhamdu lillaahil-ladhee 'aafaanee fee jasadee, wa radda 'alayya roohee, wa adhina lee bidhikrih",
+        english: 'All praise is for Allah, Who gave health to my body, returned my soul to me, and allowed me to remember Him.',
+        telugu: 'నా శరీరానికి ఆరోగ్యాన్ని ప్రసాదించి, నా ఆత్మను నాకు తిరిగి ఇచ్చి, తనను స్మరించే అనుమతిని ఇచ్చిన అల్లాహ్‌కే సర్వ స్తోత్రములు.',
+        repeat: '1x',
+        reference: 'Tirmidhi 3401',
+      },
+      {
+        arabic: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ، رَبِّ اغْفِرْ لِي',
+        roman: "Laa ilaaha illal-laahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu, wa Huwa 'alaa kulli shai'in Qadeer. Subhaanal-laahi, wal-hamdu lillaahi, wa laa ilaaha illal-laahu, wal-laahu Akbar, wa laa hawla wa laa quwwata illaa billaahil-'Aliyyil-'Adheem. Rabbighfir lee",
+        english: 'When waking in the night: There is no god but Allah alone, with no partner. His is the dominion, and His is the praise, and He is over all things Able. Glory be to Allah, all praise is for Allah, there is no god but Allah, Allah is the Greatest, and there is no power and no strength except with Allah, the Most High, the Most Great. My Lord, forgive me.',
+        telugu: 'రాత్రి మెలకువ వచ్చినప్పుడు: అల్లాహ్ తప్ప వేరే ఆరాధ్యుడు లేడు, ఆయన ఒంటరివాడు, భాగస్వామి లేడు. రాజ్యం ఆయనదే, స్తోత్రం ఆయనదే, ఆయన సర్వశక్తిమంతుడు. అల్లాహ్ పరమ పవిత్రుడు, సర్వ స్తోత్రములు అల్లాహ్‌కే, అల్లాహ్ తప్ప వేరే ఆరాధ్యుడు లేడు, అల్లాహ్ అందరికంటే గొప్పవాడు. మహోన్నతుడు, ఘనుడు అయిన అల్లాహ్ సహాయం లేకుండా ఏ శక్తీ, ఏ బలమూ లేదు. నా ప్రభూ, నన్ను క్షమించు.',
+        repeat: '1x',
+        reference: 'Sahih Al-Bukhari 1154',
+      },
+    ],
+  },
+)

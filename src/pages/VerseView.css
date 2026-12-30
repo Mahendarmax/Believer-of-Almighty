@@ -44,13 +44,12 @@
   background: var(--primary-grad);
   color: var(--on-primary);
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
   transition: var(--transition);
 }
 
 .vv-error button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.3);
+  box-shadow: none;
 }
 
 /* Fixed Header */
@@ -92,7 +91,7 @@
 
 .vv-surah-name {
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -122,13 +121,11 @@
 
 .vv-play-surah:hover {
   background: rgba(var(--accent-rgb), 0.16);
-  transform: scale(1.08);
 }
 
 .vv-play-surah.active {
   background: var(--accent);
   color: var(--on-accent);
-  animation: pulse_surah 2s ease-in-out infinite;
 }
 
 @keyframes pulse_surah {
@@ -181,7 +178,6 @@
 
 .vv-pc-btn:hover {
   background: rgba(var(--accent-rgb), 0.22);
-  transform: scale(1.08);
 }
 
 .vv-pc-btn:active {
@@ -252,8 +248,8 @@
 
 .vc-practice-label {
   font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--accent-dim);
 }
 
@@ -262,7 +258,7 @@
   min-width: 44px;
   padding: 5px 12px;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   background: transparent;
   border: 1px solid var(--border-strong);
@@ -323,18 +319,18 @@
 .vc-word.active {
   background: var(--word-hi);
   color: var(--word-ink);
-  box-shadow: 0 0 0 4px var(--word-hi), 0 2px 10px rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 0 0 4px var(--word-hi);
 }
 
 /* Arabic is large and bold, so give it a slightly deeper gold and a dark underline bar */
 .vc-arabic .vc-word.active {
   background: var(--word-hi-strong);
-  box-shadow: 0 0 0 5px var(--word-hi-strong), inset 0 -3px 0 #1a1005;
+  box-shadow: 0 0 0 5px var(--word-hi-strong), inset 0 -2px 0 var(--word-ink);
 }
 
 .vc-tajweed {
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline dotted;
   text-underline-offset: 2px;
 }
@@ -364,7 +360,7 @@
 .vv-reciter-toggle:hover {
   border-color: var(--border-strong);
   background: var(--bg-card-hover);
-  box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.08);
+  box-shadow: none;
 }
 
 .vv-reciter-icon {
@@ -396,7 +392,7 @@
   font-size: 0.65rem;
   font-weight: 400;
   color: var(--text-muted);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 .vv-reciter-toggle.vv-reciter-display {
@@ -541,7 +537,7 @@
 .vv-reciter-check {
   color: var(--accent);
   flex-shrink: 0;
-  animation: checkPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: checkPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes checkPop {
@@ -568,7 +564,6 @@
 .vv-nav-btn:hover:not(:disabled) {
   background: var(--bg-card-hover);
   border-color: var(--border-strong);
-  transform: translateY(-1px);
   box-shadow: var(--shadow);
 }
 
@@ -609,13 +604,12 @@
   color: var(--text-primary);
   margin-bottom: 8px;
   line-height: 1.8;
-  text-shadow: 0 2px 15px rgba(var(--accent-rgb), 0.08);
 }
 
 .vv-bismillah-roman {
   font-size: 0.88rem;
   color: var(--text-secondary);
-  font-style: italic;
+  font-style: normal;
 }
 
 /* Verse Cards */
@@ -637,7 +631,7 @@
   background: var(--primary-grad);
   color: var(--on-primary);
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .vv-loading-more {
@@ -677,34 +671,24 @@
 .vv-verses.vv-playing-mode .verse-card {
   position: relative;
   transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.55s ease,
-    opacity 0.55s ease,
-    filter 0.55s ease;
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Recede: non-active verses blur, fade and step back */
 .verse-card.vv-verse-dimmed {
-  opacity: 0.45;
-  filter: blur(3px) saturate(0.85);
-  transform: scale(0.97);
+  opacity: 0.5;
   z-index: 1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 /* Come forward: active verse lifts, sharpens and glows */
 .verse-card.vv-verse-active {
   opacity: 1;
   filter: none;
-  transform: scale(1.035);
   z-index: 5;
   border-color: var(--accent);
-  box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.18),
-    0 0 0 2px var(--accent),
-    0 0 28px rgba(var(--accent-rgb), 0.45);
-  animation: vv-verse-breathe 2.8s ease-in-out infinite;
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 @keyframes vv-verse-breathe {
@@ -747,19 +731,16 @@
   background: rgba(var(--accent-rgb), 0.08);
   border: 1px solid var(--border);
   border-radius: 50%;
-  transform: rotate(45deg);
   transition: var(--transition);
 }
 
 .verse-card:hover .vc-number {
   background: rgba(var(--accent-rgb), 0.14);
-  border-color: rgba(var(--accent-rgb), 0.18);
 }
 
 .vc-number span {
-  transform: rotate(-45deg);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -789,7 +770,6 @@
 .vc-action-btn:hover {
   background: rgba(var(--accent-rgb), 0.14);
   color: var(--text-primary);
-  transform: scale(1.08);
 }
 
 .bookmark-btn:hover {
@@ -809,7 +789,7 @@
 
 @keyframes versePulse {
   0%   { border-color: var(--accent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.4); }
-  30%  { border-color: var(--accent); box-shadow: 0 0 16px 4px rgba(var(--accent-rgb), 0.25); }
+  30%  { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.25); }
   100% { border-color: var(--border); box-shadow: none; }
 }
 
@@ -898,10 +878,10 @@
 .vc-label {
   display: block;
   font-size: 0.66rem;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--accent-dim);
   margin-bottom: 8px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .vc-roman {
@@ -929,7 +909,7 @@
 .vc-translation p {
   color: var(--text-secondary);
   line-height: 1.75;
-  font-style: italic;
+  font-style: normal;
 }
 
 /* Bottom nav */
@@ -950,9 +930,9 @@
   padding: 12px 24px;
   border-radius: var(--radius-xl);
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
   z-index: 100;
-  box-shadow: 0 8px 32px rgba(var(--accent-rgb), 0.35);
+  box-shadow: var(--shadow-lg);
   animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1), toastOut 0.4s cubic-bezier(0.4, 0, 0.2, 1) 2.6s forwards;
   text-align: center;
   max-width: 90vw;
@@ -981,7 +961,7 @@
   background: var(--primary-grad);
   color: var(--on-primary);
   border-radius: 50%;
-  box-shadow: 0 4px 20px rgba(var(--accent-rgb), 0.3);
+  box-shadow: var(--shadow-lg);
   transition: var(--transition);
   z-index: 50;
   animation: scrollBtnIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -993,8 +973,7 @@
 }
 
 .scroll-top-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(var(--accent-rgb), 0.4);
+  box-shadow: none;
 }
 
 /* ===== MOBILE: compact, no border overlap ===== */
@@ -1171,7 +1150,7 @@
 .verse-card {
   opacity: 0;
   will-change: transform, opacity;
-  animation: boxLand 0.55s cubic-bezier(0.34, 1.3, 0.64, 1) forwards;
+  animation: boxLand 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .verse-card:nth-of-type(1) { animation-delay: 0.05s; }
 .verse-card:nth-of-type(2) { animation-delay: 0.11s; }
@@ -1194,3 +1173,26 @@
   justify-content: center;
   gap: 12px;
 }
+
+/* Today's reading count against the daily goal */
+.vv-goal-pill {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+.vv-goal-pill.is-met { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

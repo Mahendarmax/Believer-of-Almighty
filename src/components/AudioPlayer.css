@@ -21,13 +21,11 @@
 
 .audio-btn:hover {
   background: rgba(var(--accent-rgb), 0.14);
-  transform: scale(1.08);
 }
 
 .audio-btn.active {
   background: var(--emerald);
   color: var(--on-accent);
-  animation: audio_pulse 1.8s ease-in-out infinite;
 }
 
 @keyframes audio_pulse {
@@ -59,7 +57,7 @@
 
 .audio-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  background: var(--accent);
   border-radius: 2px;
   transition: width 0.1s linear;
 }

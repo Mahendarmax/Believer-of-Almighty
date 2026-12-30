@@ -62,8 +62,7 @@
 }
 
 .backup-export-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
+  box-shadow: none;
 }
 
 .backup-import-btn {
@@ -127,7 +126,7 @@
 
 .backup-modal-title {
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
   text-align: center;
 }
@@ -164,7 +163,7 @@
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
@@ -224,14 +223,13 @@
   border: none;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: var(--transition);
 }
 
 .backup-btn-download:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
+  box-shadow: none;
 }
 
 .backup-btn-download:disabled {
@@ -328,7 +326,7 @@
 
 .set-title {
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 600;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -472,7 +470,7 @@
 .set-preview h4 {
   font-size: 0.78rem;
   color: var(--accent-dim);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   margin-bottom: 14px;
 }
 
@@ -500,7 +498,7 @@
 
 .preview-english {
   color: var(--text-secondary);
-  font-style: italic;
+  font-style: normal;
   line-height: 1.6;
 }
 

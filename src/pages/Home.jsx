@@ -7,6 +7,8 @@ import { romanToTelugu, romanToTeluguRecited } from '../utils/teluguTransliterat
 import { romanToRecited } from '../utils/recitation'
 import AudioPlayer from '../components/AudioPlayer'
 import { openPage } from '../utils/openPage'
+import { hadithOfTheDay } from '../data/hadith'
+import { getLog, summarize } from '../utils/readingLog'
 import './Home.css'
 
 /* ------------------------------------------------------------------
@@ -23,7 +25,7 @@ const MENU_OUT_MS = 120
 const MENU_MORPH_MS = 440
 
 // Static counts — avoid importing large data modules on the home page
-const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 32, ruqyah: 21, isa: 60, seerah: 48 }
+const COUNTS = { namaz: 8, duas: 30, dosdonts: 92, asma: 99, adhkar: 55, hadith: 969, ruqyah: 21, isa: 60, seerah: 48 }
 
 // One icon set: 24px grid, one stroke weight, no fills
 const ICONS = {
@@ -35,6 +37,8 @@ const ICONS = {
   tasbih: <><circle cx="12" cy="10.5" r="6.5" strokeDasharray="0.01 3.4" strokeWidth="2.6"/><path d="M12 17v4.5M10.5 21.5h3"/></>,
   adhkar: <><circle cx="12" cy="12" r="3.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></>,
   ruqyah: <><path d="M12 3l7 2.6v5.6c0 4.3-2.9 7.9-7 9.3-4.1-1.4-7-5-7-9.3V5.6z"/><path d="M9 12l2.2 2.2L15.2 10"/></>,
+  hadith: <><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 16V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M8 10h8M8 13.5h5"/></>,
+  tracker: <><path d="M4 20.5h16"/><path d="M7 20.5v-6M12 20.5v-11M17 20.5V5"/></>,
   live: <><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></>,
   isa: <><path d="M7 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A2 2 0 0 1 5 18.5v-13a2 2 0 0 1 2-2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></>,
   seerah: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></>,
@@ -66,6 +70,7 @@ function useDestinations(te, favCount) {
       id: 'read', label: te ? 'చదవండి' : 'Read',
       items: [
         { id: 'surahs', to: '/surahs', icon: 'read', label: te ? 'ఖురాన్ చదవండి' : 'Read the Quran', alt: te ? null : 'ఖురాన్ చదవండి', meta: te ? '114 సూరాలు' : '114 surahs' },
+        { id: 'tracker', to: '/reading-goal', icon: 'tracker', label: te ? 'పఠన లక్ష్యం & ఖత్మ్' : 'Reading goal and Khatm', alt: te ? null : 'పఠన లక్ష్యం & ఖత్మ్', meta: te ? 'రోజువారీ ఆయతుల లక్ష్యం' : 'Daily verse goal' },
         { id: 'fav', to: '/favorites', icon: 'fav', label: te ? 'ఇష్టమైనవి' : 'Favorites', alt: te ? null : 'ఇష్టమైనవి', meta: `${favCount} ${te ? 'సేవ్ చేసినవి' : 'saved'}` },
       ],
     },
@@ -74,15 +79,16 @@ function useDestinations(te, favCount) {
       items: [
         { id: 'namaz', to: '/namaz', icon: 'namaz', label: te ? 'నమాజ్ సూరాలు' : 'Namaz surahs', alt: te ? null : 'నమాజ్ సూరాలు', meta: `${COUNTS.namaz} ${te ? 'సూరాలు' : 'surahs'}` },
         { id: 'duas', to: '/duas', icon: 'duas', label: te ? 'దుఆలు' : 'Duas', alt: te ? null : 'దుఆలు', meta: `${COUNTS.duas} ${te ? 'దుఆలు' : 'duas'}` },
-        { id: 'adhkar', to: '/adhkar', icon: 'adhkar', label: te ? 'ఉదయ సాయంత్ర అధ్కార్' : 'Morning and evening adhkar', alt: te ? null : 'ఉదయ సాయంత్ర అధ్కార్', meta: `${COUNTS.adhkar} ${te ? 'అధ్కార్' : 'adhkar'}` },
-        { id: 'ruqyah', to: '/ruqyah', icon: 'ruqyah', label: te ? 'రుఖ్యా' : 'Ruqyah', alt: te ? null : 'రుఖ్యా', meta: `${COUNTS.ruqyah} ${te ? 'ఆయతులు' : 'passages'}` },
+        { id: 'adhkar', to: '/adhkar', icon: 'adhkar', label: te ? 'రోజువారీ అధ్కార్' : 'Daily adhkar', alt: te ? null : 'రోజువారీ అధ్కార్', meta: `${COUNTS.adhkar} ${te ? 'అధ్కార్' : 'adhkar'}` },
+        { id: 'asma', to: '/names-of-allah', icon: 'asma', label: te ? 'అల్లాహ్ 99 నామాలు' : '99 Names of Allah', alt: te ? null : 'అల్లాహ్ 99 నామాలు', meta: `${COUNTS.asma} ${te ? 'నామాలు' : 'names'}` },
         { id: 'tasbih', to: '/tasbih', icon: 'tasbih', label: te ? 'తస్బీహ్ కౌంటర్' : 'Tasbih counter', alt: te ? null : 'తస్బీహ్ కౌంటర్', meta: te ? 'డిజిటల్ ధిక్ర్' : 'Digital dhikr' },
       ],
     },
     {
       id: 'learn', label: te ? 'నేర్చుకోండి' : 'Learn',
       items: [
-        { id: 'asma', to: '/names-of-allah', icon: 'asma', label: te ? 'అల్లాహ్ 99 నామాలు' : '99 Names of Allah', alt: te ? null : 'అల్లాహ్ 99 నామాలు', meta: `${COUNTS.asma} ${te ? 'నామాలు' : 'names'}` },
+        { id: 'hadith', to: '/hadith', icon: 'hadith', label: te ? 'సహీహ్ హదీసులు' : 'Sahih hadith', alt: te ? null : 'సహీహ్ హదీసులు', meta: `${COUNTS.hadith} ${te ? 'హదీసులు' : 'hadith'}` },
+        { id: 'ruqyah', to: '/ruqyah', icon: 'ruqyah', label: te ? 'రుఖ్యా' : 'Ruqyah', alt: te ? null : 'రుఖ్యా', meta: `${COUNTS.ruqyah} ${te ? 'ఆయతులు' : 'passages'}` },
         { id: 'dosdonts', to: '/dos-and-donts', icon: 'dosdonts', label: te ? 'ఆదేశాలు & నిషేధాలు' : "Dos and don'ts in Islam", alt: te ? null : 'ఆదేశాలు & నిషేధాలు', meta: `${COUNTS.dosdonts} ${te ? 'అంశాలు' : 'items'}` },
         { id: 'isa', to: '/prophet-isa', icon: 'isa', label: te ? 'ప్రవక్త ఈసా (అ)' : 'Prophet Isa (Jesus)', alt: te ? null : 'ప్రవక్త ఈసా (అ)', meta: `${COUNTS.isa} ${te ? 'వచనాలు' : 'verses'}` },
         { id: 'seerah', to: '/prophet-muhammad', icon: 'seerah', label: te ? 'ప్రవక్త ﷺ జీవిత చరిత్ర' : 'Seerah of the Prophet ﷺ', alt: te ? null : 'ప్రవక్త ﷺ జీవిత చరిత్ర', meta: `${COUNTS.seerah} ${te ? 'సంఘటనలు' : 'events'}` },
@@ -650,6 +656,8 @@ const Home = React.memo(function Home() {
   }, [navigate, lastRead])
 
   const worship = groups[1]
+  const todayHadith = useMemo(() => hadithOfTheDay(), [])
+  const goalToday = useMemo(() => summarize(getLog()), [])
   const learn = groups[2]
   const closeLabel = te ? 'మూసివేయి' : 'Close'
 
@@ -768,6 +776,10 @@ const Home = React.memo(function Home() {
               <Icon name="read" size={18} />
               {te ? 'చదవడం ప్రారంభించండి' : 'Start reading'}
             </button>
+            <button type="button" className="hm-btn hm-btn-ghost" onClick={(e) => go('/reading-goal', e)}>
+              <Icon name="tracker" size={18} />
+              {te ? 'నేటి లక్ష్యం' : "Today's goal"} · {goalToday.todayCount}/{goalToday.goal}
+            </button>
           </div>
           {lastRead && (
             <button type="button" className="hm-continue" onClick={handleContinue}>
@@ -780,6 +792,13 @@ const Home = React.memo(function Home() {
             </button>
           )}
         </section>
+
+        {/* Today's hadith: opens the hadith page */}
+        <button type="button" className="hm-read glass hm-hadith" onClick={(e) => go('/hadith', e)}>
+          <span className="hm-hadith-label">{te ? 'నేటి హదీసు' : 'Hadith of the day'}</span>
+          <span className="hm-hadith-text">{te ? todayHadith.telugu : todayHadith.english}</span>
+          <span className="hm-hadith-ref">{todayHadith.reference} <Icon name="arrow" size={14} /></span>
+        </button>
 
         {/* The rest of the app, as two quiet lists on the stage */}
         <div className="hm-index">

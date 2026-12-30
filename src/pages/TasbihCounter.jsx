@@ -4,136 +4,171 @@ import { goBack } from '../utils/goBack'
 import { useSettings } from '../context/SettingsContext'
 import './TasbihCounter.css'
 
-const PRESETS = [
-  { label: 'سُبْحَانَ اللَّهِ', roman: 'SubhanAllah', telugu: 'సుబ్హానల్లాహ్', target: 33, color: '#b8860b' },
-  { label: 'ٱلْحَمْدُ لِلَّهِ', roman: 'Alhamdulillah', telugu: 'అల్హందులిల్లాహ్', target: 33, color: '#d4a44a' },
-  { label: 'ٱللَّهُ أَكْبَرُ', roman: 'Allahu Akbar', telugu: 'అల్లాహు అక్బర్', target: 34, color: '#b8860b' },
-  { label: 'لَا إِلَٰهَ إِلَّا ٱللَّهُ', roman: 'La ilaha illallah', telugu: 'లా ఇలాహ ఇల్లల్లాహ్', target: 100, color: '#d4a44a' },
-  { label: 'أَسْتَغْفِرُ ٱللَّهَ', roman: 'Astaghfirullah', telugu: 'అస్తఘ్ఫిరుల్లాహ్', target: 100, color: '#b8860b' },
-]
+const PRESETS = Object.freeze([
+  { label: 'سُبْحَانَ اللَّهِ', roman: 'SubhanAllah', telugu: 'సుబ్హానల్లాహ్', target: 33 },
+  { label: 'ٱلْحَمْدُ لِلَّهِ', roman: 'Alhamdulillah', telugu: 'అల్హందులిల్లాహ్', target: 33 },
+  { label: 'ٱللَّهُ أَكْبَرُ', roman: 'Allahu Akbar', telugu: 'అల్లాహు అక్బర్', target: 34 },
+  { label: 'لَا إِلَٰهَ إِلَّا ٱللَّهُ', roman: 'La ilaha illallah', telugu: 'లా ఇలాహ ఇల్లల్లాహ్', target: 100 },
+  { label: 'أَسْتَغْفِرُ ٱللَّهَ', roman: 'Astaghfirullah', telugu: 'అస్తఘ్ఫిరుల్లాహ్', target: 100 },
+])
+const TARGETS = [33, 100, 1000]
+const RING = 2 * Math.PI * 122
+const BEAD_GAP = 30 // distance between beads on the strand, px
+const SPARKS = Array.from({ length: 16 }, (_, i) => i)
+const calm = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-Object.freeze(PRESETS)
-
-const CUSTOM_COLORS = ['#fb923c', '#22d3ee', '#e879f9', '#facc15', '#4ade80', '#f87171']
+const today = () => new Date().toDateString()
 
 function loadCustomZikrs() {
   try {
-    const val = localStorage.getItem('tasbih_custom_zikrs')
-    return val ? JSON.parse(val) : []
+    const val = JSON.parse(localStorage.getItem('tasbih_custom_zikrs'))
+    return Array.isArray(val) ? val : []
   } catch { return [] }
 }
-
 function saveCustomZikrs(zikrs) {
-  try { localStorage.setItem('tasbih_custom_zikrs', JSON.stringify(zikrs)) }
-  catch { /* quota exceeded */ }
+  try { localStorage.setItem('tasbih_custom_zikrs', JSON.stringify(zikrs)) } catch { /* storage full */ }
+}
+
+// The count stays on the device, so it is still there after closing the app
+function loadState() {
+  const start = { preset: 0, count: 0, rounds: 0, day: today(), dayTotal: 0 }
+  try {
+    const s = JSON.parse(localStorage.getItem('tasbih_state'))
+    if (!s || typeof s !== 'object') return start
+    const n = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0)
+    const sameDay = s.day === today()
+    return { preset: n(s.preset), count: n(s.count), rounds: n(s.rounds), day: today(), dayTotal: sameDay ? n(s.dayTotal) : 0 }
+  } catch { return start }
+}
+
+function buzz(pattern) {
+  try { navigator.vibrate?.(pattern) } catch { /* not supported */ }
 }
 
 function TasbihCounter() {
   const navigate = useNavigate()
   const { transliteration } = useSettings()
+  const te = transliteration === 'telugu'
   const [customZikrs, setCustomZikrs] = useState(loadCustomZikrs)
   const [showAddForm, setShowAddForm] = useState(false)
   const [customText, setCustomText] = useState('')
   const [customTarget, setCustomTarget] = useState(33)
+  const [state, setState] = useState(loadState)
+  const [taps, setTaps] = useState(0) // restarts the ripple on every tap
+  const [done, setDone] = useState(false) // a round was just completed
+  const doneTimer = useRef(null)
+  const orbRef = useRef(null)
+  const bounceAnim = useRef(null)
+  const lastShown = useRef(null) // the number shown before this one, for the roll
+
+  // The button dips and springs back on every tap, even when tapped quickly
+  const bounce = useCallback((big) => {
+    if (calm() || !orbRef.current?.animate) return
+    bounceAnim.current?.cancel() // a quick second tap starts the spring again
+    bounceAnim.current = orbRef.current.animate(
+      big
+        ? [{ transform: 'scale(1)' }, { transform: 'scale(0.9)', offset: 0.2 }, { transform: 'scale(1.08)', offset: 0.55 }, { transform: 'scale(0.985)', offset: 0.8 }, { transform: 'scale(1)' }]
+        : [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(5px) scale(0.94)', offset: 0.28 }, { transform: 'translateY(-1px) scale(1.025)', offset: 0.68 }, { transform: 'translateY(0) scale(1)' }],
+      { duration: big ? 720 : 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    )
+  }, [])
 
   const allPresets = [...PRESETS, ...customZikrs]
+  const active = state.preset < allPresets.length ? state.preset : 0
+  const preset = allPresets[active]
+  const count = Math.min(state.count, preset.target - 1)
+  const total = state.rounds * preset.target + count
 
-  const [activePreset, setActivePreset] = useState(() => {
-    try { return parseInt(sessionStorage.getItem('tasbih_preset')) || 0 } catch { return 0 }
-  })
-  const [count, setCount] = useState(() => {
-    try { return parseInt(sessionStorage.getItem('tasbih_count')) || 0 } catch { return 0 }
-  })
-  const [totalSets, setTotalSets] = useState(() => {
-    try { return parseInt(sessionStorage.getItem('tasbih_sets')) || 0 } catch { return 0 }
-  })
-  const vibrate = useRef(typeof navigator !== 'undefined' && navigator.vibrate)
-
-  // Persist to sessionStorage so progress survives navigation
   useEffect(() => {
-    try {
-      sessionStorage.setItem('tasbih_preset', activePreset)
-      sessionStorage.setItem('tasbih_count', count)
-      sessionStorage.setItem('tasbih_sets', totalSets)
-    } catch { /* quota exceeded */ }
-  }, [activePreset, count, totalSets])
-
-  // Clamp activePreset if custom zikrs were removed
-  useEffect(() => {
-    if (activePreset >= allPresets.length) {
-      setActivePreset(0)
-      setCount(0)
-    }
-  }, [activePreset, allPresets.length])
-
-  const preset = allPresets[activePreset] || allPresets[0]
-  const progress = Math.min((count / preset.target) * 100, 100)
+    try { localStorage.setItem('tasbih_state', JSON.stringify(state)) } catch { /* storage full */ }
+  }, [state])
+  useEffect(() => () => clearTimeout(doneTimer.current), [])
 
   const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
   const handleCount = useCallback(() => {
-    setCount(prev => {
-      const next = prev + 1
-      if (next >= preset.target) {
-        setTotalSets(s => s + 1)
-        if (vibrate.current) try { navigator.vibrate([100, 50, 100]) } catch (_) {}
-        return 0
-      }
-      if (vibrate.current) try { navigator.vibrate(30) } catch (_) {}
-      return next
+    const finishes = count + 1 >= preset.target
+    setState(s => {
+      const dayTotal = (s.day === today() ? s.dayTotal : 0) + 1
+      return finishes
+        ? { ...s, preset: active, count: 0, rounds: s.rounds + 1, day: today(), dayTotal }
+        : { ...s, preset: active, count: count + 1, day: today(), dayTotal }
     })
-  }, [preset.target])
+    setTaps(t => t + 1)
+    bounce(finishes)
+    if (finishes) {
+      buzz([90, 60, 160])
+      setDone(true)
+      clearTimeout(doneTimer.current)
+      doneTimer.current = setTimeout(() => setDone(false), 1800)
+    } else {
+      buzz(18)
+    }
+  }, [active, count, preset.target, bounce])
 
-  const handleReset = useCallback(() => setCount(0), [])
+  const handleUndo = useCallback(() => {
+    setState(s => (count > 0 ? { ...s, count: count - 1, dayTotal: Math.max(0, s.dayTotal - 1) } : s))
+  }, [count])
+
+  const handleReset = useCallback(() => {
+    setState(s => ({ ...s, count: 0, rounds: 0 }))
+    setDone(false)
+  }, [])
 
   const handlePreset = useCallback((idx) => {
-    setActivePreset(idx)
-    setCount(0)
+    setState(s => ({ ...s, preset: idx, count: 0, rounds: 0 }))
+    setDone(false)
   }, [])
 
   const handleAddCustom = useCallback(() => {
     const text = customText.trim()
     if (!text) return
-    const newZikr = {
-      label: text,
-      roman: text,
-      telugu: '',
-      target: parseInt(customTarget) || 33,
-      color: CUSTOM_COLORS[customZikrs.length % CUSTOM_COLORS.length],
-      isCustom: true,
-    }
-    const updated = [...customZikrs, newZikr]
+    const target = Math.min(Math.max(parseInt(customTarget, 10) || 33, 1), 10000)
+    const updated = [...customZikrs, { label: text, roman: text, telugu: '', target, isCustom: true }]
     setCustomZikrs(updated)
     saveCustomZikrs(updated)
     setCustomText('')
     setCustomTarget(33)
     setShowAddForm(false)
-    setActivePreset(PRESETS.length + updated.length - 1)
-    setCount(0)
-  }, [customText, customTarget, customZikrs])
+    handlePreset(PRESETS.length + updated.length - 1)
+  }, [customText, customTarget, customZikrs, handlePreset])
 
   const handleRemoveCustom = useCallback((customIdx) => {
     const updated = customZikrs.filter((_, i) => i !== customIdx)
     setCustomZikrs(updated)
     saveCustomZikrs(updated)
-    if (activePreset >= PRESETS.length + customIdx) {
-      setActivePreset(0)
-      setCount(0)
-    }
-  }, [customZikrs, activePreset])
+    const removed = PRESETS.length + customIdx
+    if (active === removed) handlePreset(0)
+    else if (active > removed) setState(s => ({ ...s, preset: active - 1 }))
+  }, [customZikrs, active, handlePreset])
 
-  // Keyboard support
+  // Space or Enter counts, as a tap does
   useEffect(() => {
     const onKey = (e) => {
-      if (e.code === 'Space' || e.code === 'Enter') {
-        if (e.target.tagName === 'INPUT') return
-        e.preventDefault()
-        handleCount()
-      }
+      if (e.code !== 'Space' && e.code !== 'Enter') return
+      if (e.target.closest?.('input, button, a')) return
+      e.preventDefault()
+      handleCount()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [handleCount])
+
+  const shown = done ? preset.target : count
+  const progress = shown / preset.target
+  const left = preset.target - count
+  // Roll the number up when counting, down when taking one back
+  const before = lastShown.current
+  const rollDown = before !== null && shown === before - 1
+  useEffect(() => { lastShown.current = shown }, [shown])
+  // The strand of beads: a few either side of the gap, one passing on each tap
+  const beads = []
+  for (let i = shown - 6; i < shown + 6; i++) {
+    if (i < 0 || i >= preset.target) continue
+    const passed = i < shown
+    const slot = passed ? i - shown : i - shown + 1 // -1, -2 ... to the left; 1, 2 ... to the right
+    beads.push({ i, passed, x: slot * BEAD_GAP + (passed ? -10 : 10), far: Math.abs(slot) > 4 })
+  }
 
   return (
     <div className="tasbih-page">
@@ -144,111 +179,173 @@ function TasbihCounter() {
           </svg>
         </button>
         <div className="tasbih-page-title-group">
-          <h1 className="tasbih-page-title">{transliteration === 'telugu' ? 'తస్బీహ్ కౌంటర్' : 'Tasbih Counter'}</h1>
-          <span className="tasbih-page-subtitle">{transliteration === 'telugu' ? 'డిజిటల్ ధిక్ర్ కౌంటర్ — లెక్కించడానికి టాప్ చేయండి' : 'Digital Dhikr Counter — tap to count'}</span>
+          <h1 className="tasbih-page-title">{te ? 'తస్బీహ్ కౌంటర్' : 'Tasbih Counter'}</h1>
+          <span className="tasbih-page-subtitle">{te ? 'ధిక్ర్ ఎంచుకోండి, వృత్తాన్ని నొక్కండి' : 'Choose a dhikr, then tap the circle'}</span>
         </div>
       </header>
 
-      {/* Preset selector */}
-      <div className="tasbih-presets">
+      {/* Choose the dhikr */}
+      <div className="tb-chips" role="tablist" aria-label={te ? 'ధిక్ర్ ఎంచుకోండి' : 'Choose a dhikr'}>
         {allPresets.map((p, i) => (
-          <button
-            key={i}
-            className={`tasbih-preset-btn ${activePreset === i ? 'active' : ''}`}
-            onClick={() => handlePreset(i)}
-            style={activePreset === i ? { borderColor: p.color, color: p.color } : {}}
-          >
-            <span className="tasbih-preset-roman">{p.roman}</span>
+          <span key={i} className={`tb-chip ${active === i ? 'is-active' : ''}`}>
+            <button className="tb-chip-main" role="tab" aria-selected={active === i} onClick={() => handlePreset(i)}>
+              <span className="tb-chip-name">{te && p.telugu ? p.telugu : p.roman}</span>
+              <span className="tb-chip-target">{p.target}</span>
+            </button>
             {p.isCustom && (
-              <span
-                className="tasbih-preset-remove"
-                onClick={(e) => { e.stopPropagation(); handleRemoveCustom(i - PRESETS.length) }}
-                title="Remove custom zikr"
-              >×</span>
+              <button
+                className="tb-chip-remove"
+                onClick={() => handleRemoveCustom(i - PRESETS.length)}
+                aria-label={te ? `${p.roman} తొలగించండి` : `Remove ${p.roman}`}
+              >×</button>
             )}
-          </button>
+          </span>
         ))}
-        <button
-          className="tasbih-preset-btn tasbih-add-btn"
-          onClick={() => setShowAddForm(!showAddForm)}
-          title="Add custom zikr"
-        >
-          <span className="tasbih-preset-roman">{showAddForm ? '✕' : (transliteration === 'telugu' ? '+ కస్టమ్' : '+ Custom')}</span>
-        </button>
+        <span className={`tb-chip tb-chip-add ${showAddForm ? 'is-active' : ''}`}>
+          <button className="tb-chip-main" onClick={() => setShowAddForm(v => !v)} aria-expanded={showAddForm}>
+            <span className="tb-chip-name">{showAddForm ? (te ? 'మూసివేయండి' : 'Close') : (te ? '+ మీ సొంత ధిక్ర్' : '+ Your own dhikr')}</span>
+          </button>
+        </span>
       </div>
 
-      {/* Add custom zikr form */}
       {showAddForm && (
-        <div className="tasbih-custom-form">
+        <form className="tb-form tb-glass" onSubmit={(e) => { e.preventDefault(); handleAddCustom() }}>
+          <label className="tb-form-label" htmlFor="tb-text">{te ? 'ధిక్ర్ లేదా దుఆ' : 'Dhikr or dua'}</label>
           <input
+            id="tb-text"
             type="text"
-            className="tasbih-custom-input"
-            placeholder={transliteration === 'telugu' ? 'దుఆ లేదా అల్లాహ్ పేరు నమోదు చేయండి...' : 'Enter dua or name of Allah...'}
+            className="tb-input"
+            placeholder={te ? 'ఉదా: సుబ్హానల్లాహి వ బిహమ్దిహి' : 'e.g. SubhanAllahi wa bihamdihi'}
             value={customText}
             onChange={e => setCustomText(e.target.value)}
             maxLength={100}
             autoFocus
           />
-          <div className="tasbih-custom-row">
-            <label className="tasbih-custom-label">
-              {transliteration === 'telugu' ? 'లక్ష్య లెక్క:' : 'Target count:'}
-              <input
-                type="number"
-                className="tasbih-custom-target"
-                value={customTarget}
-                onChange={e => setCustomTarget(e.target.value)}
-                min={1}
-                max={1000}
-              />
-            </label>
-            <button className="tasbih-custom-save" onClick={handleAddCustom} disabled={!customText.trim()}>
-              {transliteration === 'telugu' ? 'జిక్ర్ చేర్చండి' : 'Add Zikr'}
-            </button>
+          <span className="tb-form-label">{te ? 'ఎన్ని సార్లు' : 'How many times'}</span>
+          <div className="tb-form-row">
+            {TARGETS.map(t => (
+              <button type="button" key={t} className={`tb-pill ${Number(customTarget) === t ? 'is-active' : ''}`} onClick={() => setCustomTarget(t)}>{t}</button>
+            ))}
+            <input
+              type="number"
+              className="tb-input tb-input-num"
+              aria-label={te ? 'ఎన్ని సార్లు' : 'How many times'}
+              value={customTarget}
+              onChange={e => setCustomTarget(e.target.value)}
+              min={1}
+              max={10000}
+            />
           </div>
-        </div>
+          <button type="submit" className="tb-save" disabled={!customText.trim()}>{te ? 'చేర్చండి' : 'Add'}</button>
+        </form>
       )}
 
-      {/* Main counter area */}
-      <div className="tasbih-counter-area">
-        <p className="tasbih-arabic" dir="rtl">{preset.label}</p>
-        <p className="tasbih-roman">{preset.roman}</p>
-        {preset.telugu && <p className="tasbih-telugu">{preset.telugu}</p>}
+      <div className="tb-stage">
+        <div className="tb-glow tb-glow-a" aria-hidden="true" />
+        <div className="tb-glow tb-glow-b" aria-hidden="true" />
 
-        {/* Circular progress */}
-        <div className="tasbih-circle-wrap">
-          <svg className="tasbih-circle-svg" viewBox="0 0 200 200">
-            <circle className="tasbih-circle-bg" cx="100" cy="100" r="85" />
+        {/* What is being recited */}
+        <div className="tb-dhikr" key={active}>
+          <p className="tb-arabic" dir="rtl" lang="ar">{preset.label}</p>
+          {!preset.isCustom && <p className="tb-name">{te ? preset.telugu : preset.roman}</p>}
+        </div>
+
+        {/* The counter: one big glass button */}
+        <div className={`tb-orb-wrap ${done ? 'is-done' : ''}`}>
+          <svg className="tb-ring" viewBox="0 0 260 260" aria-hidden="true">
+            <defs>
+              <linearGradient id="tb-ring-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="var(--accent-light)" />
+                <stop offset="1" stopColor="var(--accent)" />
+              </linearGradient>
+            </defs>
+            <circle className="tb-ring-track" cx="130" cy="130" r="122" />
+            <g className="tb-ring-head" style={{ transform: `rotate(${progress * 360}deg)`, opacity: progress > 0 ? 1 : 0 }}>
+              <circle cx="252" cy="130" r="7" />
+            </g>
             <circle
-              className="tasbih-circle-progress"
-              cx="100" cy="100" r="85"
-              style={{
-                strokeDashoffset: 534 - (534 * progress / 100),
-                stroke: preset.color,
-              }}
+              className="tb-ring-fill"
+              cx="130" cy="130" r="122"
+              stroke="url(#tb-ring-grad)"
+              strokeDasharray={RING}
+              strokeDashoffset={RING * (1 - progress)}
             />
           </svg>
-          <button className="tasbih-tap-btn" onClick={handleCount} style={{ color: preset.color }}>
-            <span className="tasbih-count">{count}</span>
-            <span className="tasbih-target">/ {preset.target}</span>
+          {taps > 0 && (
+            <span className="tb-ripples" key={taps} aria-hidden="true">
+              <span className="tb-ripple" />
+              <span className="tb-ripple tb-ripple-late" />
+            </span>
+          )}
+          {done && (
+            <span className="tb-sparks" aria-hidden="true">
+              {SPARKS.map(i => <span key={i} className="tb-spark" style={{ '--a': `${i * 22.5}deg`, '--d': `${(i % 4) * 40}ms`, '--r': i % 2 ? '1' : '0.72' }} />)}
+            </span>
+          )}
+          <button
+            ref={orbRef}
+            className="tb-orb"
+            onClick={handleCount}
+            aria-label={te ? `లెక్కించండి. ${count} / ${preset.target}` : `Count. ${count} of ${preset.target}`}
+          >
+            <span className="tb-orb-shine" aria-hidden="true" />
+            {taps > 0 && <span className="tb-sheen" key={taps} aria-hidden="true" />}
+            <span className={`tb-roll ${rollDown ? 'is-down' : ''}`}>
+              {before !== null && before !== shown && <span className="tb-count tb-count-out" key={`out-${shown}`} aria-hidden="true">{before}</span>}
+              <span className="tb-count tb-count-in" key={shown}>{shown}</span>
+            </span>
+            <span className="tb-of">/ {preset.target}</span>
           </button>
         </div>
 
-        <p className="tasbih-tap-hint">{transliteration === 'telugu' ? 'వృత్తాన్ని టాప్ చేయండి లేదా Space నొక్కండి' : 'Tap the circle or press Space'}</p>
-
-        <div className="tasbih-stats">
-          <div className="tasbih-stat">
-            <span className="tasbih-stat-num">{totalSets}</span>
-            <span className="tasbih-stat-label">{transliteration === 'telugu' ? 'పూర్తి అయిన సెట్లు' : 'Sets completed'}</span>
-          </div>
-          <div className="tasbih-stat">
-            <span className="tasbih-stat-num">{totalSets * preset.target + count}</span>
-            <span className="tasbih-stat-label">{transliteration === 'telugu' ? 'మొత్తం లెక్క' : 'Total count'}</span>
-          </div>
+        {/* Beads on a strand, as on a real tasbih: one slides across on each tap */}
+        <div className="tb-strand" aria-hidden="true">
+          {beads.map(b => (
+            <span
+              key={b.i}
+              className={`tb-bead ${b.passed ? 'is-passed' : ''}`}
+              style={{ transform: `translateX(${b.x}px)`, opacity: b.far ? 0 : 1 }}
+            />
+          ))}
         </div>
 
-        <button className="tasbih-reset-btn" onClick={handleReset}>
-          {transliteration === 'telugu' ? 'రీసెట్' : 'Reset Count'}
-        </button>
+        <p className="tb-status" aria-live="polite">
+          {done
+            ? (te ? `${preset.target} పూర్తయింది · మాషా అల్లాహ్` : `${preset.target} completed · Masha Allah`)
+            : count === 0
+              ? (te ? 'లెక్కించడానికి వృత్తాన్ని నొక్కండి' : 'Tap the circle to count')
+              : (te ? `ఇంకా ${left}` : `${left} to go`)}
+        </p>
+
+        <div className="tb-actions">
+          <button className="tb-action tb-glass" onClick={handleUndo} disabled={count === 0}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>
+            </svg>
+            {te ? 'ఒకటి తగ్గించు' : 'Undo one'}
+          </button>
+          <button className="tb-action tb-glass" onClick={handleReset} disabled={total === 0}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+            </svg>
+            {te ? 'మళ్ళీ మొదలు' : 'Start over'}
+          </button>
+        </div>
+
+        <div className="tb-stats">
+          <div className="tb-stat tb-glass">
+            <span className="tb-stat-num">{state.rounds}</span>
+            <span className="tb-stat-label">{te ? 'పూర్తయిన రౌండ్లు' : 'Rounds done'}</span>
+          </div>
+          <div className="tb-stat tb-glass">
+            <span className="tb-stat-num">{total}</span>
+            <span className="tb-stat-label">{te ? 'ఈ ధిక్ర్ మొత్తం' : 'This dhikr'}</span>
+          </div>
+          <div className="tb-stat tb-glass">
+            <span className="tb-stat-num">{state.dayTotal}</span>
+            <span className="tb-stat-label">{te ? 'ఈ రోజు మొత్తం' : 'Today'}</span>
+          </div>
+        </div>
       </div>
     </div>
   )

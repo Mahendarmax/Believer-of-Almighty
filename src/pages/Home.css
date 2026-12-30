@@ -318,9 +318,8 @@
   font-size: clamp(2.25rem, 6.4vw, 4.25rem);
   font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: #fafafa;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
 }
 .hm-title-sub {
   display: flex;
@@ -342,7 +341,6 @@
   font-size: 1rem;
   font-weight: 500;
   color: rgba(250, 250, 250, 0.92);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
 .hm-hero .kaaba-views { bottom: 96px; }
@@ -506,6 +504,22 @@
 }
 .hm-facts span + span::before { content: '·'; margin: 0 8px; }
 .hm-read-open { cursor: pointer; }
+
+/* ---- Hadith of the day: the same pane as Read, as one button ---- */
+.home .hm-read.hm-hadith {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 20px 24px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.hm-hadith-label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.hm-hadith-text { font-size: 1rem; line-height: 1.6; color: var(--text-primary); }
+.hm-hadith-ref { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); }
+.home .hm-read.hm-hadith:active { transform: scale(0.99); }
 .hm-read-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .hm-continue {
   grid-column: 1 / -1;
@@ -1532,7 +1546,6 @@
   border-radius: 16px;
   text-align: center;
   color: #f6fbfa;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
 .hm-daily-label { font-size: 0.75rem; font-weight: 600; color: #f0cd6e; }
 .hm-daily-text {
@@ -1722,7 +1735,7 @@
 
   :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-side-top { height: 48px; padding: 0 2px; }
   :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-handle { color: #0f3331; }
-  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-brand { font-size: 1.125rem; font-weight: 700; color: #0f3331; }
+  :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-brand { font-size: 1.125rem; font-weight: 600; color: #0f3331; }
   :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-side-body { padding: 4px 0 0; }
   :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-pill { display: none; }
   :root:not([data-theme="dark"]) .home .hm-lane[data-place="page"] .hm-menu-view { gap: 10px; }
@@ -1790,3 +1803,28 @@
 @media (hover: hover) {
   :root:not([data-theme="dark"]) .home .hm-read .hm-continue:hover { background: #14504c; }
 }
+
+/* ---- Fit the device: the main column grows with the window, like every
+   other page (see "FIT THE DEVICE" in index.css) ---- */
+.hm-main { max-width: clamp(1080px, 76vw, 1320px); }
+@media (min-width: 900px) {
+  .hm-main {
+    --hm-col: clamp(1080px, 76vw, 1320px);
+    margin-left: max(96px, calc((100% - var(--hm-col)) / 2));
+    margin-right: max(24px, calc((100% - var(--hm-col)) / 2));
+    max-width: none;
+  }
+}
+
+/* ---- Smooth at high refresh rates: entrances and the menu change only
+   opacity and transform. Blur inside an animation is redrawn every frame. ---- */
+@keyframes hm-rise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.hm-side[data-phase="out"] .hm-side-body,
+.hm-side[data-phase="out"] .hm-brand,
+.hm-menu.is-leaving { filter: none; }
+.home .glass.glass, .hm-scrim .glass.glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.home .hm-side.glass.glass { background-color: rgba(12, 46, 44, 0.95); }
+[data-theme="dark"] .home .hm-side.glass.glass { background-color: rgba(6, 22, 22, 0.95); }

@@ -50,7 +50,7 @@
       try {
         var t = JSON.parse(localStorage.getItem('quran_theme') || '"normal"');
         document.documentElement.setAttribute('data-theme', t);
-        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0a2726');
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0a2726");
       } catch (e) {}
     </script>
   </head>

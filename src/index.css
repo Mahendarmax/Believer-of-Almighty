@@ -528,6 +528,9 @@ a {
 .asma-page      { --page-rgb: 134, 100, 18; --page-lite-rgb: 222, 186, 92; }
 .tasbih-page    { --page-rgb: 72, 82, 150;  --page-lite-rgb: 150, 160, 228; }
 .adhkar-page    { --page-rgb: 116, 74, 130; --page-lite-rgb: 196, 150, 212; }
+.adhkar-page.rewards-page    { --page-rgb: 146, 94, 16;  --page-lite-rgb: 224, 170, 84; }
+.adhkar-page.hadith-page     { --page-rgb: 122, 72, 44;  --page-lite-rgb: 214, 160, 124; }
+.adhkar-page.tracker-page    { --page-rgb: 0, 103, 79;   --page-lite-rgb: 63, 176, 141; }
 .isa-page       { --page-rgb: 36, 102, 150; --page-lite-rgb: 112, 176, 224; }
 .seerah-page    { --page-rgb: 148, 80, 66;  --page-lite-rgb: 228, 150, 132; }
 
@@ -1391,3 +1394,112 @@ html .app :is(.adhkar-item-roman, .adhkar-item-english, .adhkar-item-telugu, .ad
     line-height: 2.1;
   }
 }
+
+
+/* ===================================================================
+   PAGE OPEN AND CLOSE - one motion for every page (see usePageMotion in
+   App.jsx), built to hold a high refresh rate (120/144 Hz).
+   The browser photographs the page being left and the page being opened
+   and moves the two pictures on the GPU. They overlap, so the screen is
+   never empty between pages, and nothing is laid out or repainted while
+   they move: only opacity and transform change.
+   Opening: the new page rises over the old one, which sinks back a little.
+   Closing: the page drops away and uncovers the one underneath.
+   This block comes last and replaces the earlier page-motion rules.
+   =================================================================== */
+::view-transition-group(root) { animation: none; }
+::view-transition-image-pair(root) { isolation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal; transform-origin: 50% 30vh; }
+
+/* Opening. The arriving page turns solid in the first third of the move,
+   so the two pages are never read through each other. */
+::view-transition-old(root) { animation: vtSink 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+::view-transition-new(root) {
+  animation:
+    vtShow 130ms linear both,
+    vtRise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Closing: the old page is on top, drops away and uncovers the one below */
+[data-nav="POP"]::view-transition-old(root) {
+  z-index: 2;
+  animation:
+    vtHide 150ms linear 70ms both,
+    vtDrop 300ms cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+[data-nav="POP"]::view-transition-new(root) { z-index: 1; animation: vtSurface 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes vtShow { from { opacity: 0; } }
+@keyframes vtHide { to { opacity: 0; } }
+@keyframes vtRise { from { transform: translate3d(0, 44px, 0); } }
+@keyframes vtSink { to { transform: scale(0.97); } }
+@keyframes vtDrop { to { transform: translate3d(0, 56px, 0); } }
+@keyframes vtSurface { from { transform: scale(0.97); } }
+
+/* With view transitions the pages themselves do not animate */
+html[data-vt] .app > [class],
+html[data-vt] :where(.app > [class] > *) { animation: none; }
+/* Older browsers: a single quick fade and rise of the arriving page */
+html:not([data-vt]) .app > [class]:not(.home) { animation: pgOpen 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+html:not([data-vt]) .app > .home { animation: pgFade 220ms linear backwards; }
+html:not([data-vt]) :where(.app > [class] > *) { animation: none; }
+@keyframes pgOpen { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+@keyframes pgFade { from { opacity: 0; } }
+
+/* Cards do not run entrances of their own any more */
+.app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card,
+  .isa-card, .asma-card, .fav-card, .seerah-chapter-btn) {
+  animation: none !important;
+  opacity: 1 !important;
+  will-change: auto !important;
+}
+/* Verse cards: same, but a verse dimmed during recitation stays dimmed */
+.app .verse-card { animation: none !important; will-change: auto !important; }
+.app .verse-card:not(.vv-verse-dimmed) { opacity: 1; }
+
+/* No live blur behind bars and panels: a blurred backdrop is recomputed on
+   every frame of a scroll or a page change. The bars are solid instead, in
+   the same colour. */
+:root, [data-theme="dark"], .app > [class] { --glass-filter: none; --glass-bg: var(--glass-bg-strong); }
+.app *, .hm-scrim, .hm-scrim * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app > [class] { animation: none !important; }
+}
+
+
+/* ===================================================================
+   FIT THE DEVICE - one rule for every page.
+   Phones and small tablets: the page fills the screen. Laptops and
+   desktops: the page grows with the window (about three quarters of it)
+   up to a comfortable limit, and the text grows a little with it, so a
+   large monitor is not left with a narrow strip in the middle.
+   =================================================================== */
+html { font-size: clamp(16px, 0.42vw + 10.6px, 19px); }
+@media (max-width: 360px) { html { font-size: 14px; } }
+@media (min-width: 1400px) { body { font-size: 1rem; } }
+
+.app > [class]:not(.home) {
+  width: 100%;
+  max-width: clamp(900px, 76vw, 1320px);
+  margin-left: auto;
+  margin-right: auto;
+}
+.app > .tasbih-page:not(.home) { max-width: clamp(600px, 46vw, 820px); }
+
+/* Nothing may be wider than the screen it is shown on */
+.app img, .app video, .app iframe, .app svg { max-width: 100%; }
+.app { overflow-wrap: break-word; }
+
+
+/* ===================================================================
+   SCROLLING
+   Wheel scrolling is eased in utils/smoothWheel.js; touch scrolling is the
+   browser's own. The page must not add a second easing of its own on top
+   (that makes the two fight), so programmatic jumps are instant unless the
+   code asks for a smooth one.
+   =================================================================== */
+html { scroll-behavior: auto; }
