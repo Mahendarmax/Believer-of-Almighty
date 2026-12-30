@@ -774,7 +774,7 @@ const Home = React.memo(function Home() {
             </button>
           </div>
           {lastRead && (
-            <button type="button" className="hm-continue" onClick={handleContinue}>
+            <button type="button" className="hm-continue" data-surah={lastRead.surahNumber} onClick={handleContinue}>
               <span className="hm-continue-dot" aria-hidden="true" />
               <span className="hm-continue-text">
                 <span className="hm-continue-label">{te ? 'చదవడం కొనసాగించు' : 'Continue reading'}</span>

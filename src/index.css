@@ -1459,8 +1459,8 @@ html:not([data-vt]) :where(.app > [class] > *) { animation: none; }
 /* Cards do not run entrances of their own any more */
 .app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card,
   .isa-card, .asma-card, .fav-card, .seerah-chapter-btn) {
-  animation: none !important;
-  opacity: 1 !important;
+  animation: none;
+  opacity: 1;
   will-change: auto !important;
 }
 /* Verse cards: same, but a verse dimmed during recitation stays dimmed */
@@ -1513,3 +1513,59 @@ html { font-size: clamp(16px, 0.42vw + 10.6px, 19px); }
    code asks for a smooth one.
    =================================================================== */
 html { scroll-behavior: auto; }
+
+
+/* ===================================================================
+   SMOOTH TOUCHES - small motions that run on the GPU only (scale and
+   opacity), so they cost nothing while scrolling.
+   =================================================================== */
+/* Press: anything you can tap sinks a little under the finger and
+   eases back when released. `scale` is used, not `transform`, so it never
+   fights a transform the element already has. */
+.app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card,
+  .isa-card, .asma-card, .fav-card, .seerah-chapter-btn, .hm-line, .hm-btn,
+  button[class*="back"]) {
+  transition:
+    scale 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease, border-color 200ms ease, color 200ms ease,
+    box-shadow 200ms ease, opacity 200ms ease;
+}
+.app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card,
+  .isa-card, .asma-card, .fav-card, .seerah-chapter-btn, .hm-line, .hm-btn,
+  button[class*="back"]):active {
+  scale: 0.965;
+  transition-duration: 90ms;
+}
+
+/* <html> scrolls the page. With `hidden` on both, <body> became a second,
+   never-moving scroll area and scroll-linked motion measured against it. */
+body { overflow-x: clip; }
+
+/* Scroll: cards ease into place as they come onto the screen. The motion
+   is tied to the scroll position itself, so the browser runs it on the
+   GPU at the screen's own refresh rate. Browsers without this simply show
+   the cards. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .app :is(.surah-card, .parah-card, .namaz-card, .dua-card, .dd-card, .adhkar-card,
+      .isa-card, .asma-card, .fav-card, .seerah-chapter-btn) {
+      animation: cardArrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes cardArrive {
+  from { opacity: 0.25; transform: translate3d(0, 26px, 0) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Pop-up panels fade their backdrop with opacity (GPU), not by repainting */
+body .asma-detail-overlay { animation: popFade 240ms ease both; background: rgba(0, 0, 0, 0.5); }
+body .asma-detail-overlay.closing { animation: popFadeOut 200ms ease both; }
+body .asma-detail-panel { animation: popIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+body .asma-detail-panel.closing { animation: popOut 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes popFade { from { opacity: 0; } }
+@keyframes popFadeOut { to { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); } }
+@keyframes popOut { to { opacity: 0; transform: scale(0.95); } }

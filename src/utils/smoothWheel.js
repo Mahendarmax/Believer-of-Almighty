@@ -12,7 +12,10 @@
 // - Anything that scrolls on its own (a sheet, a list with its own scrollbar)
 //   keeps its normal wheel behaviour.
 
-const TAU = 110 // ms; how quickly the page catches up with the wheel
+// The page follows the wheel on a critically damped spring: it picks up speed
+// gently, never overshoots and settles softly. The spring maths follows the
+// frame animator in oil-motion by oil-oil (MIT licence).
+const SMOOTH_TIME = 0.13 // seconds; how quickly the page catches up with the wheel
 
 function scrollsItself(node) {
   for (let el = node; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
@@ -33,15 +36,26 @@ export function startSmoothWheel() {
   let current = window.scrollY
   let raf = 0
   let last = 0
+  let velocity = 0 // px per second
   let own = false // true while we are the one moving the page
 
   const limit = () => Math.max(0, root.scrollHeight - window.innerHeight)
 
   const step = (now) => {
-    const dt = Math.min(64, now - last)
+    // dt is capped so a stalled frame cannot throw the page forward
+    const dt = Math.min(1 / 30, Math.max(0.001, (now - last) / 1000))
     last = now
-    current += (target - current) * (1 - Math.exp(-dt / TAU))
-    if (Math.abs(target - current) < 0.4) current = target
+    const omega = 2 / SMOOTH_TIME
+    const x = omega * dt
+    const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
+    const change = current - target
+    const temp = (velocity + omega * change) * dt
+    velocity = (velocity - omega * temp) * decay
+    let next = target + (change + temp) * decay
+    // never swing past the target
+    if ((target - current > 0) === (next > target)) { next = target; velocity = 0 }
+    current = next
+    if (Math.abs(target - current) < 0.4 && Math.abs(velocity) < 4) { current = target; velocity = 0 }
     own = true
     window.scrollTo({ top: current, left: window.scrollX, behavior: 'instant' })
     raf = current === target ? 0 : requestAnimationFrame(step)
@@ -56,7 +70,7 @@ export function startSmoothWheel() {
     const isWheel = e.deltaMode !== 0 || (Math.abs(px) >= 50 && Number.isInteger(e.deltaY))
     if (!isWheel || scrollsItself(e.target)) return
     e.preventDefault()
-    if (!raf) { current = window.scrollY; target = current }
+    if (!raf) { current = window.scrollY; target = current; velocity = 0 }
     target = Math.min(limit(), Math.max(0, target + px))
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(step) }
   }
@@ -67,6 +81,7 @@ export function startSmoothWheel() {
     if (own) { own = false; return }
     if (raf) { cancelAnimationFrame(raf); raf = 0 }
     current = target = window.scrollY
+    velocity = 0
   }
 
   window.addEventListener('wheel', onWheel, { passive: false })

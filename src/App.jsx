@@ -50,12 +50,24 @@ if (CAN_VT) document.documentElement.dataset.vt = '1'
 // Where the last tap landed, and the spot each open page grew from
 const lastTap = { x: 0, y: 0, t: 0 }
 const origins = new Map()
+// A surah's verses start loading the moment a finger or the mouse touches
+// its card, so they are ready by the time the tap completes and the page
+// can open without waiting. (getSurahVerses caches and de-duplicates.)
+let warmed = 0
+function warm(e) {
+  const el = e.target instanceof Element ? e.target.closest('[data-surah]') : null
+  const n = el ? parseInt(el.dataset.surah) : 0
+  if (!n || n === warmed) return
+  warmed = n
+  import('./data/quranData').then((m) => m.getSurahVerses(n)).catch(() => {})
+}
 if (typeof window !== 'undefined') {
   window.addEventListener(
     'pointerdown',
-    (e) => { lastTap.x = e.clientX; lastTap.y = e.clientY; lastTap.t = Date.now() },
+    (e) => { lastTap.x = e.clientX; lastTap.y = e.clientY; lastTap.t = Date.now(); warm(e) },
     { capture: true, passive: true }
   )
+  window.addEventListener('pointerover', warm, { capture: true, passive: true })
 }
 
 // One motion for every navigation. `shown` is the address whose page is on
@@ -101,13 +113,15 @@ function usePageMotion() {
         () =>
           new Promise((resolve) => {
             flushSync(() => setShown(location))
-            // Hold the picture of the old page until the new one is really
-            // there (its code and first data), but never for long. Timers,
-            // not frames: the browser pauses frames while this is pending.
+            // Hold the picture of the old page only while the new page's
+            // code is still arriving, and never for long. A page that is
+            // waiting for its data opens straight away and fills in as the
+            // data lands: a frozen screen after a tap reads as lag.
+            // Timers, not frames: the browser pauses frames while this is pending.
             const started = Date.now()
             const wait = () => {
-              const loading = document.querySelector('.app > [data-loading], .app > .vv-loading')
-              if (!loading || Date.now() - started > 240) resolve()
+              const loading = document.querySelector('.app > [data-loading]')
+              if (!loading || Date.now() - started > 80) resolve()
               else setTimeout(wait, 12)
             }
             setTimeout(wait, 0)

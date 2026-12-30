@@ -9,7 +9,6 @@ import './AsmaUlHusna.css'
 
 const NameCard = memo(({ name, onClick, transliteration }) => (
   <div className="asma-card" onClick={() => onClick(name)} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onClick(name)}>
-    <div className="asma-card-num">{name.num}</div>
     <p className="asma-card-arabic" dir="rtl">{name.arabic}</p>
     {(transliteration === 'english' || transliteration === 'both') && (
       <p className="asma-card-roman">{name.roman}</p>
@@ -68,8 +67,7 @@ function AsmaUlHusna() {
       (lq.length > 0 && loose(n.roman).includes(lq)) ||
       n.english.toLowerCase().includes(q) ||
       n.telugu.includes(search) ||
-      n.arabic.includes(search) ||
-      String(n.num) === search
+      n.arabic.includes(search)
     )
   }, [search])
 
@@ -91,7 +89,7 @@ function AsmaUlHusna() {
         <input
           type="text"
           className="asma-search"
-          placeholder={transliteration === 'telugu' ? 'పేరు, నంబర్, లేదా అర్థం ద్వారా వెతకండి...' : 'Search by name, number, or meaning...'}
+          placeholder={transliteration === 'telugu' ? 'పేరు లేదా అర్థం ద్వారా వెతకండి...' : 'Search by name or meaning...'}
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
@@ -125,7 +123,6 @@ function AsmaUlHusna() {
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
             </button>
-            <div className="asma-detail-num"><span>{selectedName.num}</span></div>
             <p className="asma-detail-arabic" dir="rtl">{selectedName.arabic}</p>
             {(transliteration === 'english' || transliteration === 'both') && (
               <p className="asma-detail-roman">{selectedName.roman}</p>

@@ -9,6 +9,7 @@ import './SurahList.css'
 const SurahCard = memo(({ surah, onClick, transliteration }) => (
   <button
     className="surah-card"
+    data-surah={surah.number}
     onClick={() => onClick(surah.number)}
   >
     <div className="sc-number">
