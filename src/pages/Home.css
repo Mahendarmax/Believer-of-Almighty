@@ -1895,3 +1895,23 @@
 :root .app > .home.home.hm-vt .hm-search-bar input::placeholder { color: rgba(246, 245, 242, .66); }
 :root .app > .home.home.hm-vt .hm-quote { color: #f6f5f2; }
 :root .app > .home.home.hm-vt .hm-quote-ref { color: rgba(246, 245, 242, .7); }
+
+/* The big boxes (read, hadith of the day, worship, learn) are clear liquid glass: almost no
+   tint of their own, the photo shows through softly blurred, and only the
+   bright rim and a faint sheen say there is a pane there. The option boxes
+   inside keep their darker glass so their text stays easy to read. */
+:root .app > .home.home.hm-vt :is(.hm-ledger.glass, .hm-read.glass) {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .05)),
+    rgba(6, 26, 25, .04);
+  border: 1px solid rgba(255, 255, 255, .28);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, .5), inset -1px -1px 0 rgba(255, 255, 255, .16),
+    inset 0 18px 40px -18px rgba(255, 255, 255, .1),
+    0 24px 50px -30px rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(2.5px) saturate(150%) !important;
+  backdrop-filter: blur(2.5px) saturate(150%) !important;
+}
+/* words that sit straight on the clear glass carry a soft shadow so they stay readable over the photo */
+:root .app > .home.home.hm-vt :is(.hm-ledger-title, .hm-h2, .hm-facts, .hm-hadith-label, .hm-hadith-text, .hm-hadith-ref) { text-shadow: 0 1px 3px rgba(0, 0, 0, .7), 0 1px 14px rgba(0, 0, 0, .6); }
+:root .app > .home.home.hm-vt :is(.hm-facts, .hm-hadith-ref) { color: rgba(246, 245, 242, .9); }
