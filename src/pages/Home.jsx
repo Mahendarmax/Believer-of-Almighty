@@ -23,12 +23,11 @@ const MENU_OUT_MS = 120
 const MENU_MORPH_MS = 440
 
 // Static counts — avoid importing large data modules on the home page
-const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 14, ruqyah: 21, isa: 60, seerah: 48 }
+const COUNTS = { namaz: 8, duas: 24, dosdonts: 45, asma: 99, adhkar: 32, ruqyah: 21, isa: 60, seerah: 48 }
 
 // One icon set: 24px grid, one stroke weight, no fills
 const ICONS = {
   read: <><path d="M12 6.5c-1.8-1.3-4.2-2-7-2v13c2.8 0 5.2.7 7 2 1.8-1.3 4.2-2 7-2v-13c-2.8 0-5.2.7-7 2z"/><path d="M12 6.5v13"/></>,
-  parah: <><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/></>,
   namaz: <><path d="M3.5 20.5h17"/><path d="M6 20.5V13c0-3.2 2.6-4.8 6-8 3.4 3.2 6 4.8 6 8v7.5"/><path d="M12 2.5V5"/><path d="M10 20.5V17a2 2 0 0 1 4 0v3.5"/></>,
   duas: <path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/>,
   dosdonts: <><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 4.9"/><path d="M4 10.8l2.4 2.4M6.4 10.8L4 13.2"/><path d="M3.5 18l1.2 1.2L7 16.9"/></>,
@@ -66,8 +65,7 @@ function useDestinations(te, favCount) {
     {
       id: 'read', label: te ? 'చదవండి' : 'Read',
       items: [
-        { id: 'surahs', to: '/surahs', icon: 'read', label: te ? 'సూరా వారీగా ఖురాన్' : 'Quran by surah', alt: te ? null : 'సూరా వారీగా', meta: te ? '114 సూరాలు' : '114 surahs' },
-        { id: 'parah', to: '/parah', icon: 'parah', label: te ? 'పారా వారీగా ఖురాన్' : 'Quran by parah', alt: te ? null : 'పారా వారీగా', meta: te ? '30 పారాలు' : '30 parahs' },
+        { id: 'surahs', to: '/surahs', icon: 'read', label: te ? 'ఖురాన్ చదవండి' : 'Read the Quran', alt: te ? null : 'ఖురాన్ చదవండి', meta: te ? '114 సూరాలు' : '114 surahs' },
         { id: 'fav', to: '/favorites', icon: 'fav', label: te ? 'ఇష్టమైనవి' : 'Favorites', alt: te ? null : 'ఇష్టమైనవి', meta: `${favCount} ${te ? 'సేవ్ చేసినవి' : 'saved'}` },
       ],
     },
@@ -755,7 +753,9 @@ const Home = React.memo(function Home() {
 
         {/* Read: the one primary action on this screen */}
         <section className="hm-read glass" aria-labelledby="hm-read-title">
-          <div className="hm-read-text">
+          {/* Tapping the title opens the surah list too; the button is the
+              control for keyboards and screen readers */}
+          <div className="hm-read-text hm-read-open" onClick={(e) => go('/surahs', e)}>
             <h2 className="hm-h2" id="hm-read-title">{te ? 'ఖురాన్ చదవండి' : 'Read the Quran'}</h2>
             <p className="hm-facts">
               <span>{te ? '114 సూరాలు' : '114 surahs'}</span>
@@ -766,11 +766,7 @@ const Home = React.memo(function Home() {
           <div className="hm-read-actions">
             <button type="button" className="hm-btn hm-btn-primary" onClick={(e) => go('/surahs', e)}>
               <Icon name="read" size={18} />
-              {te ? 'సూరా వారీగా' : 'By surah'}
-            </button>
-            <button type="button" className="hm-btn hm-btn-primary" onClick={(e) => go('/parah', e)}>
-              <Icon name="parah" size={18} />
-              {te ? 'పారా వారీగా' : 'By parah'}
+              {te ? 'చదవడం ప్రారంభించండి' : 'Start reading'}
             </button>
           </div>
           {lastRead && (

@@ -505,6 +505,7 @@
   color: var(--text-muted);
 }
 .hm-facts span + span::before { content: '·'; margin: 0 8px; }
+.hm-read-open { cursor: pointer; }
 .hm-read-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .hm-continue {
   grid-column: 1 / -1;
@@ -1775,7 +1776,7 @@
 }
 .home .hm-search-face.is-empty { color: var(--text-muted); }
 
-/* Continue reading: the same look as the By surah / By parah buttons beside
+/* Continue reading: the same look as the Start reading button beside
    it — deep teal, gold edge, white text, gold mark and arrow */
 :root:not([data-theme="dark"]) .home .hm-read .hm-continue {
   background: #0f3d3a;

@@ -9,8 +9,6 @@ import './App.css'
 const Home = lazy(() => import('./pages/Home'))
 const SurahList = lazy(() => import('./pages/SurahList'))
 const VerseView = lazy(() => import('./pages/VerseView'))
-const ParahList = lazy(() => import('./pages/ParahList'))
-const ParahView = lazy(() => import('./pages/ParahView'))
 const Favorites = lazy(() => import('./pages/Favorites'))
 const NamazSurahs = lazy(() => import('./pages/NamazSurahs'))
 const Duas = lazy(() => import('./pages/Duas'))
@@ -92,8 +90,8 @@ function BackButtonHandler() {
 function PreloadPages() {
   useEffect(() => {
     const run = () => {
-      import('./pages/SurahList'); import('./pages/VerseView'); import('./pages/ParahList')
-      import('./pages/ParahView'); import('./pages/Favorites'); import('./pages/NamazSurahs')
+      import('./pages/SurahList'); import('./pages/VerseView')
+      import('./pages/Favorites'); import('./pages/NamazSurahs')
       import('./pages/Duas'); import('./pages/DosAndDonts'); import('./pages/AsmaUlHusna')
       import('./pages/TasbihCounter'); import('./pages/Adhkar'); import('./pages/ProphetIsa')
       import('./pages/ProphetMuhammad'); import('./pages/Home'); import('./pages/Ruqyah')
@@ -120,8 +118,6 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/surahs" element={<SurahList />} />
                 <Route path="/surah/:number" element={<VerseView />} />
-                <Route path="/parah" element={<ParahList />} />
-                <Route path="/parah/:number" element={<ParahView />} />
                 <Route path="/favorites" element={<Favorites />} />
                 <Route path="/namaz" element={<NamazSurahs />} />
                 <Route path="/duas" element={<Duas />} />
@@ -133,6 +129,8 @@ function App() {
                 <Route path="/makkah-live" element={<MakkahLive />} />
                 <Route path="/prophet-isa" element={<ProphetIsa />} />
                 <Route path="/prophet-muhammad" element={<ProphetMuhammad />} />
+                {/* Old parah links open the surah list */}
+                <Route path="/parah/*" element={<Navigate to="/surahs" replace />} />
                 {/* Unknown address: go home instead of showing a blank page */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

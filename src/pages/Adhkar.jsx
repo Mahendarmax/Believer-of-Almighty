@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { goBack } from '../utils/goBack'
+import { useOpenAtStart } from '../utils/useOpenAtStart'
 import { adhkarData } from '../data/adhkar'
 import { romanToTelugu } from '../utils/teluguTransliteration'
 import { useSettings } from '../context/SettingsContext'
@@ -13,9 +14,16 @@ function Adhkar() {
 
   const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
+  // Opening a set lands the reader on its first dhikr
+  const { cardRef, headerRef, markTapped } = useOpenAtStart(expandedCat)
+  const handleToggle = useCallback((idx) => {
+    markTapped(idx)
+    setExpandedCat(prev => (prev === idx ? null : idx))
+  }, [markTapped])
+
   return (
     <div className="adhkar-page">
-      <header className="adhkar-page-header">
+      <header className="adhkar-page-header" ref={headerRef}>
         <button className="adhkar-page-back" onClick={handleBack} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
@@ -29,11 +37,11 @@ function Adhkar() {
 
       <div className="adhkar-page-list">
         {adhkarData.map((cat, idx) => (
-          <div key={idx} className={`adhkar-card ${expandedCat === idx ? 'expanded' : ''}`}>
+          <div key={idx} ref={cardRef(idx)} className={`adhkar-card ${expandedCat === idx ? 'expanded' : ''}`}>
             <button
               className="adhkar-card-header"
               aria-expanded={expandedCat === idx}
-              onClick={() => setExpandedCat(expandedCat === idx ? null : idx)}
+              onClick={() => handleToggle(idx)}
             >
               <div className="adhkar-card-info">
                 <span className="adhkar-card-icon">{cat.icon}</span>

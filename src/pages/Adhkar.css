@@ -292,8 +292,8 @@
 @media (max-width: 480px) {
   .ruqyah-page .adhkar-item-arabic { font-size: 1.55rem; line-height: 2.1; }
 }
-/* Ruqyah page: the "how often" badge looks like the By surah / By parah
-   buttons on the home page — deep teal pill, gold edge, white text, gold icon */
+/* Ruqyah page: the "how often" badge looks like the Start reading
+   button on the home page — deep teal pill, gold edge, white text, gold icon */
 .ruqyah-page .adhkar-item-repeat {
   display: inline-flex;
   align-items: center;

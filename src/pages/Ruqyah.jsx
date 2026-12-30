@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { goBack } from '../utils/goBack'
+import { useOpenAtStart } from '../utils/useOpenAtStart'
 import { ruqyahData } from '../data/ruqyah'
 import { useSettings } from '../context/SettingsContext'
 // Same layout and look as the adhkar page, so it shares that page's styles.
@@ -17,9 +18,16 @@ function Ruqyah() {
 
   const handleBack = useCallback(() => goBack(navigate, '/'), [navigate])
 
+  const { cardRef, headerRef, markTapped } = useOpenAtStart(expanded)
+
+  const handleToggle = useCallback((idx) => {
+    markTapped(idx)
+    setExpanded(prev => (prev === idx ? null : idx))
+  }, [markTapped])
+
   return (
     <div className="adhkar-page ruqyah-page">
-      <header className="adhkar-page-header">
+      <header className="adhkar-page-header" ref={headerRef}>
         <button className="adhkar-page-back" onClick={handleBack} aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22">
             <path d="M19 12H5M12 19l-7-7 7-7"/>
@@ -33,11 +41,15 @@ function Ruqyah() {
 
       <div className="adhkar-page-list">
         {ruqyahData.map((set, idx) => (
-          <div key={idx} className={`adhkar-card ${expanded === idx ? 'expanded' : ''}`}>
+          <div
+            key={idx}
+            ref={cardRef(idx)}
+            className={`adhkar-card ${expanded === idx ? 'expanded' : ''}`}
+          >
             <button
               className="adhkar-card-header"
               aria-expanded={expanded === idx}
-              onClick={() => setExpanded(expanded === idx ? null : idx)}
+              onClick={() => handleToggle(idx)}
             >
               <div className="adhkar-card-info">
                 <div>
